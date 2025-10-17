@@ -1,0 +1,248 @@
+.nav-bar-container {
+    position: fixed;
+    top: 0;
+    width: 100vw;
+    height: var(--nav-size);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.nav-bar {
+    position: absolute;
+    top: 1.2em;
+    height: 100%;
+    width: calc(100% - var(--m-lar) * 2);
+    -webkit-user-select: none;
+       -moz-user-select: none;
+            user-select: none;
+}
+
+.nav-bar .bg {
+    position: absolute;
+    width: 100vw;
+    height: 100%;
+    top: 0;
+    background-color: transparent;
+    z-index: -1;
+    overflow: visible;
+
+}
+
+
+.nav-bar .separator {
+    position: absolute;
+    bottom: -5%;
+    width: 100vw;
+    height: 5%;
+    background-size: 100vw;
+    z-index: -2;
+    opacity: 0;
+}
+
+.nav-right {
+    position: absolute;
+    right: 0;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.nav-left {
+    position: absolute;
+    left: 0;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.nav-items {
+    height: 100%;
+}
+.nav-item-container {
+    height: 100% ;
+    margin: 0 0%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    user-select: none;
+}
+
+.nav-item {
+    width: 100%;
+    height: 100%;
+    font-family: Lexend, sans-serif;
+    font-size: 1em;
+    color: var(--text-primary);
+    transition: transform 0.4s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-overflow: ellipsis;
+    text-align: center;
+    text-shadow: 0 0 4px black;
+    user-select: none;
+}
+
+.nav-bar .nav-link {
+    cursor: pointer;
+    height: 90%;
+    margin: 0 .8em;
+    padding: 0 2em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative; /* Ensure .nav-hover-glow is positioned relative to .nav-link */
+    border: 1px dashed rgb(110, 110, 110);
+    overflow: hidden;
+    border-radius: .8em;
+    background-color: rgba(255, 255, 255, 0.021);
+    backdrop-filter: blur(8px);
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 75%, transparent);
+    background-size: 6px 6px; /* Adjust the size of the stripes */
+    transition: background-color .2s;
+    text-decoration: none;
+    user-select: none;
+}
+
+.nav-bar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.116);
+}
+
+.hamburger-menu {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    height: var(--nav-size);
+    width: var(--nav-size);
+    z-index: 2001;
+    position: relative;
+
+    border: 1px dashed rgb(110, 110, 110);
+    overflow: hidden;
+    border-radius: calc(var(--t-nav) * .8);
+    background-color: rgba(255, 255, 255, 0.021) !important;
+    -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 75%, transparent);
+    background-size: 6px 6px; /* Adjust the size of the stripes */
+    transition: background-color .2s;
+    border-radius: .8em;
+
+}
+
+.hamburger-menu:hover {
+    background-color: rgba(255, 255, 255, 0.116) !important;
+}
+.hamburger-menu .material-symbols-outlined {
+    font-size: 1.8rem !important;
+    color: var(--text-primary);
+    transition: transform .4s;
+    position: absolute;
+    -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+}
+
+.dropdown-menu {
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 75%, transparent);
+    display: none;
+    background-size: 6px 6px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: 100vw;
+    background-color: rgba(24, 24, 24, 0.329);
+    -webkit-backdrop-filter: blur(24px);
+            backdrop-filter: blur(24px);
+    z-index: 2000;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: calc(var(--nav-size) + 40px);
+    transition: transform .4s, background-position .4s;
+    transform: translateX(100%) !important;
+    background-position: 0 0;
+}
+
+
+.dropdown-menu.open {
+    display: flex;
+    transform: translateX(0) !important; 
+    background-position: 100% 0;
+}
+
+.dropdown-item {
+    width: 100%;
+    height: 60px;
+    font-size: 1.2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-primary);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    transition: background-color 0.2s;
+    user-select: none;
+}
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+
+.dropdown-item a {
+    display: flex;
+    padding-left: 30px;
+    align-items: center;
+    height: 100%;
+    color: var(--text-primary);
+    text-decoration: none;
+    width: 100%;
+    user-select: none;
+}
+.dropdown-item:hover {
+    background-color: rgba(255,255,255,0.07);
+}
+
+@media (max-width: 850px) {
+    .nav-right .nav-items {
+        display: none !important;
+    }
+    .nav-left {
+        display: none !important;
+    }
+    .hamburger-menu {
+        display: flex !important;
+    }
+    .dropdown-menu {
+        display: flex;
+    }
+}
+@media (min-width: 850px) {
+    .dropdown-menu,
+    .hamburger-menu {
+        display: none !important;
+    }
+    .nav-right .nav-items {
+        display: flex !important;
+    }
+    .nav-left {
+        display: flex !important;
+    }
+}
+
+.hamburger-menu .menu-icon {
+    transform: rotateY(0deg) scaleX(-1) !important;
+}
+.hamburger-menu .close-icon {
+    transform: rotateY(180deg) !important;
+}
+.hamburger-menu.open .menu-icon {
+    transform: rotateY(180deg) scaleX(-1) !important;
+}
+.hamburger-menu.open .close-icon {
+    transform: rotateY(0deg) !important;
+}

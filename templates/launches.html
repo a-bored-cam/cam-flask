@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+{% block display_title %}<h1>Launch Archive</h1>{% endblock %}
+{% block display_subheading %}<h4>A list of all the rocket launches I've done, along with the accompanying flight data</h4>{% endblock %}
+{% block content %}
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Flight Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for launch in launches %}
+            <tr>
+                <td>{{  launch['date']  }}</td>
+                <td>{{  launch['location']  }}</td>
+                <td>{{  launch['num_flights']  }}</td>
+                <td class="view-launch"><a href="{{ launch['launch_link'] }}" class="view-launch-link">View Flights</a></td>
+            </tr>
+        {%  endfor %}
+    </tbody>
+</table>
+{% endblock %}

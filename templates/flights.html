@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% block display_title %}<h2>{{ launch['date'] }}</h2>{% endblock %}
+{% block display_subheading %}<h3>At {{ launch['location'] }}</h3>{% endblock %}
+{% block content %}
+{% if img_location %}
+<img src="{{ img_location }}" class="launch-img"/>
+{% endif %}
+{% if flights %}
+    <table>
+        <thead>
+            <tr>
+                <th style="min-width: 80px;">Time</th>
+                <th style="min-width: 120px;">Rocket Name</th>
+                <th>Motor</th>
+                <th>Apogee</th>
+                <th style="min-width: 120px;">Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flight in flights %}
+                <tr>
+                    <td>{{  flight['time']  }}</td>
+                    <td>{{  flight['rocket_name']  }}</td>
+                    <td>{{  flight['motor']  }}</td>
+                    <td>{{  flight['apogee']  }} m</td>
+                    <td>{{  flight['notes']  }}</td>
+                    {% if flight['download_link'] %}
+                        <td class="view-launch"><a href="{{ flight['download_link'] }}" class="view-launch-link" download>Download Flight CSV</a></td>
+                    {% else %}
+                        <td class="view-launch" style="opacity: 0.6;"><a href="" class="view-launch-link" style="pointer-events: none;">No Flight Data</a></td>
+                    {% endif %}
+                    </tr>
+            {%  endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <h3>No flights found for this launch, sorry!</h3>
+{% endif %}
+{% endblock %}

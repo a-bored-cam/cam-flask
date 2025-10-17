@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+{% block display_title %}<h1>Login</h1>{% endblock %}
+{% block display_subheading %}{% endblock %}
+{% block content %}
+<form action="/login" method="POST" style="display: flex; flex-direction: column;">
+    <input name="username-but-its-quirky" class="login" type="text" placeholder="Username" autocomplete="False" autofocus required style="margin-bottom: 20px;"/>
+    <input name="password-but-its-quirky" class="login" type="password" placeholder="Password" autocomplete="False" autofocus required style="margin-bottom: 20px;"/>
+    <input name="redirect-path" type="hidden" value="{{ redirect_source }}"/>
+    <button name="submit" value="Submit"> Log In</button>
+</form>
+{% endblock %}
