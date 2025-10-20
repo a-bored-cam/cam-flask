@@ -66,12 +66,22 @@
         {% block footer %}
         <div class="footer-container" role="contentinfo">
             <div class="footer">
-                <h3>Email me at <a href="mailto:cameron.ellinor7@gmail.com">cameron.ellinor7@gmail.com</a></h3><br>
-                <h4>&copy; 2025 Cameron Ellinor. All rights reserved.</h4>
+                <div class="footer-main-container">
+                    <h3 class="footer-email-link">Email me at <a href="mailto:cameron.ellinor7@gmail.com">cameron.ellinor7@gmail.com</a></h3>
+                    <h4 class="footer-copy-label">&copy; 2025 Cameron Ellinor. All rights reserved.</h4>
+                </div>
+                <a class="footer-login-link" id="footer-login-link" href="#"><div class="footer-login-container" id="footer-login-container">
+                    <h4 class="log-link-text"><span class="log-text-span" id="log-text-span">Log In</span></h4>
+                </div></a>
+                <a class="footer-login-link" id="footer-edit-link" href="#"><div class="footer-login-container" id="footer-edit-container">
+                    <h4 class="log-link-text"><span class="log-text-span" id="footer-edit-text-span">Edit Page</span></h4>
+                </div></a>
             </div>
         </div>
         {% endblock %}
+        <script src="{{ url_for('static', filename='js/loginLink.js') }}" async defer></script>
         <script src="{{ url_for('static', filename='js/nav.js') }}" async defer></script>
+        {% block scripts %}{% endblock %}
     </body>
 </html>
 

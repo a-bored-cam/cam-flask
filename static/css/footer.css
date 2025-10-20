@@ -32,7 +32,8 @@
     font-size: 1em;
     text-align: center;
     margin: 0;
-    margin-bottom: var(--m-sma);
+    margin-bottom: 8px;
+    margin-top: 0;
     text-shadow: 0 0 4px black;
 }
 
@@ -44,9 +45,43 @@
     text-align: center;
     margin: 0;
     text-shadow: 0 0 4px black;
+    margin-bottom: 0px;
 }
 
-.footer a {
+.footer-main-container a {
     font-weight: 500;
     color: var(--text-secondary);
+}
+
+.footer-login-container {
+    height: 40px;
+    width: 80px;
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center !important;
+    text-align: center !important;
+    border-radius: 10px;
+    border: 1px dashed rgb(110, 110, 110);
+    background-color: rgba(255, 255, 255, 0.021);
+    transition: background-color .2s;
+    bottom: 30px;
+}
+#footer-edit-container {
+    right: 30px;
+}
+#footer-login-container {
+    left: 30px;
+}
+.footer-login-container:hover {
+    background-color: rgba(255, 255, 255, 0.116);
+}
+.log-link-text {
+    color: rgb(211, 211, 211) !important;
+}
+.log-link {
+    text-decoration: none;
+}
+.footer-login-link {
+    visibility: hidden;
 }

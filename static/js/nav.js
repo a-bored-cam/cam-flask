@@ -11,8 +11,6 @@ async function updateElementSizes() {
 
         document.documentElement.style.setProperty('--btt-size', `50px`);
 
-        document.documentElement.style.setProperty('--footer-height', `90px`);
-
         document.documentElement.style.setProperty('--border-thickness', `2px`);
 
         document.documentElement.style.setProperty('--landing-height', `calc(100svh - var(--nav-size))`);
@@ -27,8 +25,6 @@ async function updateElementSizes() {
         document.documentElement.style.setProperty('--m-lar', `26px`);
 
         document.documentElement.style.setProperty('--btt-size', `45px`);
-
-        document.documentElement.style.setProperty('--footer-height', `100px`);
 
         document.documentElement.style.setProperty('--border-thickness', `2px`);
 
@@ -45,8 +41,6 @@ async function updateElementSizes() {
         document.documentElement.style.setProperty('--m-lar', `22px`);
 
         document.documentElement.style.setProperty('--btt-size', `40px`);
-
-        document.documentElement.style.setProperty('--footer-height', `100px`);
 
         document.documentElement.style.setProperty('--border-thickness', `2px`);
 

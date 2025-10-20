@@ -12,13 +12,18 @@
     </thead>
     <tbody>
         {% for launch in launches %}
-            <tr>
-                <td>{{  launch['date']  }}</td>
-                <td>{{  launch['location']  }}</td>
-                <td>{{  launch['num_flights']  }}</td>
-                <td class="view-launch"><a href="{{ launch['launch_link'] }}" class="view-launch-link">View Flights</a></td>
-            </tr>
+            {% if launch['launch_id'] > 0 %}
+                <tr>
+                    <td>{{  launch['date']  }}</td>
+                    <td>{{  launch['location']  }}</td>
+                    <td>{{  launch['num_flights']  }}</td>
+                    <td class="view-launch"><a href="{{ launch['launch_link'] }}" class="view-launch-link">View Flights</a></td>
+                </tr>
+            {% endif %}
         {%  endfor %}
     </tbody>
 </table>
+    <a class="unsorted-flights-link" href="/launches?launch-id=0" style="margin-top: 40px;">
+        <div class="unsorted-flights-container">View Unsorted Flights</div>
+    </a>
 {% endblock %}

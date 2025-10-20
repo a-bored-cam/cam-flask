@@ -1,6 +1,20 @@
 {% extends 'layout.html' %}
-{% block display_title %}<h2>{{ launch['date'] }}</h2>{% endblock %}
-{% block display_subheading %}<h3>At {{ launch['location'] }}</h3>{% endblock %}
+
+{% block display_title %}
+    {% if is_not_unsorted %}
+        <h2>{{ launch['date'] }}</h2>
+    {% else %}
+        <h2>Unsorted Flights</h2>
+    {% endif %}
+{% endblock %}
+
+{% block display_subheading %}
+    {% if is_not_unsorted %}
+        <h3>At {{ launch['location'] }}</h3>
+    {% endif %}
+{% endblock %}
+
+
 {% block content %}
 {% if img_location %}
 <img src="{{ img_location }}" class="launch-img"/>
@@ -34,6 +48,10 @@
         </tbody>
     </table>
 {% else %}
-    <h3>No flights found for this launch, sorry!</h3>
+    {% if is_not_unsorted %}
+        <h3>No flights found for this launch, sorry!</h3>
+    {% else %}
+        <h3>No unsorted flights found.</h3>
+    {% endif %}
 {% endif %}
 {% endblock %}

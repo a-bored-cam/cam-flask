@@ -1,0 +1,87 @@
+{% extends 'layout.html' %}
+{% block display_title %}<h1>Launch Archive</h1>{% endblock %}
+{% block display_subheading %}<h4>A list of all the rocket launches I've done, along with the accompanying flight data</h4>{% endblock %}
+{% block content %}
+{% for launch_metadata in launches_metadata %}
+{% if launch_metadata['launch_id'] == 0 %}
+    <p class="launch-edit-p" style="padding-bottom: 10px;">LID: {{ launch_metadata['launch_id'] }}</p>
+    <p class="launch-edit-p">Unsorted Flights</p>
+{% else %}
+    <p class="launch-edit-p" style="padding-bottom: 10px;">LID: {{ launch_metadata['launch_id'] }}</p>
+    <div class="launch-info">
+        <p class="launch-edit-p">Date:
+            <input type="date" value="{{ launch_metadata['date'] }}" id="l-{{ launch_metadata['launch_id'] }}-launch_date" class="edit-input">
+            Location:
+            <select id="l-{{ launch_metadata['launch_id'] }}-location" class="edit-input">
+                {% if launch_metadata['location'] == 'millennium' %}
+                <option value="acton">School St. Fields (Acton)</option>
+                    <option value="millennium" selected>Millennium Park (Boston)</option>
+                {% elif launch_metadata['location'] == 'acton' %}
+                <option value="acton" selected>School St. Fields (Acton)</option>
+                    <option value="millennium">Millennium Park (Boston)</option>
+                {% else %}
+                <option value="acton">School St. Fields (Acton)</option>
+                    <option value="millennium">Millennium Park (Boston)</option>
+                    <option value="{{ launch_metadata['location'] }}" selected>{{ launch_metadata['location'] }}</option>
+                {% endif %}
+            </select>
+        </p>
+        <form onsubmit="return confirm('Do you really want to delete this launch?');" action="/launches/edit/delete/{{ launch_metadata['launch_id'] }}" method="POST">
+            <button type="submit" name="delete-launch" id="delete-launch"> Delete Launch</button>
+        </form>
+    </div>
+{% endif %}
+        
+    <table style="margin-bottom: 50px;">
+        <thead>
+            <tr>
+                <th>FID</th>
+                <th>Launch</th>
+                <th>Time</th>
+                <th>Rocket Name</th>
+                <th>Motor</th>
+                <th>Apogee</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flight in flights_by_launch[launch_metadata['launch_id']] %}
+                <tr>
+
+                    <td>{{  flight['flight_id']  }}</td>
+                    <td><input type="number" value="{{  flight['launch_id']  }}" id="f-{{ flight['flight_id'] }}-launch_id" class="edit-input" style="width: 45px; text-align: center;"/></td>
+                    <td><input type="time" value="{{  flight['time']  }}" id="f-{{ flight['flight_id'] }}-time" class="edit-input" style="width: 85px; text-align: center;"/></td>
+                    <td><input type="text" value="{{  flight['rocket_name']  }}" id="f-{{ flight['flight_id'] }}-rocket_name" class="edit-input" style="width: 120px;"/></td>
+                    <td><input type="text" value="{{  flight['motor']  }}" id="f-{{ flight['flight_id'] }}-motor" class="edit-input" style="width: 60px;"/></td>
+                    <td><input type="number" value="{{  flight['apogee']  }}" id="f-{{ flight['flight_id'] }}-apogee" class="edit-input" style="width: 60px; text-align: center;"/></td>
+                    <td><textarea id="f-{{ flight['flight_id'] }}-notes" class="edit-input" rows="2" style="min-width: 400px;">{{  flight['notes']  }}</textarea></td>
+                    <td>
+                        <form onsubmit="return confirm('Do you really want to delete this flight?');" action="/launches/edit/delete-flight/{{ flight['flight_id'] }}" method="POST">
+                            <button type="submit" name="delete-flight" id="delete-flight">Delete Flight</button>
+                        </form>
+                    </td>
+
+
+                </tr>
+            {%  endfor %}
+            <form action="/launches/edit/new-flight" method="POST">
+            <tr>
+                    <td>New Flight</td>
+                    <td><input type="number" name="launch_id" value="{{ launch_metadata['launch_id'] }}" id="nf-{{ launch_metadata['launch_id'] }}-launch_id" class="edit-input" style="width: 45px; text-align: center;"/></td>
+                    <td><input type="time" name="time" value="{{ launch_metadata['now'] }}" id="nf-{{ launch_metadata['launch_id'] }}-time" class="edit-input" style="width: 85px; text-align: center;"/></td>
+                    <td><input type="text" name="name" id="nf-{{ launch_metadata['launch_id'] }}-rocket_name" class="edit-input" style="width: 120px;"/></td>
+                    <td><input type="text" name="motor" id="nf-{{ launch_metadata['launch_id'] }}-motor" class="edit-input" style="width: 60px;"/></td>
+                    <td><input type="number" name="apogee" id="nf-{{ launch_metadata['launch_id'] }}-apogee" class="edit-input" style="width: 60px; text-align: center;"/></td>
+                    <td><textarea name="notes" id="nf-{{ launch_metadata['launch_id'] }}-notes" class="edit-input" rows="2" style="min-width: 400px;"></textarea></td>
+                    <td>
+                        <button type="submit" name="new-flight" id="new-flight">Add Flight</button>
+                    </td>
+            </tr>
+            </form>
+        </tbody>
+    </table>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/editFlights.js') }}" async defer></script>
+{% endblock %}
