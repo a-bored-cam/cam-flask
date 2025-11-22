@@ -51,7 +51,7 @@
             footerLoginLink.href = '/logout' + redirect_path;
             footerEditLink.href = window.location.origin + window.location.pathname + '/edit';
             footerLoginLink.style.visibility = 'visible';
-            if (window.location.pathname == '/launches' || window.location.pathname == '/projects') {
+            if (window.location.pathname == '/launches' || window.location.pathname == '/projects' || window.location.pathname == '/reviews') {
                 footerEditLink.style.visibility = 'visible';
             }
         } else {

@@ -1,0 +1,64 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+{% endblock %}
+
+{% block display_title %}<h1>Edit Reviews</h1>{% endblock %}
+{% block display_subheading %}{% endblock %}
+{% block content %}
+<div class="table-responsive" style="margin-bottom: 50px;">
+    <table>
+        <thead>
+            <tr class="cramped">
+                <th style="width: 70px">Status</th>
+                <th style="width: 55px">RID</th>
+                <th>Order</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Review</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for review in reviews %}
+                <tr class="cramped">
+                    <td style="font-size: 12px; color:rgb(232, 201, 172);" id="r-status-{{ review['review_id'] }}">¯\_(ツ)_/¯</td>
+
+                    <td style="font-size: 12px;">{{ review['review_id'] }}</td>
+                    <td><input type="number" value="{{  review['display_order']  }}" id="r-{{ review['review_id'] }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;" /></td>
+                    <td><input type="text" value="{{  review['content_title']  }}" id="r-{{ review['review_id'] }}-content_title" class="edit-launch-input auto-update" style="width: 120px;" pattern="[A-Za-z0-9\-_]*"/></td>
+                    <td><textarea id="r-{{ review['review_id'] }}-content_desc" class="edit-launch-input auto-update" rows="2" style="min-width: 250px; text-align: left;">{{  review['content_desc']  }}</textarea></td>
+                    <td><textarea id="r-{{ review['review_id'] }}-review_text" class="edit-launch-input auto-update" rows="3" style="min-width: 450px; text-align: left;">{{  review['review_text']  }}</textarea></td>
+                    <td>
+                        {% if review['has_image'] %}
+                            <input type="file" name="project_files" id="r-{{ review['review_id'] }}-review_image" class="edit-launch-input auto-update has_img" style="visibility: hidden; position: absolute;"/>
+                            <label for="r-{{ review['review_id'] }}-review_image" class="edit-launch-input edit-launch-hover" style="display: inline-block; height: 30px; width: 55px; background-color: rgb(200, 200, 200);">Change Image</label>
+                        {% else %}
+                            <input type="file" name="project_files" id="r-{{ review['review_id'] }}-review_image" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute;"/>
+                            <label for="r-{{ review['review_id'] }}-review_image" class="edit-launch-input edit-launch-hover" style="display: inline-block; height: 30px; width: 55px;">Upload Image</label>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form onsubmit="return confirm('Do you really want to delete this review?');" action="/reviews/edit/{{ review['review_id'] }}/delete" method="POST">
+                            <button type="submit" name="delete-review" id="delete-review" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 213, 210);">Delete Review</button>
+                        </form>
+                    </td>
+
+                </tr>
+            {%  endfor %}
+        </tbody>
+    </table>
+</div>
+<h4>New Review</h4>
+<form action="/reviews/edit/new-review" method="POST" style="display: flex; justify-content: center; align-items: center; text-align: center; gap: 5px; overflow-y: visible;">
+        <td><input type="number" value="0" id="display_order" name="display_order" class="edit-launch-input" style="width: 45px; text-align: center;" placeholder=""/></td>
+        <td><input type="text" value="" id="content_title" name="content_title" class="edit-launch-input" style="width: 120px;" placeholder="Content Title"/></td>
+        <td><textarea id="content_desc" name="content_desc" class="edit-launch-input" rows="2" style="min-width: 200px; text-align: left;" placeholder="Content Description"></textarea></td>
+        <td><textarea id="review_text" name="review_text" class="edit-launch-input" rows="2" style="min-width: 700px; text-align: left;" placeholder="Review"></textarea></td>
+        <td></td>
+        <td>
+            <button type="submit" name="new-review" id="new-review" class="edit-launch-input edit-launch-hover" style="width: 60px; background-color: rgb(210, 230, 250);">Add Review</button>
+        </td>
+</form>
+<script src="{{ url_for('static', filename='js/editReviewsList.js') }}" async defer></script>
+{% endblock %}

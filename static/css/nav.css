@@ -100,9 +100,9 @@
     border-radius: .8em;
     background-color: rgba(255, 255, 255, 0.021);
     backdrop-filter: blur(8px);
-    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 75%, transparent);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
     background-size: 6px 6px; /* Adjust the size of the stripes */
-    transition: background-color .2s;
+    transition: background-color .1s;
     text-decoration: none;
     user-select: none;
 }
@@ -111,7 +111,7 @@
     background-color: rgba(255, 255, 255, 0.116);
 }
 
-.hamburger-menu {
+.hamburger-menu, .back-button {
     display: none;
     background: none;
     border: none;
@@ -129,33 +129,33 @@
     background-color: rgba(255, 255, 255, 0.021) !important;
     -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
-    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 75%, transparent);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
     background-size: 6px 6px; /* Adjust the size of the stripes */
-    transition: background-color .2s;
+    transition: background-color .1s;
     border-radius: .8em;
 
 }
 
-.hamburger-menu:hover {
+.hamburger-menu:hover, .back-button:hover {
     background-color: rgba(255, 255, 255, 0.116) !important;
 }
-.hamburger-menu .material-symbols-outlined {
+.hamburger-menu .material-symbols-outlined, .back-button .material-symbols-outlined {
     font-size: 1.8rem !important;
     color: var(--text-primary);
-    transition: transform .4s;
+    transition: transform 0.25s;
     position: absolute;
     -webkit-backface-visibility: hidden;
             backface-visibility: hidden;
 }
 
 .dropdown-menu {
-    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 75%, transparent);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
     display: none;
     background-size: 6px 6px;
     position: fixed;
     top: 0;
     right: 0;
-    height: 100vh;
+    height: 120vh;
     width: 100vw;
     background-color: rgba(24, 24, 24, 0.329);
     -webkit-backdrop-filter: blur(24px);
@@ -164,7 +164,7 @@
     flex-direction: column;
     align-items: flex-start;
     padding-top: calc(var(--nav-size) + 40px);
-    transition: transform .4s, background-position .4s;
+    transition: transform .2s, background-position .2s;
     transform: translateX(100%) !important;
     background-position: 0 0;
 }
@@ -185,7 +185,7 @@
     align-items: center;
     color: var(--text-primary);
     border-bottom: 1px solid rgba(255,255,255,0.07);
-    transition: background-color 0.2s;
+    transition: background-color 0.1s;
     user-select: none;
 }
 .dropdown-item:last-child {
@@ -211,25 +211,26 @@
     .nav-right .nav-items {
         display: none !important;
     }
-    .nav-left {
+    .nav-home {
         display: none !important;
     }
-    .hamburger-menu {
+    .dropdown-menu,
+    .hamburger-menu,
+    .back-button {
         display: flex !important;
     }
-    .dropdown-menu {
-        display: flex;
-    }
+    
 }
 @media (min-width: 850px) {
     .dropdown-menu,
-    .hamburger-menu {
+    .hamburger-menu,
+    .back-button  {
         display: none !important;
     }
     .nav-right .nav-items {
         display: flex !important;
     }
-    .nav-left {
+    .nav-home {
         display: flex !important;
     }
 }

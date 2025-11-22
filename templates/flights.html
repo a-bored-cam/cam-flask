@@ -1,5 +1,9 @@
 {% extends 'layout.html' %}
 
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+{% endblock %}
+
 {% block display_title %}
     {% if is_not_unsorted %}
         <h2>{{ launch['date'] }}</h2>
@@ -10,7 +14,13 @@
 
 {% block display_subheading %}
     {% if is_not_unsorted %}
-        <h3>At {{ launch['location'] }}</h3>
+        {% if launch['location'] == 'acton' %}
+            <h3>At <a href="https://maps.app.goo.gl/Y1qTvKjQEuXq5vvx7" target="_blank">School St. Fields (Acton)</a></h3>
+        {% elif launch['location'] == 'millennium' %}
+            <h3>At <a href="https://maps.app.goo.gl/w2EEfWz2oi4HqRV4A" target="_blank">Millennium Park (Boston)</a></h3>
+        {% else %}
+            <h3>At {{ launch['location'] }}</h3>
+        {% endif %}
     {% endif %}
 {% endblock %}
 
@@ -20,6 +30,7 @@
 <img src="{{ img_location }}" class="launch-img"/>
 {% endif %}
 {% if flights %}
+    <div class="table-responsive">
     <table>
         <thead>
             <tr>
@@ -28,6 +39,7 @@
                 <th>Motor</th>
                 <th>Apogee</th>
                 <th style="min-width: 120px;">Notes</th>
+                <th style="min-width: 95px;"></th>
             </tr>
         </thead>
         <tbody>
@@ -36,7 +48,13 @@
                     <td>{{  flight['time']  }}</td>
                     <td>{{  flight['rocket_name']  }}</td>
                     <td>{{  flight['motor']  }}</td>
-                    <td>{{  flight['apogee']  }} m</td>
+                    <td>
+                        {% if flight['apogee'] %}
+                            {{  flight['apogee']  }} m
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
                     <td>{{  flight['notes']  }}</td>
                     {% if flight['download_link'] %}
                         <td class="view-launch"><a href="{{ flight['download_link'] }}" class="view-launch-link" download>Download Flight CSV</a></td>
@@ -47,6 +65,7 @@
             {%  endfor %}
         </tbody>
     </table>
+    </div>
 {% else %}
     {% if is_not_unsorted %}
         <h3>No flights found for this launch, sorry!</h3>

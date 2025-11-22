@@ -1,22 +1,7 @@
 // Function to update the --cw variable
 async function updateElementSizes() {
     const pageSize = window.innerWidth;
-    if (pageSize >= 16000) {
-        console.log('LARGE')
-        document.documentElement.style.setProperty('--nav-size', `60px`);
-
-        document.documentElement.style.setProperty('--m-sma', `8px`);
-        document.documentElement.style.setProperty('--m-med', `18px`);
-        document.documentElement.style.setProperty('--m-lar', `30px`);
-
-        document.documentElement.style.setProperty('--btt-size', `50px`);
-
-        document.documentElement.style.setProperty('--border-thickness', `2px`);
-
-        document.documentElement.style.setProperty('--landing-height', `calc(100svh - var(--nav-size))`);
-
-
-    } else if (pageSize >= 850) {
+    if (pageSize >= 850) {
         console.log('MEDIUM');
         document.documentElement.style.setProperty('--nav-size', `60px`);
 
@@ -30,7 +15,7 @@ async function updateElementSizes() {
 
         document.documentElement.style.setProperty('--landing-height', `calc(100svh - var(--nav-size))`);
 
-        
+        document.documentElement.style.setProperty('--footer-height', `80px`);
 
     } else {
         console.log('SMALL');
@@ -46,7 +31,7 @@ async function updateElementSizes() {
 
         document.documentElement.style.setProperty('--landing-height', `800px`);
 
-        
+        document.documentElement.style.setProperty('--footer-height', `50px`);
     }
 }
 
@@ -55,8 +40,19 @@ window.addEventListener('resize', updateElementSizes);
 window.addEventListener('load', updateElementSizes);
 window.addEventListener('load', hideBlackout);
 
-function hideBlackout() {
+async function hideBlackout() {
+    const pathname = location.pathname
+    const href = location.href
+    if ((pathname.split('/')[1] == 'projects' && pathname.split('/')[2]) || 
+        (pathname.split('/')[1] == 'launches' && href.split('?launch-id=')[1])) {
+        console.log('ok')
+        document.querySelector('.back-button').style.setProperty('display', 'flex')
+        document.querySelector('.back-button').href = '/' + location.pathname.split('/')[1]
+    } else {
+        document.querySelector('.back-button').style.setProperty('display', 'none')
+    }
     document.querySelector('.blackout').style.setProperty('opacity', '0');
+    document.querySelector('.nav-bar-container').style.setProperty('opacity', '1')
     // console.log(document.querySelector('.blackout').style.getPropertyValue('opacity'))
 }
 
@@ -64,13 +60,13 @@ function hideBlackout() {
 const hamburger = document.getElementById('hamburger-menu');
 const dropdown = document.getElementById('dropdown-menu');
 
-function closeDropdown() {
+async function closeDropdown() {
     dropdown.classList.remove('open');
     if (hamburger) hamburger.classList.remove('open');
     document.body.style.overflow = '';
 }
 
-function openDropdown() {
+async function openDropdown() {
     dropdown.classList.add('open');
     if (hamburger) hamburger.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -95,7 +91,6 @@ if (hamburger && dropdown) {
     dropdown.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', closeDropdown);
     });
-    // Optional: close on resize to large
     window.addEventListener('resize', () => {
         const navSize = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hamburger-size'), 10) || 0;
         if (window.innerWidth > navSize) closeDropdown();
@@ -109,12 +104,12 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // Accessibility: Make nav links not tabbable when nav is hidden (mobile)
-function updateNavTabbing() {
+async function updateNavTabbing() {
   var navItems = document.querySelectorAll('.nav-items .nav-link');
   var navItemsElem = document.querySelector('.nav-items');
   if (!navItemsElem) return;
   var navItemsVisible = window.getComputedStyle(navItemsElem).display !== 'none';
-  navItems.forEach(function(link) {
+  navItems.forEach(async function(link) {
     if (navItemsVisible) {
       link.removeAttribute('tabindex');
     } else {

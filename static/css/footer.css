@@ -1,28 +1,39 @@
 .footer-container {
     width: 100vw;
     height: var(--footer-height);
-    position: fixed;
-    bottom: 0;
     left: 0;
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 1;
+    overflow-y: visible;
+    position: relative;
 }
+
+
 
 .footer {
     width: 100%;
-    height: 100%;
+    height: var(--footer-height);
     display: flex;
     justify-content: center;
     flex-direction: column;
     align-items: center;
+    
     background-color: transparent;
     background-size: 6px 6px;
-    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
+    background-clip: content-box;
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
     border-top: 2px solid rgba(59, 59, 59, 0.5);
-    backdrop-filter: blur(8px);
     box-shadow: inset 0 0 6px 0 rgba(0, 0, 0, 0.486);
-    background-color: rgba(255, 255, 255, 0.021);
+    background-color: rgba(22, 22, 22, 0.766);
+
+    position: relative;
+}
+
+
+.footer a {
+    text-decoration: none;
 }
 
 .footer h3 {
@@ -63,9 +74,8 @@
     text-align: center !important;
     border-radius: 10px;
     border: 1px dashed rgb(110, 110, 110);
-    background-color: rgba(255, 255, 255, 0.021);
-    transition: background-color .2s;
-    bottom: 30px;
+    transition: background-color .1s;
+    top: 19px;
 }
 #footer-edit-container {
     right: 30px;
@@ -84,4 +94,34 @@
 }
 .footer-login-link {
     visibility: hidden;
+}
+
+
+
+
+@media (max-width: 850px) {
+    .footer h3 {
+        font-weight: 300;
+        font-size: 0.6em;
+        margin-bottom: 4px;
+    }
+
+    .footer h4 {
+        font-weight: 300;
+        font-size: 0.5em;
+    }
+
+    .footer-login-container {
+        width: 40px;
+        height: 24px;
+        border-radius: 8px;
+        top: 12px;
+    }
+
+    #footer-edit-container {
+        right: 12px;
+    }
+    #footer-login-container {
+        left: 12px;
+    }
 }

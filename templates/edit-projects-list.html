@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+{% endblock %}
+
+{% block display_title %}<h1>Edit Projects</h1>{% endblock %}
+{% block display_subheading %}{% endblock %}
+{% block content %}
+<div class="table-responsive" style="margin-bottom: 50px;">
+    <table>
+        <thead>
+            <tr class="cramped">
+                <th style="width: 70px">Status</th>
+                <th style="width: 55px">PID</th>
+                <th>Order</th>
+                <th>Project Name</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+                <span style="display: none;" id="dir_name-{{ project['project_id'] }}">{{ project['dir_name'] }}</span>
+                <tr class="cramped">
+                    <td style="font-size: 12px; color:rgb(232, 201, 172);" id="p-status-{{ project['project_id'] }}">¯\_(ツ)_/¯</td>
+
+                    <td style="font-size: 12px;">{{  project['project_id']  }}</td>
+                    <td><input type="number" value="{{  project['display_order']  }}" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
+                    <td><input type="text" value="{{  project['project_name']  }}" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_name" class="edit-launch-input auto-update" style="width: 120px;" pattern="[A-Za-z0-9\-_]*"/></td>
+                    <td><textarea id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_desc" class="edit-launch-input auto-update" rows="2" style="min-width: 600px; text-align: left;">{{  project['project_desc']  }}</textarea></td>
+                    <td>
+                        {% if project['has_project_folder'] %}
+                            <input type="file" name="project_files" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_files" class="edit-launch-input auto-update has_img" style="visibility: hidden; position: absolute;" multiple="" directory="" webkitdirectory="" mozdirectory=""/>
+                            <label for="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_files" class="edit-launch-input edit-launch-hover" style="display: inline-block; height: 30px; width: 55px; background-color: rgb(200, 200, 200);">Change Files</label>
+                        {% else %}
+                            <input type="file" name="project_files" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_files" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute;" multiple="" directory="" webkitdirectory="" mozdirectory=""/>
+                            <label for="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_files" class="edit-launch-input edit-launch-hover" style="display: inline-block; height: 30px; width: 55px;">Upload Project</label>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if project['has_project_folder'] %}
+                            <a href="/projects/edit/{{ project['dir_name'] }}/download" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-download_folder" class="edit-launch-input edit-launch-hover" style="display: inline-block; height: 30px; width: 70px; text-decoration: none;" download>Download Project</a>
+                        {% else %}
+                            <a id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-download_folder" class="edit-launch-input" style="display: inline-block; height: 30px; width: 70px; text-decoration: none; background-color: rgb(165, 165, 165);" aria-disabled="true">No Project Files</a>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form onsubmit="return confirm('Do you really want to delete this project?');" action="/projects/edit/{{ project['project_id'] }}/delete" method="POST">
+                            <button type="submit" name="delete-project" id="delete-project" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 213, 210);">Delete Project</button>
+                        </form>
+                    </td>
+
+                </tr>
+            {%  endfor %}
+        </tbody>
+    </table>
+</div>
+<h4>New Project</h4> 
+<form action="/projects/edit/new-project" method="POST" style="display: flex; justify-content: center; align-items: center; text-align: center; gap: 5px">
+        <td><input type="number" value="0" id="display_order" name="display_order" class="edit-launch-input" style="width: 45px; text-align: center;" placeholder=""/></td>
+        <td><input type="text" value="" id="project_name" name="project_name" class="edit-launch-input" style="width: 120px;" placeholder="Project Name"/></td>
+        <td><input type="text" value="" id="dir_name" name="dir_name" class="edit-launch-input" style="width: 120px;" placeholder="Directory Name"/></td>
+        <td><textarea id="project_desc" name="project_desc" class="edit-launch-input" rows="2" style="min-width: 700px; text-align: left;" placeholder="Description"></textarea></td>
+        <td></td>
+        <td>
+            <button type="submit" name="new-project" id="new-project" class="edit-launch-input edit-launch-hover" style="width: 60px; background-color: rgb(210, 230, 250);">Add Project</button>
+        </td>
+</form>
+<script src="{{ url_for('static', filename='js/editProjectsList.js') }}" async defer></script>
+{% endblock %}
