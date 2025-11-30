@@ -7,7 +7,18 @@
 {% block display_title %}<h1>Reviews</h1>{% endblock %}
 {% block display_subheading %}<h3>Some (slightly rambly) reviews of books, shows, and movies that I enjoyed</h3>{% endblock %}
 {% block content %}
-    
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            elements = document.querySelectorAll('.project-thumbnail')
+            for (i = 0; i < elements.length; i++) {
+                console.log(elements[i])
+                elements[i].addEventListener('load', function () {
+                    event.target.style.width = 'unset'
+                })
+                
+            }
+        })
+    </script>
     {% for review in reviews %}
     <div class="project-container"> 
         <div class="project-info">
@@ -19,7 +30,7 @@
                 </div>
             </div>
         </div>
-        <img src="/review-images/review_{{ review['review_id'] }}" class="project-thumbnail"/>
+        <img src="/review-images/review_{{ review['review_id'] }}" class="project-thumbnail" style="width: 120px"/>
     </div>
     {%  endfor %}
 {% endblock %}

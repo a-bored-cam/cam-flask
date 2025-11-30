@@ -52,7 +52,6 @@ var calledTimeMillis = 0
 
 
 async function updateStatusChip(column_name) {
-    console.log('called!')
     const statusChipContainer = document.getElementById('save-status-container')
     statusChipContainer.style.transition = 'none'
     document.getElementById('save-status-column').innerHTML = column_name

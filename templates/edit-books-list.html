@@ -1,0 +1,240 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+{% endblock %}
+
+{% block display_title %}<h1>Edit Books</h1>{% endblock %}
+{% block display_subheading %}{% endblock %}
+{% block content %}
+<style>
+    #upload_book_label.drag-over {
+        /* You can style this however you like */
+        background-color: rgb(180, 210, 240) !important;
+        border: 2px dashed rgb(70, 130, 180);
+    }
+</style>
+
+<form action="/reading/edit/upload" method="POST" style="display: flex; justify-content: center; align-items: center; text-align: center; gap: 5px; overflow-y: visible;">
+    <input type="file" name="book" id="upload_book" class="edit-launch-input" style="visibility: hidden; position: absolute;" accept=".epub, .mobi"/>
+    <label id="upload_book_label" for="upload_book" class="edit-launch-input edit-launch-hover" style="display: flex; justify-content: center; align-items: center; flex-direction: column; width: 350px; height: 100px; border-radius: 10px; background-color: rgb(210, 230, 250);">
+        <p style="padding: 0; margin: 0 0 10px 0; font-size: large;">Drop ebook or click to select a file</p>
+        <p style="padding: 0; margin: 0; font-size: x-small; color: rgb(71, 71, 71); font-weight: 400; width: 155px;">Accepts .epub or .mobi</p>
+    </label>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var fileElement = document.getElementById('upload_book');
+            var labelElement = document.getElementById('upload_book_label'); // Get the label element
+
+            // --- This is your existing 'change' event listener, unchanged ---
+            fileElement.addEventListener('change', async function () {
+                // 2. Create FormData
+                const formData = new FormData();
+
+                // Only proceed if there's at least one file
+                if (fileElement.files.length === 0) {
+                    console.log("No file selected.");
+                    return;
+                }
+
+                let file = fileElement.files[0];
+                console.log(file.name)
+                console.log(file.name.split('.').pop())
+                if (file.name.split('.').pop() != 'epub' && file.name.split('.').pop() != 'mobi') {
+                    return
+                }
+                formData.append('book', file, file.name);
+                console.log(`Appending file: ${file.name}`);
+
+                try {
+                    // 4. Send the FormData
+                    const res = await fetch(window.location.origin + "/reading/edit/new", {
+                        method: "POST",
+                        body: formData,
+                        credentials: "same-origin"
+                        // As you correctly noted, do NOT set Content-Type
+                    });
+
+                    if (!res.ok) {
+                        console.error("Request failed:", res.status, res.statusText);
+                        alert('Request failed: ' + res.status + ' ' + res.statusText); // Fixed alert
+                        return;
+                    }
+
+                    const data = await res.json().catch(() => null);
+                    console.log("Response JSON:", data);
+                    alert('Files uploaded successfully! Reloading page...');
+                    location.reload();
+
+                } catch (err) {
+                    console.error("Fetch error:", err);
+                    alert('Error when uploading files:\n' + err); // Fixed alert
+                }
+            });
+
+            // --- NEW: Drag-and-Drop Event Listeners ---
+
+            // Helper function to prevent default browser behavior
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            // Prevent default behavior for all drag events on the whole page
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            // Add highlight class when dragging over the label
+            ['dragenter', 'dragover'].forEach(eventName => {
+                labelElement.addEventListener(eventName, () => {
+                    labelElement.classList.add('drag-over');
+                }, false);
+            });
+
+            // Remove highlight class when leaving or dropping
+            ['dragleave', 'drop'].forEach(eventName => {
+                labelElement.addEventListener(eventName, () => {
+                    labelElement.classList.remove('drag-over');
+                }, false);
+            });
+
+            // Handle the actual file drop
+            labelElement.addEventListener('drop', function (e) {
+                // Get the dropped files from the event
+                let dt = e.dataTransfer;
+                let files = dt.files;
+
+                console.log(files)
+
+                // Assign the dropped files to our hidden file input
+                fileElement.files = files;
+
+                // Manually trigger the 'change' event on the file input
+                // This makes your existing listener fire!
+                const changeEvent = new Event('change', { 'bubbles': true });
+                fileElement.dispatchEvent(changeEvent);
+                
+            }, false);
+
+        });
+    </script>
+</form>
+<h4 style="margin-top: 50px;">Library</h4>
+<div class="table-responsive" style="margin-bottom: 50px;">
+    <table>
+        <thead>
+            <tr class="cramped">
+                <th>Status</th>
+                <th>Title</th>
+                <th>Author(s)</th>
+                <th>Added</th>
+                <th>Progress</th>
+                <th>Started</th>
+                <th>Finished</th>
+                <th style="min-width: 100px !important;">Rating</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in ebooks %}
+                {% if book['has_metadata'] %}
+                    <tr class="cramped" style="height: 46px">
+                        {% if book['status'] == 'Reading' %}
+                            <td style="color:rgb(210, 250, 210);">{{  book['status'] }}</td>
+                        {% elif book['status'] == 'Abandoned' %}
+                            <td style="color:rgb(250, 228, 210);">On Hold</td>
+                        {% elif book['status'] == 'New' %}
+                            <td style="color:rgb(210, 240, 250);">{{  book['status'] }}</td>
+                        {% elif book['status'] == 'Complete' %}
+                            <td style="color:rgb(244, 210, 250);">Finished</td>
+                        {% else %}
+                            <td>{{  book['status'] }}</td>
+                        {% endif %}
+
+                        <td>{{  book['title']  }}</td>
+                        <td>{{  book['authors']  }}</td>
+
+                        {% if book['metadata_source'] == 'koreader' %}
+                            <td>{{  book['modified_date']  }}</td>
+
+                            {% if book['status'] != 'Complete' %}
+                                <td>{{  book['progress_percent']  }}%</td>
+                            {% else %}
+                                <td>--</td>
+                            {% endif %}
+
+
+                            <td><input type="date" value="{{ book['date_started'] }}" id="s-{{ book['filename'] }}" class="edit-launch-input auto-update" style="width: 120px"></td>
+                            <td><input type="date" value="{{ book['date_finished'] }}" id="f-{{ book['filename'] }}" class="edit-launch-input auto-update" style="width: 120px"></td>
+
+
+
+                            {% if book['rating'] == 0 %}
+                                <td>No Rating</td>
+                            {% else %}
+                                <td><div class="rating-wrapper" style="width: 100%; height: 100%; display: flex; align-items: stretch; justify-content: center; gap: 16px;">
+                                    {% for i in range(book['rating']) %}
+                                        <span class="material-symbols-outlined star-filled rating-star" style="padding: 0; margin: 0;">
+                                        star
+                                        </span>
+                                    {% endfor %}
+
+                                    {% for i in range(5 - book['rating']) %}
+                                        <span class="material-symbols-outlined star-outlined rating-star" style="padding: 0; margin: 0;">
+                                        star
+                                        </span>
+                                    {% endfor %}
+                                </div></td>
+                            {% endif %}
+                            <style>
+                                .star-filled.material-symbols-outlined {
+                                    font-variation-settings:
+                                    'FILL' 1,
+                                    'wght' 200
+
+                                }
+                                .star-outlined.material-symbols-outlined {
+                                    font-variation-settings:
+                                    'FILL' 0,
+                                    'wght' 200
+                                }
+                                .rating-star.material-symbols-outlined {
+                                    font-size: 24px;
+                                    width: 0;
+                                    height: 26px;
+                                    transform: translate(-12px, 1px)
+                                }
+                            </style> 
+
+
+                        {% elif book['metadata_source'] == 'file' %}
+                        <td colspan="5">eBook has not been opened yet.</td>
+                        {% else %}
+                        <td colspan="5">eBook has no metadata.</td>
+                        {% endif %}
+                        <td>
+                            <form action="/reviews/edit/new-review" method="POST">
+                                <input type="hidden" name="display_order" value="0"/>
+                                <input type="hidden" name="content_title" value="{{ book.title }}"/>
+                                <input type="hidden" name="content_desc" value="Book by {{ book.authors }}">
+                                <input type="hidden" name="review_text" value="">
+                                <input type="hidden" name="image_filename" value="{{ book.filename }}"/>
+                                
+                                
+                                <button type="submit" name="new-review" id="new-review" class="edit-launch-input edit-launch-hover" style="width: 80px; background-color: rgb(210, 230, 250);">Add Review</button>
+                            </form>
+                        </td>   
+
+                        <td>
+                            <form onsubmit="return confirm('Do you really want to delete this ebook?');" action="/books/edit/delete/{{ book['filename'] }}" method="POST">
+                                <button type="submit" name="delete-review" id="delete-review" class="edit-launch-input edit-launch-hover" style="width: 90px; background-color: rgb(250, 213, 210);">Delete eBook</button>
+                            </form>
+                        </td>                    
+                {% endif %}
+            {%  endfor %}
+        </tbody>
+    </table>
+</div>
+<script src="{{ url_for('static', filename='js/editBooksList.js') }}" async defer></script>
+{% endblock %}

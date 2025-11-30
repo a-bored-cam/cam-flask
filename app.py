@@ -1,12 +1,9 @@
-from flask import Flask, request, session, render_template, redirect, jsonify, flash, url_for, abort, send_from_directory
-from flask.typing import ResponseReturnValue
+from flask import Flask, request, session, render_template, redirect, jsonify, abort, send_from_directory
 from typing import Any
 import sqlite3
-import requests
-import urllib.parse
 from werkzeug.exceptions import HTTPException
 from werkzeug.utils import secure_filename
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
 from hashlib import sha512
 import json
@@ -14,8 +11,11 @@ import glob
 from titlecase import titlecase
 from random import randrange
 from markdown import markdown
+import shutil
 from shutil import rmtree, make_archive, copyfile
-
+from slpp import slpp as lua
+import ebookmeta
+from math import ceil
 
 login_info = {
                 'd81d9885a9e237bf0a1ffe5d67af9bd8a1a359352773edfe4f06b64408420bacea976d22132497ac27654378b0c777dd89748d187ecd0603cfa0efb9fc77922d': '95dafae2ad64548970631e6a1f1e29d0455d9ecc96ad546c78c0615d2dda60e3a6b1fc3a88896ba1b5dddaed9396a24cdb53cd3acb9bea491057092ce86ab9bb',
@@ -24,8 +24,12 @@ login_info = {
 
 ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
+ALLOWED_EBOOK_EXTENSIONS = {'.epub', '.mobi'}
 
-BOOK_DIR = '/Users/cam/Books'
+BOOK_DIR = '/Users/cam/Books/Library/Books'
+TEMP_BOOK_DIR = '/Users/cam/Books/Temp'
+METADATA_DIR = '/Users/cam/Books/Metadata'
+COVER_CACHE_DIR = "cover-cache"
 
 app = Flask(__name__)
 
@@ -126,6 +130,11 @@ def format_project_url_text(title: str):
         return ''
     unspaced_title = title.replace(' ', '_')
     return unspaced_title.lower()
+
+def allowed_file(filename):
+    """Checks if the file extension is allowed"""
+    return '.' in filename and \
+           ('.' + filename.rsplit('.', 1)[1].lower()) in ALLOWED_EBOOK_EXTENSIONS
 #endregion
 
 #region public
@@ -315,6 +324,43 @@ def serve_reviews():
             'review_text': raw_review[4]
         })
     return render_template('reviews.html', title='Reviews', reviews=reviews)
+
+@app.route('/reading', methods=['GET'])
+def serve_reading():
+    all_books = get_all_book_data()
+
+    for book in all_books:
+        if book['modified_date']:
+            book['modified_date'] = datetime.strftime(datetime.strptime(book['modified_date'], '%Y-%m-%d'), '%b %d, %Y')
+        if book['date_started']:
+            book['date_started'] = datetime.strftime(datetime.strptime(book['date_started'], '%Y-%m-%d'), '%b %d, %Y')
+        if book['date_finished']:
+            book['date_finished'] = datetime.strftime(datetime.strptime(book['date_finished'], '%Y-%m-%d'), '%b %d, %Y')
+        book['status'] = str(book['status']).title()
+        
+
+        if book['status'] == 'Reading':
+            if book['date_started'] == datetime.now().strftime('%b %d, %Y'):
+                book['date_started'] = 'Today'
+            elif book['date_started'] == (datetime.now() - timedelta(days=1)).strftime('%b %d, %Y'):
+                book['date_started'] = 'Yesterday'
+
+            if book['modified_date'] == datetime.now().strftime('%b %d, %Y'):
+                book['modified_date'] = 'Today'
+            elif book['modified_date'] == (datetime.now() - timedelta(days=1)).strftime('%b %d, %Y'):
+                book['modified_date'] = 'Yesterday'
+
+    books_sorted_by_date = sorted(
+        all_books, 
+        key=lambda b: b.get('date_started') or '1970-01-01', 
+        reverse=True
+    )
+
+    print(books_sorted_by_date)
+
+    #print(books_sorted_final)
+
+    return render_template('library.html', title='Edit eBooks', ebooks=books_sorted_by_date)
 #endregion
 
 #region launches
@@ -594,7 +640,6 @@ def delete_flight(flight_id):
         return redirect('/launches/edit')
             
     return redirect('/login?redirect-path=/launches/edit')
-
 
 @app.route('/launches/edit/new', methods=['POST'])
 def add_launch():
@@ -1120,11 +1165,20 @@ def add_review():
             content_title = form.get('content_title')
             content_desc = form.get('content_desc')
             review_text = form.get('review_text')
+            book_filename = str(form.get('image_filename'))
+            book_img_filename = book_filename + '.jpg'
 
         except Exception as e:
             return redirect('/reviews/edit')
         
         print('User wants to create review')
+
+        book_img_path = os.path.join(COVER_CACHE_DIR, book_img_filename)
+
+        print(f'book img path: {book_img_path}')
+
+        
+
 
         con = sqlite3.connect('databases/review-list.db')
         cur = con.cursor()
@@ -1134,7 +1188,49 @@ def add_review():
         except Exception as e:
             print(f'DB update error: {e}')
             return redirect('/reviews/edit')
-                
+        
+        review_id = res.lastrowid
+        print('LAST ROW ID')
+        print(review_id)
+
+        print('book img filename ', book_img_filename)
+
+        print('book img path ', book_img_path)
+
+        print(os.path.exists(book_img_path))
+
+        if book_img_filename:
+            if os.path.exists(book_img_path):
+                print('weve got a cover image!!')
+                filename = f'review_{review_id}.jpg'
+                shutil.copy(book_img_path, os.path.join('review-images', filename))
+            else:
+                filename = f'review_{review_id}.jpg'
+                cached_cover_path = os.path.join('review-images', filename)
+
+                # 1. Check if it's already in our cache
+                if os.path.exists(cached_cover_path):
+                    return redirect('/reviews/edit')
+
+                # Ensure the cache directory exists
+                try:
+                    # Use get_metadata() to get the full metadata object
+                    meta = ebookmeta.get_metadata(os.path.join(BOOK_DIR, book_filename)) 
+                    
+                    # Check if metadata was found AND if cover_image_data exists
+                    if meta and meta.cover_image_data:
+                        # Write the raw image data to our cache file
+                        with open(cached_cover_path, 'wb') as f:
+                            f.write(meta.cover_image_data)
+                        return redirect('/reviews/edit')
+                        
+                except Exception as e:
+                    # ebookmeta can fail on some formats (like PDF) or corrupt files
+                    print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
+                    pass
+        
+
+
 
         return redirect('/reviews/edit')
             
@@ -1160,68 +1256,591 @@ def delete_review(review_id):
 
 #endregion
 
-#region kindle
-@app.route('/download-book', methods=['POST'])
-def download_kindle_book():
-    # 1. FIX: Get JSON data safely
-    # This won't crash if the Content-Type header is wrong
-    data = request.get_json(silent=True) 
-
-    # 2. VALIDATE: Check for data and API key
-    if not data:
-        return jsonify({"error": "Bad Request: No JSON data provided"}), 400
-
-    if data.get('api_key') != API_KEY:
-        return jsonify({"error": "Unauthorized: Invalid API key"}), 401
-
-    book_url = data.get('book_url')
-    if not book_url:
-        return jsonify({"error": "Bad Request: 'book_url' not provided"}), 400
-
-    # 3. DOWNLOAD LOGIC: Try to download the file
-    try:
-        # Use a 'with' block to manage the network connection
-        with requests.get(book_url, stream=True, timeout=10) as r:
-            # Check if the download link is valid (e.g., not 404)
-            r.raise_for_status() 
-
-            # 4. FILENAME LOGIC: Try to get a clean filename from the URL
-            # Parse the URL to get just the path part
-            parsed_path = urllib.parse.urlparse(book_url).path
-            # Get the very last part of the path (e.g., 'book-title.epub')
-            filename = os.path.basename(parsed_path)
-            # Clean up URL-encoded characters (e.g., '%20' -> ' ')
-            filename = urllib.parse.unquote(filename)
-
-            # Fallback if no filename is found
-            if not filename:
-                filename = "downloaded_book.epub" # Default name
-
-            # 5. SAVE FILE: Use os.path.join for the absolute path
-            # This safely combines "/Users/cam/Books" + "book-title.epub"
-            save_path = os.path.join(BOOK_DIR, filename)
-
-            # Write the file to disk in chunks (good for large files)
-            with open(save_path, 'wb') as f:
-                for chunk in r.iter_content(chunk_size=8192):
-                    f.write(chunk)
+#region reading
+@app.route('/reading/edit', methods=['GET'])
+def serve_edit_books_list():
+    #return abort(404)
+    if is_logged_in():
         
-        # 6. SUCCESS: Report back to the user
-        return jsonify({
-            "message": "Download successful!",
-            "filename": filename,
-            "save_path": save_path
-        }), 200
+        all_books = get_all_book_data()
 
-    except requests.exceptions.RequestException as e:
-        # Handle network errors, bad links (404s), timeouts, etc.
-        return jsonify({"error": f"Download failed: {str(e)}"}), 500
-    except IOError as e:
-        # Handle file permission errors (e.g., BOOK_DIR not writable)
-        return jsonify({"error": f"File save failed: {str(e)}"}), 500
+        # --- START: New Sorting Logic ---
+
+        # 1. Define the desired sort order for statuses.
+        #    Lower numbers will be sorted first.
+        STATUS_PRIORITY = {
+            'reading': 1,
+            'on hold': 2,
+            'new': 3,
+            'finished': 4
+            # Any other status (like 'archived') will get priority 5
+        }
+
+        # 2. Perform a multi-stage stable sort.
+        #    We sort by the secondary key (date) FIRST, then the primary key (status).
+
+        # Pass 1: Sort by modified date, descending (most recent first).
+        # We use '1970-01-01' as a default for 'None' so that
+        # books never opened sort to the very end.
+        books_sorted_by_date = sorted(
+            all_books, 
+            key=lambda b: b.get('modified_date') or '1970-01-01', 
+            reverse=True
+        )
+
+        # Pass 2: Sort by status priority, ascending (1, 2, 3, 4).
+        # Because Python's sort is "stable," the date order from
+        # Pass 1 is preserved *within* each status group.
+        books_sorted_final = sorted(
+            books_sorted_by_date,
+            key=lambda b: STATUS_PRIORITY.get(b.get('status', 'new'), 5)
+        )
+
+        for book in books_sorted_final:
+            if book['modified_date']:
+                book['modified_date'] = datetime.strftime(datetime.strptime(book['modified_date'], '%Y-%m-%d'), '%-m/%-d/%-y')
+            book['status'] = str(book['status']).title()
+
+        #print(books_sorted_final)
+
+        return render_template('edit-books-list.html', title='Edit eBooks', ebooks=books_sorted_final)
+    else:
+        return redirect('/login?redirect-path=books/edit')
+
+@app.route('/reading/edit/update/<book_identifier>', methods=['POST'])
+def update_books_list(book_identifier):
+    if is_logged_in():
+        con = sqlite3.connect('databases/book-list.db')
+        cur = con.cursor()
+        data = str(book_identifier)
+        print(data)
+        mode = data[:2]
+        id = data[2:].split('.')[0]
+        print(mode, id)
+        try:
+            value = request.get_json(force=True)
+        except Exception:
+            raw = request.get_data(as_text=True)
+            try:
+                value = json.loads(raw) if raw else ''
+            except Exception:
+                return 'Invalid JSON data', 400
+            
+        new_value = value.get('value', None) #type: ignore
+
+        if mode == 's-':
+            print('setting start')
+            column_name = 'date_started'
+        elif mode == 'f-':
+            print('setting finish')
+            column_name = 'date_finished'
+        else:
+            return jsonify({"error": "Bad Request: Mode (1st 2 letters of id) not accepted"}), 400
+
+        try:
+            res = cur.execute(f'UPDATE books SET {column_name} = ? WHERE identifier = ?', (new_value, id))
+            con.commit()
+            print(res)
+            # Optional: check if any row was actually updated
+            if res.rowcount == 0:
+                print(f'No flight with identifier={id} found to update')
+                return jsonify({"error": "Book not found"}), 404
+            return jsonify({
+                "message": f"Column '{column_name}' uploaded successfully!",
+                "column_name": column_name.replace('_', ' ').capitalize()
+            }), 200
+        except Exception as e:
+            print('DB update error:', e)
+            return jsonify({"error": f"Database update error: {e}"}), 500
+        finally:
+            con.close()
+
+    else:
+        return jsonify({"error": "Unauthorized"}), 401
+
+@app.route('/reading/edit/new', methods=['POST'])
+def upload_book():
+    # 1. VALIDATE API KEY (from header)
+    # 'X-API-Key' is a common convention for custom headers
+    if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
+        print('bad api key/not logged in')
+        return jsonify({"error": "Unauthorized"}), 401
+
+    # 2. VALIDATE FILE (from 'request.files')
+    # Check if the 'book_file' part is in the request
+    print(request.files)
+    if 'book' not in request.files:
+        print('no "book" file found')
+        return jsonify({"error": "Bad Request: No 'book_file' part in request"}), 400
+    
+
+    file = request.files['book']
+
+
+    
+    # Check if user submitted an empty file part
+    if not file.filename:
+        print('no file selected')
+        return jsonify({"error": "Bad Request: No file selected"}), 400
+
+    # 4. SECURE AND SAVE THE FILE
+    # Now we know file.filename is a non-empty string, 
+    # so we can safely pass it to our helpers.
+    if allowed_file(file.filename):
+        
+        # This line is now 100% safe and Pylance will be happy
+        filename = secure_filename(file.filename)
+
+        ext = filename.split('.')[-1]        
+        
+        temp_save_path = os.path.join(TEMP_BOOK_DIR, filename)
+
+        
+        try:
+            # Save the file stream directly to the path
+            file.save(temp_save_path)
+
+            print(f'saved to temp: {temp_save_path}')
+
+            meta = ebookmeta.get_metadata(temp_save_path)
+
+            id = str(meta.identifier).split(':')[-1]
+
+            old_title = str(meta.title)
+            new_title = old_title.split('(')[0].strip()
+            print(f'old title: {meta.title}, new title: {new_title}')
+
+            meta.title = new_title # type: ignore
+
+            ebookmeta.set_metadata(temp_save_path, meta)
+
+            final_save_path = os.path.join(BOOK_DIR, f'{id}.{ext}')
+            
+            if os.path.exists(final_save_path):
+                return jsonify({"error": "Bad Request: Conflicting (duplicate) file already exists"}), 409
+
+            os.rename(temp_save_path, final_save_path)
+
+            print(f'saved to final: {final_save_path}')
+
+            return jsonify({
+                "message": "File uploaded successfully!",
+                "filename": filename,
+                "save_path": final_save_path
+            }), 200
+        
+        except IOError as e:
+            return jsonify({"error": f"File save failed: {str(e)}"}), 500
+        except Exception as e:
+            return jsonify({"error": f"An unexpected error occurred: {str(e)}"}), 500
+    
+    # If the file extension wasn't in ALLOWED_EXTENSIONS
+    return jsonify({"error": "Bad Request: File type not allowed"}), 400
+
+def _parse_lua_metadata(metadata_lua_path):
+    """Helper function to safely parse a single Lua metadata file."""
+    try:
+        with open(metadata_lua_path, 'r', encoding='utf-8') as f:
+            lua_content = f.read()
+        #py_data_str = lua_content.strip().lstrip('return').strip()
+        py_data_str = '{' + f'{lua_content.split('return {')[1].strip()}'
+        #print(py_data_str)
+
+
+        parsed_data = lua.decode(py_data_str)
+
+        # Bug fix: Ensure the parsed data is a dictionary
+        if not isinstance(parsed_data, dict):
+            print(f"Skipping {metadata_lua_path}: parsed data is not a dictionary.")
+            return None
+        
+        return parsed_data
+
     except Exception as e:
-        # Catch any other unexpected errors
-        return jsonify({"error": f"An unexpected error occurred: {str(e)}"}), 500
+        print(f"Error parsing Lua file {metadata_lua_path}: {e}")
+        return None
+
+def _build_metadata_map(metadata_dir):
+    """
+    Scans the METADATA_DIR and builds a map of all metadata,
+    keyed by the book's base filename. (e.g., 'MyBook.epub': {...})
+    """
+    metadata_map = {}
+    if not os.path.isdir(metadata_dir):
+        print(f"Error: METADATA_DIR '{metadata_dir}' not found.")
+        return {}
+    #print(os.listdir(metadata_dir))
+    for sdr_folder_name in os.listdir(metadata_dir):
+        sdr_folder_path = os.path.join(metadata_dir, sdr_folder_name)
+        
+        if str(sdr_folder_name.split('.')[1]).startswith('sync-conflict-') or str(sdr_folder_name).endswith('.DS_Store'):
+            try:
+                rmtree(sdr_folder_path)
+                os.remove(sdr_folder_path)
+            except Exception as e:
+                print(f'Could not delete conflicting metadata: {e}, skipping loop')
+            continue
+
+        if not os.path.isdir(sdr_folder_path) or not sdr_folder_name.endswith('.sdr'):
+            continue
+
+        metadata_lua_filename = None
+        cover_filename = None
+        
+        try:
+            for filename in os.listdir(sdr_folder_path):
+                if filename.startswith('metadata.') and filename.endswith('.lua'):
+                    metadata_lua_filename = filename
+                if filename in ('cover.jpg', 'cover.png'):
+                    cover_filename = filename
+                if metadata_lua_filename and cover_filename:
+                    break
+        except OSError as e:
+            print(f"Could not read directory {sdr_folder_path}: {e}")
+            continue
+
+        if not metadata_lua_filename:
+            print('no lua file')
+            continue
+
+        metadata_lua_path = os.path.join(sdr_folder_path, metadata_lua_filename)
+        parsed_data = _parse_lua_metadata(metadata_lua_path)
+        #print('pARSE Dasofdas:')
+        #print(parsed_data)
+
+        if not parsed_data:
+            continue
+            
+        doc_path_on_ereader = parsed_data.get('doc_path')
+        if not doc_path_on_ereader:
+            continue
+            
+        book_filename_key = os.path.basename(doc_path_on_ereader)
+        
+        metadata_map[book_filename_key] = {
+            'parsed_data': parsed_data,
+            'sdr_folder_name': sdr_folder_name,
+            'cover_filename': cover_filename
+        }
+    
+    return metadata_map
+
+def _get_fallback_metadata(book_path):
+    """
+    Tries to get metadata from the book file itself using ebookmeta.
+    If it fails, it just uses the filename.
+    """
+    book_filename = os.path.basename(book_path)
+    # Default title is a cleaned-up filename
+    simple_title = os.path.splitext(book_filename)[0].replace('_', ' ').replace('.', ' ')
+    
+    try:
+        meta = ebookmeta.get_metadata(book_path)
+        
+        # Check if ebookmeta actually found anything
+        if meta and meta.title:
+            # --- Case 2: Found File Metadata ---
+            authors = ", ".join(meta.author_list) if meta.author_list else 'Unknown Author'
+            return {
+                'title': meta.title,
+                'authors': authors,
+                'has_metadata': True,
+                'metadata_source': 'file' # Source is the file itself
+            }
+        else:
+            # Fall through to the 'except' block's logic
+            raise ValueError("No metadata found in file")
+            
+    except Exception as e:
+        # --- Case 3: No Metadata Found ---
+        # This catches errors from ebookmeta (e.g., unsupported file, corrupt)
+        # print(f"ebookmeta failed for {book_filename}: {e}")
+        return {
+            'title': simple_title,
+            'authors': 'Unknown',
+            'has_metadata': False,
+            'metadata_source': 'none' # No metadata source
+        }
+
+def _get_and_cache_cover(book_filename, server_book_path, koreader_sdr_path):
+    """
+    Finds a cover and saves it to the web-accessible cache.
+    Returns the cached filename (e.g., 'MyBook.epub.jpg') or None.
+    
+    Priority:
+    1. Check if already cached.
+    2. Check KOReader's .sdr folder (if provided).
+    3. Try to extract from the book file itself using get_metadata.
+    """
+    
+    # Create a unique, web-safe filename for the cache
+    cached_filename = book_filename + ".jpg"
+    cached_cover_path = os.path.join(COVER_CACHE_DIR, cached_filename)
+
+    # 1. Check if it's already in our cache
+    if os.path.exists(cached_cover_path):
+        return cached_filename
+
+    # Ensure the cache directory exists
+    os.makedirs(COVER_CACHE_DIR, exist_ok=True)
+
+    # 2. Try to find a pre-generated KOReader cover
+    if koreader_sdr_path:
+        for cover_name in ('cover.jpg', 'cover.png'):
+            koreader_cover_file = os.path.join(koreader_sdr_path, cover_name)
+            if os.path.exists(koreader_cover_file):
+                try:
+                    shutil.copy(koreader_cover_file, cached_cover_path)
+                    return True
+                except Exception as e:
+                    print(f"Failed to copy cover {koreader_cover_file}: {e}")
+                    # Fall through to extraction
+    
+    # --- START: EDITED SECTION ---
+    # 3. Try to extract cover from the book file (epub, mobi, etc.)
+    #    This uses the get_metadata() method as you suggested.
+    try:
+        # Use get_metadata() to get the full metadata object
+        meta = ebookmeta.get_metadata(server_book_path) 
+        
+        # Check if metadata was found AND if cover_image_data exists
+        if meta and meta.cover_image_data:
+            # Write the raw image data to our cache file
+            with open(cached_cover_path, 'wb') as f:
+                f.write(meta.cover_image_data)
+            return True
+            
+    except Exception as e:
+        # ebookmeta can fail on some formats (like PDF) or corrupt files
+        print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
+        pass
+    # --- END: EDITED SECTION ---
+
+    # All attempts failed
+    return False
+
+def get_all_book_data():
+    """
+    Scans BOOKS_DIR for all book files and enriches them with metadata
+    from either METADATA_DIR (KOReader) or the file itself (ebookmeta).
+    """
+    con = sqlite3.connect('databases/book-list.db')
+    cur = con.cursor()
+        
+    # 1. Build the map of all available KOReader metadata
+    metadata_map = _build_metadata_map(METADATA_DIR)
+    
+    final_book_list = []
+    
+    if not os.path.isdir(BOOK_DIR):
+        print(f"Error: BOOKS_DIR '{BOOK_DIR}' not found.")
+        return []
+    
+    #print(metadata_map)
+
+    # 2. Walk through the BOOKS_DIR to find all actual books
+    for root, dirs, files in os.walk(BOOK_DIR):
+
+        for book_filename in files:
+            file_ext = os.path.splitext(book_filename)[1].lower()
+            if file_ext not in ALLOWED_EBOOK_EXTENSIONS:
+                continue
+                
+            server_book_path = os.path.join(root, book_filename)
+            book_data = {}
+
+            identifier = book_filename.split('.')[0]
+
+            
+            # 3. Check if we have KOReader metadata for this book
+            if book_filename in metadata_map:
+                print(book_filename, 'has a rich metatada file, parsing now')
+                # --- CASE 1: Book has KOReader metadata (Richest) ---
+                
+                # Get the metadata entry
+                metadata_entry = metadata_map.pop(book_filename)
+                data = metadata_entry['parsed_data']
+                
+                title = data.get('stats', {}).get('title') or \
+                        data.get('doc_props', {}).get('title', 'Unknown Title')
+                
+                authors = data.get('stats', {}).get('authors') or \
+                          data.get('doc_props', {}).get('authors', 'Unknown Author')
+                
+                summary = data.get('summary', {})
+
+                status = summary.get('status', 'new')
+                modified_date = summary.get('modified')
+                rating = summary.get('rating', 0)
+
+                progress_percent = data.get('percent_finished', 0) * 100
+                page_count = data.get('doc_pages') or data.get('stats', {}).get('pages', 0)
+
+                progress_page = progress_percent * 0.01 * page_count
+                
+                sdr_path = os.path.join(METADATA_DIR, metadata_entry['sdr_folder_name'])
+
+                cover_img_path = os.path.join('cover-cache', f'{book_filename}.jpg')                
+                if status == 'reading':
+                    cover_cache_filename = _get_and_cache_cover(
+                        book_filename, server_book_path, sdr_path
+                    )
+                elif os.path.exists(cover_img_path):
+                    os.remove(cover_img_path)
+                    cover_cache_filename = False
+                else:
+                    cover_cache_filename = False
+
+
+
+                response = []
+                try:
+                    res = cur.execute('SELECT * FROM books WHERE identifier=?', (identifier,))
+                    response = res.fetchall()
+                except Exception as e:
+                    print(f'failed to execute query for book: {title}  err: {e}')
+                print('RES: ' + str(response))
+                if response: # if we have a db entry for this book, send the data straight to the server
+                    print('db entry for file found! :)')
+                    date_started = response[0][1]
+                    date_finished = response[0][2]
+                    if not date_finished and status == 'complete':
+                        date_finished = add_finished_date_to_book(con, cur, identifier)
+
+                else:
+                    print('no db entry file found')
+                    if status == 'reading': # create a db entry for the newly started book, which includes a date started
+                        print('making new file now')
+                        date_started = create_books_db_entry(con, cur, identifier) 
+                        date_finished = ''
+                    elif status == 'complete':
+                        print('book finished, creating file WITH finished date')
+                        date_started = create_books_db_entry(con, cur, identifier)
+                        date_finished = add_finished_date_to_book(con, cur, identifier)
+                    else: # for a new book which has not been started, don't give any info
+                        print('no file found, not making new one')
+                        date_started = ''
+                        date_finished = ''
+
+
+                book_data = {
+                    'title': title,
+                    'authors': authors,
+                    'status': status,
+                    'modified_date': modified_date,
+                    'progress_percent': round(progress_percent, 2),
+                    'progress_page': '{:,}'.format(round(progress_page)),
+                    'page_count': '{:,}'.format(page_count),
+                    'rating': rating,
+                    'has_cover': cover_cache_filename,
+                    'has_metadata': True,
+                    'metadata_source': 'koreader',
+
+                    'date_started': date_started,
+                    'date_finished': date_finished
+                }
+                
+            else:
+                print(book_filename, 'has no rich metatada file, parsing epub metadata now')
+                # --- CASE 2/3: No KOReader metadata, try ebookmeta ---
+                
+                # This function returns a dict with title, authors,
+                # has_metadata, and metadata_source
+                fallback_data = _get_fallback_metadata(server_book_path)
+
+                #print(fallback_data)
+                
+                # Add the other default fields
+                fallback_data.update({
+                    'status': 'new',
+                    'modified_date': None,
+                    'progress_percent': 0,
+                    'progress_page': 0,
+                    'page_count': 0, # ebookmeta doesn't reliably get this
+                    'rating': 0,
+                    'cover_path': None,
+
+                    'date_started': None,
+                    'date_finished': None
+                })
+                book_data = fallback_data
+
+            # Add the fields that are true for all cases
+            book_data['doc_path'] = server_book_path
+            book_data['filename'] = book_filename
+            print(book_filename)
+            final_book_list.append(book_data)
+
+    # Optional: Add any "orphaned" metadata (books in metadata but not in BOOKS_DIR)
+    # for book_filename, metadata_entry in metadata_map.items():
+    #     print(f"Found orphaned metadata for {book_filename}")
+
+    return final_book_list
+
+def create_books_db_entry(con, cur, id):
+    now = datetime.now()
+    res = cur.execute('INSERT INTO books (identifier, date_started, date_finished) VALUES (?, ?, ?)', (id, now.strftime('%Y-%m-%d'), ''))
+    con.commit()
+    print(res)
+    return now.strftime('%-m/%-d/%-y')
+
+def add_finished_date_to_book(con, cur, id):
+    now = datetime.now()
+    today = now.strftime('%Y-%m-%d')
+    res = cur.execute('UPDATE books SET date_finished = ? WHERE identifier = ?', (today, id))
+    con.commit()
+    print(res)
+    return now.strftime('%-m/%-d/%-y')
+
+@app.route('/reading/edit/delete/<book_filename>', methods=['POST'])
+def delete_book(book_filename):
+    if is_logged_in():
+        print('deleting book: ' + book_filename)
+
+        book_path = os.path.join(BOOK_DIR, book_filename)
+        metadata_path = os.path.join(METADATA_DIR, book_filename.split('.')[0] + '.sdr')
+
+        print(f'book path: {book_path}')
+        print('metadata path: ' + metadata_path)
+
+        try:
+            os.remove(book_path)
+        except Exception as e:
+            print(f'COULD NOT DELETE BOOK - {book_filename}\n>>  EXCEPTION: {e}')
+
+        try:
+            rmtree(metadata_path)
+        except NotADirectoryError:
+            pass
+        except Exception as e:
+            print(f'COULD NOT DELETE METADATA - {book_filename}\n>>  EXCEPTION: {e}')
+
+        con = sqlite3.connect('databases/book-list.db')
+        cur = con.cursor()
+        try:
+            res = cur.execute('DELETE FROM books WHERE identification=?', (book_filename.split('.')[0],))
+            con.commit()
+        except Exception as e:
+            print('COULD NOT DELETE BOOK DB ENTRY (id)=' + book_filename + f'\n>> EXC: {e}')
+
+    return redirect('/books/edit')
+
+def daily_checkup():
+
+    book_data = get_all_book_data()
+
+    con = sqlite3.connect('databases/book-list.db')
+    cur = con.cursor()
+
+    for book in book_data:
+        if book['status'] == 'reading':
+            id = book['filename'].split('.')[0]
+            res = cur.execute('SELECT days_spent_reading FROM books WHERE identifier = ?', (id,))
+            days_spent_reading = res.fetchall()[0][0]
+
+            res = cur.execute('UPDATE books SET days_spent_reading = ? WHERE identifier = ?', (days_spent_reading + 1, id))
+            con.commit()
+
 #endregion
 
 #region login
@@ -1293,6 +1912,15 @@ def serve_archive_file(filename):
 @app.route('/archive-data/flight-images/<path:filename>', methods=['GET'])
 def serve_archive_image(filename):
     directory = os.path.join(app.root_path, 'archive-data', 'flight-images')
+    file_path = os.path.join(directory, filename)
+    if not os.path.exists(file_path):
+        return abort(404)
+    # serve image inline
+    return send_from_directory(directory, filename)
+
+@app.route('/book-cover/<path:filename>', methods=['GET'])
+def serve_cover_image(filename):
+    directory = os.path.join(app.root_path, 'cover-cache')
     file_path = os.path.join(directory, filename)
     if not os.path.exists(file_path):
         return abort(404)
@@ -1442,6 +2070,10 @@ def serve_review_image(review_id):
 def im_a_teapot():
     return abort(418)
 #endregion
+
+@app.route('/ping')
+def pong():
+    return('pong')
 
 @app.errorhandler(HTTPException)
 def handle_exception(e):

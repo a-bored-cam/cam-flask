@@ -3,7 +3,7 @@ async function updateElementSizes() {
     const pageSize = window.innerWidth;
     if (pageSize >= 850) {
         console.log('MEDIUM');
-        document.documentElement.style.setProperty('--nav-size', `60px`);
+        document.documentElement.style.setProperty('--nav-size', `55px`);
 
         document.documentElement.style.setProperty('--m-sma', `7px`);
         document.documentElement.style.setProperty('--m-med', `16px`);
@@ -19,7 +19,7 @@ async function updateElementSizes() {
 
     } else {
         console.log('SMALL');
-        document.documentElement.style.setProperty('--nav-size', `60px`);
+        document.documentElement.style.setProperty('--nav-size', `55px`);
 
         document.documentElement.style.setProperty('--m-sma', `6px`);
         document.documentElement.style.setProperty('--m-med', `14px`);
@@ -45,11 +45,10 @@ async function hideBlackout() {
     const href = location.href
     if ((pathname.split('/')[1] == 'projects' && pathname.split('/')[2]) || 
         (pathname.split('/')[1] == 'launches' && href.split('?launch-id=')[1])) {
-        console.log('ok')
+        console.log('/' + location.pathname.split('/')[1])
         document.querySelector('.back-button').style.setProperty('display', 'flex')
         document.querySelector('.back-button').href = '/' + location.pathname.split('/')[1]
     } else {
-        document.querySelector('.back-button').style.setProperty('display', 'none')
     }
     document.querySelector('.blackout').style.setProperty('opacity', '0');
     document.querySelector('.nav-bar-container').style.setProperty('opacity', '1')

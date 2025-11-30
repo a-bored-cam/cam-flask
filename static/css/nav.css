@@ -3,17 +3,18 @@
     top: 0;
     width: 100vw;
     height: var(--nav-size);
+    margin-top: 20px;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     z-index: 1000;
 }
 
 .nav-bar {
-    position: absolute;
-    top: 1.2em;
+    position: relative;
+    flex-grow: 1;
+    margin: 0 20px;
     height: 100%;
-    width: calc(100% - var(--m-lar) * 2);
     -webkit-user-select: none;
        -moz-user-select: none;
             user-select: none;
@@ -50,19 +51,20 @@
     align-items: center;
 }
 .nav-left {
+    flex-direction: column;
     position: absolute;
     left: 0;
-    height: 100%;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: start;
+    gap: calc(12.8px * 2);
 }
 .nav-items {
     height: 100%;
 }
 .nav-item-container {
-    height: 100% ;
-    margin: 0 0%;
+    height: var(--nav-size);
+    margin: 0 0;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -88,27 +90,52 @@
 
 .nav-bar .nav-link {
     cursor: pointer;
-    height: 90%;
+    height: 100%;
     margin: 0 .8em;
-    padding: 0 2em;
+    padding: 0 1.4em;
     display: flex;
     justify-content: center;
     align-items: center;
     position: relative; /* Ensure .nav-hover-glow is positioned relative to .nav-link */
     border: 1px dashed rgb(110, 110, 110);
-    overflow: hidden;
     border-radius: .8em;
     background-color: rgba(255, 255, 255, 0.021);
     backdrop-filter: blur(8px);
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
     background-size: 6px 6px; /* Adjust the size of the stripes */
     transition: background-color .1s;
+    background-clip: border-box;
     text-decoration: none;
     user-select: none;
+    z-index: 12;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+
+    padding: 1px;
+    border-radius: calc(.8em);
+
+    height: 100%;
+    width: 100%;
+    --img_overlay: rgba(0, 0, 0, 0.5);
+    background:
+        linear-gradient(var(--img_overlay), var(--img_overlay)),
+        url('/static/assets/layout/gradient.jpg');
+    background-attachment: fixed;
+    background-position: top left;
+    z-index: -1;
+    opacity: 0.2;
+    transition: opacity .1s;
+}
+
+.nav-bar .nav-link:hover::after {
+    opacity: 0.4;
 }
 
 .nav-bar .nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.116);
+    background-color: rgba(255, 255, 255, 0.052);
 }
 
 .hamburger-menu, .back-button {
@@ -119,7 +146,7 @@
     align-items: center;
     justify-content: center;
     height: var(--nav-size);
-    width: var(--nav-size);
+    aspect-ratio: 1;
     z-index: 2001;
     position: relative;
 
@@ -133,11 +160,39 @@
     background-size: 6px 6px; /* Adjust the size of the stripes */
     transition: background-color .1s;
     border-radius: .8em;
+}
+.hamburger-menu::after, .back-button::after {
+    content: '';
+    position: absolute;
 
+    padding: 1px;
+    border-radius: calc(.8em);
+
+    height: 100%;
+    width: 100%;
+    --img_overlay: rgba(0, 0, 0, 0.5);
+    background:
+        linear-gradient(var(--img_overlay), var(--img_overlay)),
+        url('/static/assets/layout/gradient.jpg');
+    background-attachment: fixed;
+    background-position: top left;
+    z-index: -1;
+    opacity: 0.2;
+    transition: opacity .1s;
+}
+
+.hamburger-menu:hover::after, .back-button:hover::after {
+    opacity: 0.4;
+}
+
+
+.back-button {
+    top: 0;
+    left: 0;
 }
 
 .hamburger-menu:hover, .back-button:hover {
-    background-color: rgba(255, 255, 255, 0.116) !important;
+    background-color: rgba(255, 255, 255, 0.052);
 }
 .hamburger-menu .material-symbols-outlined, .back-button .material-symbols-outlined {
     font-size: 1.8rem !important;
@@ -215,16 +270,15 @@
         display: none !important;
     }
     .dropdown-menu,
-    .hamburger-menu,
-    .back-button {
+    .hamburger-menu {
         display: flex !important;
     }
+
     
 }
 @media (min-width: 850px) {
     .dropdown-menu,
-    .hamburger-menu,
-    .back-button  {
+    .hamburger-menu  {
         display: none !important;
     }
     .nav-right .nav-items {
@@ -233,6 +287,10 @@
     .nav-home {
         display: flex !important;
     }
+    .back-button {
+        margin-left: 12.8px;
+    }
+
 }
 
 .hamburger-menu .menu-icon {

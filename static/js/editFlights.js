@@ -62,10 +62,26 @@ async function changeDebug(input) {
 
             const data = await res.json().catch(() => null);
             console.log("Response JSON:", data);
+            console.log(data['column_name'])
+            updateStatusChip(data['column_name']);
         } catch (err) {
             console.error("Fetch error:", err);
         }
     }
+}
+var calledTimeMillis = 0
+
+async function updateStatusChip(column_name) {
+    const statusChipContainer = document.getElementById('save-status-container')
+    statusChipContainer.style.transition = 'none'
+    document.getElementById('save-status-column').innerHTML = column_name
+    statusChipContainer.style.opacity = 1
+    setTimeout(function() {
+        if (calledTimeMillis <= Date.now() - 1000) {
+            statusChipContainer.style.transition = '1s opacity'
+            statusChipContainer.style.opacity = 0
+        }
+    }, 1000)
 }
 
 async function initChangeListeners() {

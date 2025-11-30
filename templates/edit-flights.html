@@ -15,9 +15,9 @@
     <p class="launch-edit-p" style="padding-bottom: 10px;">LID: {{ launch_metadata['launch_id'] }}</p>
     <div class="launch-info">
         <p class="launch-edit-p">Date:
-            <input type="date" value="{{ launch_metadata['date'] }}" id="l-{{ launch_metadata['launch_id'] }}-launch_date" class="edit-launch-input">
+            <input type="date" value="{{ launch_metadata['date'] }}" id="l-{{ launch_metadata['launch_id'] }}-launch_date" class="edit-launch-input auto-update">
             Location:
-            <select id="l-{{ launch_metadata['launch_id'] }}-location" class="edit-launch-input">
+            <select id="l-{{ launch_metadata['launch_id'] }}-location" class="edit-launch-input auto-update">
                 {% if launch_metadata['location'] == 'millennium' %}
                 <option value="acton">School St. Fields (Acton)</option>
                     <option value="millennium" selected>Millennium Park (Boston)</option>

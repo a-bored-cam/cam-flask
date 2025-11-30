@@ -6,7 +6,7 @@
     --text-contrast-primary: black;
     --text-contrast-secondary: rgb(24, 24, 24);
 
-    --nav-size: 70px;
+    --nav-size: 55px;
 
     --footer-height: 80px;
 
@@ -53,9 +53,10 @@ body {
 .content {
     margin-top: 50px;
     margin-bottom: 20px;
+    margin-left: 20px;
+    margin-right: 20px;
     width: 90vw;
     max-width: 1500px;
-    min-width: 585px;
     display: flex;
     justify-content: start;
     align-items: center;
@@ -100,17 +101,22 @@ h2 {
     margin: 20px;
 }
 h3 {
-    font-size: 2em;
+    font-size: xx-large;
     font-weight: 300;
     margin: 16px;
 }
 h4 {
-    font-size: 1.5em;
+    font-size: x-large;
     font-weight: 400;
     margin: 12px;
 }
+h5 {
+    font-size: large;
+    font-weight: 500;
+    margin: 12px;
+}
 p {
-    font-size: 1em;
+    font-size: medium;
     font-weight: 300;
     line-height: 1.5em;
     font-family: 'Red Hat Text', 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
@@ -121,6 +127,11 @@ p {
     margin-top: 150px;
     flex-grow: 0;
 }
+/*
+.header h1 {
+    background-image: url('/static/assets/layout/gradient.jpg');
+}
+*/
 .header h4 {
     max-width: 800px;
 }
@@ -132,6 +143,7 @@ table {
 th, td {
     padding: 12px 20px;
     text-align: center;
+    font-family: 'Red Hat Text', 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
 }
 /* no direct styles on thead/tbody here; scrolling handled by .table-responsive */
 
@@ -153,6 +165,7 @@ thead tr {
 tbody tr:not(:last-child) td {
     border-bottom: 2px solid rgba(59, 59, 59, 0.5) !important;
 }
+
 
 
 
@@ -211,17 +224,17 @@ tbody tr:not(:last-child) td {
         margin: 20px;
     }
     h3 {
-        font-size: 1.7em;
+        font-size: large;
         font-weight: 300;
         margin: 16px;
     }
     h4 {
-        font-size: 1.3em;
+        font-size: x-large;
         font-weight: 400;
         margin: 12px;
     }
     p {
-        font-size: 1em;
+        font-size: medium;
         font-weight: 300;
         line-height: 1.5em;
     }
@@ -236,6 +249,7 @@ tbody tr:not(:last-child) td {
 
     table {
         border-collapse: collapse;
+        padding-bottom: 8px;
     }
     th, td {
         padding: 6px 10px;
