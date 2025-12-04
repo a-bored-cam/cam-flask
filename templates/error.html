@@ -2,4 +2,34 @@
 {% block display_title %}<h1>Error {{  code  }}</h1>{% endblock %}
 {% block display_subheading %}<h3>{{  desc  }}</h3>{% endblock %}
 {% block content %}
+<a class="unsorted-flights-link" href="javascript:history.back()" style="margin-top: 40px;">
+    <div class="unsorted-flights-container">Back</div>
+</a>
+<style>
+    .unsorted-flights-container {
+        font-family: inherit;
+        padding: 14px 28px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative; /* Ensure .nav-hover-glow is positioned relative to .nav-link */
+        border: 1px dashed rgb(110, 110, 110);
+        overflow: hidden;
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.021);
+        backdrop-filter: blur(8px);
+        transition: background-color .1s;
+        background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
+        background-size: 6px 6px; /* Adjust the size of the stripes */
+    }
+    .unsorted-flights-container:hover {
+        background-color: rgba(255, 255, 255, 0.116);
+    }
+    .unsorted-flights-link {
+        color: white;
+        font-family: inherit;
+        font-family: inherit;
+        text-decoration: none;
+    }
+</style>
 {% endblock %}

@@ -1,3 +1,8 @@
+function remData(id) {
+    console.log(id)
+    document.getElementById(id).value = null
+}
+
 async function changeDebug(input) {
     // Check if it's the specific file input
     console.log('Input changed! ID: ' + input.id)
@@ -34,6 +39,7 @@ async function changeDebug(input) {
 
             const data = await res.json().catch(() => null);
             console.log("Response JSON:", data);
+            location.reload()
 
         } catch (err) {
             console.error("Fetch error:", err);

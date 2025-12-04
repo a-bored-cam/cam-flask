@@ -15,11 +15,11 @@
 {% block display_subheading %}
     {% if is_not_unsorted %}
         {% if launch['location'] == 'acton' %}
-            <h3>At <a href="https://maps.app.goo.gl/Y1qTvKjQEuXq5vvx7" target="_blank">School St. Fields (Acton)</a></h3>
+            <h4>At <a href="https://maps.app.goo.gl/Y1qTvKjQEuXq5vvx7" target="_blank">School St. Fields (Acton)</a></h4>
         {% elif launch['location'] == 'millennium' %}
-            <h3>At <a href="https://maps.app.goo.gl/w2EEfWz2oi4HqRV4A" target="_blank">Millennium Park (Boston)</a></h3>
+            <h4>At <a href="https://maps.app.goo.gl/w2EEfWz2oi4HqRV4A" target="_blank">Millennium Park (Boston)</a></h4>
         {% else %}
-            <h3>At {{ launch['location'] }}</h3>
+            <h4>At {{ launch['location'] }}</h4>
         {% endif %}
     {% endif %}
 {% endblock %}
@@ -38,7 +38,7 @@
                 <th style="min-width: 120px;">Rocket Name</th>
                 <th>Motor</th>
                 <th>Apogee</th>
-                <th style="min-width: 120px;">Notes</th>
+                <th style="min-width: 260px;">Notes</th>
                 <th style="min-width: 95px;"></th>
             </tr>
         </thead>

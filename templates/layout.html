@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
-<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
-<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]>      <html class="no-js"> <![endif]-->
+
     <head>
         {% block head %}
         <meta charset="utf-8">
@@ -27,7 +24,7 @@
         <div class="wrapper">
             <div class="blackout" style="opacity: 1; pointer-events: none; position: fixed; width: 100%; height: 100%; background-color: rgb(12, 12, 12); z-index: 1000000000; opacity: 0;"></div>
             {% block nav %}
-            <div class="nav-bar-container" role="navigation" aria-label="Main navigation" style="opacity: 0;">
+            <div class="nav-bar-container" role="navigation" aria-label="Main navigation">
                 <div class="nav-bar">
                     <div class="nav-left">
                         <div class="nav-item-container nav-home"><a href="/" class="nav-link active"><div class="nav-item">home</div></a></div>
@@ -58,7 +55,7 @@
             </div>
             {% endblock %}
         {% if show_gradient %}
-            <img src="{{ url_for('static', filename='assets/layout/gradient.jpg') }}" class="home-gradient" alt="Gradient"/>
+            <div class="home-gradient"></div>
         {% endif %}
 
         <div class="header" style="display: flex; align-items: center; flex-direction: column; text-align: center;">
@@ -91,10 +88,10 @@
                 <p id="save-status-p" class="save-status-text">
                     <span id="save-status-column"></span> changed.</p>
                 </div>
-                <script src="{{ url_for('static', filename='js/loginLink.js') }}" async defer></script>
-                <script src="{{ url_for('static', filename='js/nav.js') }}" async defer></script>
-                {% block scripts %}{% endblock %}
             </div>
+            <script src="{{ url_for('static', filename='js/loginLink.js') }}" async defer></script>
+            <script src="{{ url_for('static', filename='js/nav.js') }}" async defer></script>
+            {% block scripts %}{% endblock %}
         </body>
 </html>
 

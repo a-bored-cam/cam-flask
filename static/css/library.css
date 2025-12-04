@@ -99,7 +99,6 @@
     background-size: 6px 6px; /* Adjust the size of the stripes */
     border-radius: 10px;
     border-bottom-right-radius: 15px;
-    border-bottom-left-radius: 15px;
     border: 1px dashed rgb(110, 110, 110);
     overflow: hidden;
 }
@@ -136,3 +135,17 @@
     text-shadow: 0 0 6px black;
 }
 
+
+
+@media (max-width: 850px) {
+    .now-reading img {
+        display: none;
+    }
+    .now-reading {
+        height: unset;
+    }
+    .page-progress {
+        margin-top: 15px;
+        border-bottom-left-radius: 15px;
+    }
+}

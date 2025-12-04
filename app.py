@@ -15,13 +15,15 @@ import shutil
 from shutil import rmtree, make_archive, copyfile
 from slpp import slpp as lua
 import ebookmeta
-from math import ceil
 
 login_info = {
                 'd81d9885a9e237bf0a1ffe5d67af9bd8a1a359352773edfe4f06b64408420bacea976d22132497ac27654378b0c777dd89748d187ecd0603cfa0efb9fc77922d': '95dafae2ad64548970631e6a1f1e29d0455d9ecc96ad546c78c0615d2dda60e3a6b1fc3a88896ba1b5dddaed9396a24cdb53cd3acb9bea491057092ce86ab9bb',
                 'd74a089e245dda6fe36d1d0d0821f4d1190465acfbcf932475fbd6bf222d9f1c2cb6852c56cb852df960ac598b69c1d7c35d0d4c2757db74b3e60cef17e00d5f': 'b29d6e68e133b28244c8e7bb9a541d01eefe97993be55df0b9d2db646e6dca2a4e50bbd8ec372cd6e70c62f8808598c409f10a2bcda571e002de01b8f848106b'
              }
 
+app = Flask(__name__)
+
+# --- File Type and Directory Configuration ---
 ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
 ALLOWED_EBOOK_EXTENSIONS = {'.epub', '.mobi'}
@@ -31,19 +33,77 @@ TEMP_BOOK_DIR = '/Users/cam/Books/Temp'
 METADATA_DIR = '/Users/cam/Books/Metadata'
 COVER_CACHE_DIR = "cover-cache"
 
-app = Flask(__name__)
+BACKUPS_DIR = 'backups'
 
+BACKED_UP_DIRS = {'databases', 'projects', 'archive-data', 'cover-cache', 'review-images'}
 
-# --- Directory Configuration ---
 basedir = os.path.abspath(os.path.dirname(__file__))
 
-# --- Flask-MDEditor Configuration ---
-# This is the key for automatic image uploads
-app.secret_key = b'J6tq dG4=~MH}{[jfh*&^(?<[,/.aksojIA>?<SDzp>I ,rE.?8 jiF-'
-API_KEY = 'sk-hln#@RginXYEQ$QP3D}Qe0lY$@tOgoexz*SW5c4tqjlOG^/ZENRLMunJy'
+# --- Flask Configuration ---
+app.secret_key = b'J6tq dG4=~MH}{[jfh*&^(?<[,/.aksojIA>?<SDzp>I ,rE.?8 jiF-' # shhhhhh, im not storing keys in plaintext, youre storing keys in plaintext
+API_KEY = 'sk-hln#@RginXYEQ$QP3D}Qe0lY$@tOgoexz*SW5c4tqjlOG^/ZENRLMunJy'     # ^^^^
 
 #region helpers
-def md_to_html(project_path, project_name):
+def get_folder_size(dir_path):
+    total_size = 0
+    for dirpath, dirnames, filenames in os.walk(dir_path):
+        for file in filenames:
+            file_path = os.path.join(dirpath, file)
+            total_size += os.path.getsize(file_path)
+
+    return total_size
+
+def format_bytes(bytes_int, decimals=2):
+    """
+    Converts an integer of bytes into a human-readable string 
+    (KB, MB, GB, TB, etc.), choosing the best unit.
+
+    Args:
+        bytes_int (int): The number of bytes.
+        decimals (int): The number of decimal places for the result.
+
+    Returns:
+        str: The formatted size string (e.g., "1.23 GB").
+    """
+    if bytes_int == 0:
+        return "0 Bytes"
+    
+    # 1024 is the base for binary units (KiB, MiB, GiB, etc.)
+    # For simplicity, we use the common abbreviation KB, MB, GB.
+    unit_base = 1024
+    
+    # List of common unit suffixes
+    units = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+    
+    # Calculate the unit index (e.g., 0 for Bytes, 1 for KB, 2 for MB)
+    # math.floor ensures we get a whole number index
+    import math
+    i = math.floor(math.log(bytes_int, unit_base))
+    
+    # Protect against accessing an index outside the units list
+    # The minimum is 0, the maximum is the last index
+    i = max(0, min(i, len(units) - 1))
+    
+    # Calculate the final value and format the string
+    # We only divide if the unit is not 'Bytes' (i > 0)
+    if i == 0:
+        return f"{bytes_int} {units[i]}"
+    else:
+        # Use an f-string to control decimal precision
+        # {value:.2f} formats the value to 2 decimal places
+        value = bytes_int / (unit_base ** i)
+        return f"{{0:.{decimals}f}} {{1}}".format(value, units[i])
+
+def remake_all_project_html_files():
+    projects = os.listdir('projects')
+
+    for project_name in projects:
+        project_md_path = os.path.join('projects', project_name, 'project.md')
+        if project_md_path:
+            md_to_html(project_name)
+
+def md_to_html(project_name):
+    project_path = os.path.join('projects', project_name)
     try:
         with open(os.path.join(project_path, 'project.md'), "r", encoding="utf-8") as input_file:
             text = input_file.read()
@@ -140,7 +200,7 @@ def allowed_file(filename):
 #region public
 @app.route('/', methods=['GET'])
 def serve_index():
-    return render_template('index.html', title='Home', show_gradient=True)
+    return render_template('index.html', title='Home', show_gradient=True, is_logged_in=is_logged_in())
 
 @app.route('/launches', methods=['GET'])
 def serve_launches():
@@ -283,7 +343,8 @@ def serve_projects():
             'view_link': f'/projects/{raw_project[2]}',
             'project_name': raw_project[3],
             'dir_name': raw_project[2],
-            'project_desc': raw_project[4]
+            'project_desc': raw_project[4],
+            'date': datetime.strptime(raw_project[5], "%Y-%m-%d").strftime('%b %d, %Y')
         })
 
 
@@ -295,11 +356,19 @@ def serve_project(dir_name):
     con = sqlite3.connect('databases/project-list.db')
     cur = con.cursor()
 
-    res = cur.execute('SELECT project_name FROM projects WHERE dir_name=?', (dir_name,))
+    res = cur.execute('SELECT * FROM projects WHERE dir_name=?', (dir_name,))
+    
+    raw_project_info = res.fetchall()[0]
+    print(raw_project_info)
+    project = {}
 
-    project_name = res.fetchall()[0][0]
-    print(project_name)
-    return render_template('project.html', dir_name=dir_name, title=project_name)
+    project['project_name'] = raw_project_info[3]
+    project['project_desc'] = raw_project_info[4]
+    project['date'] = datetime.strptime(raw_project_info[5], "%Y-%m-%d").strftime('%b %d, %Y')
+
+
+    print(project['project_name'])
+    return render_template('project.html', dir_name=dir_name, title=project['project_name'], project=project)
 
 @app.route('/reviews', methods=['GET'])
 def serve_reviews():
@@ -380,6 +449,7 @@ def serve_edit_launches():
 
             try:
                 date = datetime.strptime(raw_launch[2], "%Y-%m-%d")
+                
             except Exception as e:
                 date = datetime(0, 1, 1)
 
@@ -466,7 +536,6 @@ def serve_edit_launches():
         return render_template('edit-flights.html', title='Edit Launches', launches_metadata=launches_metadata, flights_by_launch=flights_by_launch_sorted, today=datetime.now().strftime('%Y-%m-%d'), now=datetime.now().strftime('%H:%M'))
     return redirect(f'/login?redirect-path={request.path}')
 
-
 @app.route('/launches/edit/update/<edit_data>', methods=['POST'])
 def update_launch_data(edit_data):
     if is_logged_in():
@@ -547,6 +616,14 @@ def update_launch_data(edit_data):
         cur = con.cursor()
 
         if mode == 'f':
+            print(column_name)
+            if column_name == 'clear_data':
+                data_path = os.path.join('archive-data', 'flight-data', f'flight_{flight_id}.csv')
+                if os.path.exists(data_path):
+                    os.remove(data_path)
+                else:
+                    return redirect('/launches/edit')
+                return redirect('/launches/edit')
             # Only allow updating known columns to avoid SQL injection
             allowed_cols = {'launch_id', 'time', 'rocket_name', 'motor', 'apogee', 'notes'}
             if column_name not in allowed_cols:
@@ -563,7 +640,10 @@ def update_launch_data(edit_data):
                 if res.rowcount == 0:
                     print(f'No flight with flight_id={flight_id} found to update')
                     return jsonify({"error": "Flight ID not found"}), 404
-                return jsonify({"message": f"Column '{column_name}' uploaded successfully!"}), 200
+                return jsonify({
+                    "message": f"Column '{column_name}' uploaded successfully!",
+                    "column_name": column_name.replace('_', ' ').capitalize()
+                }), 200
             except Exception as e:
                 print('DB update error:', e)
                 return jsonify({"error": f"Database update error: {e}"}), 500
@@ -571,6 +651,14 @@ def update_launch_data(edit_data):
                 con.close()
 
         elif mode == 'l':
+            if column_name == 'clear_img':
+                for ext in ALLOWED_IMG_EXTENSIONS:
+                    data_path = os.path.join('archive-data', 'flight-images', f'launch_{flight_id}{ext}')
+                    print(data_path)
+                    if os.path.exists(data_path):
+                        os.remove(data_path)
+                        
+                return redirect('/launches/edit')
             # Only allow updating known columns to avoid SQL injection
             allowed_cols = {'launch_date', 'location'}
             if column_name not in allowed_cols:
@@ -587,7 +675,10 @@ def update_launch_data(edit_data):
                 if res.rowcount == 0:
                     print(f'No flight with launch_id={flight_id} found to update')
                     return jsonify({"error": "Launch ID not found"}), 404
-                return jsonify({"message": f"Column '{column_name}' uploaded successfully!"}), 200
+                return jsonify({
+                    "message": f"Column '{column_name}' uploaded successfully!",
+                    "column_name": column_name.replace('_', ' ').capitalize()
+                }), 200
             except Exception as e:
                 print('DB update error:', e)
                 return jsonify({"error": f"Database update error: {e}"}), 500
@@ -599,7 +690,6 @@ def update_launch_data(edit_data):
         return jsonify({"error": "Could not update database"}), 500
     else:
         return jsonify({"error": "Unauthorized  D:"}), 401
-
 
 @app.route('/launches/edit/delete/<launch_id>', methods=['POST'])
 def delete_launch(launch_id):
@@ -783,12 +873,18 @@ def serve_edit_projects_list():
                 'project_desc': raw_project[4],
                 'has_project_folder': has_project_folder,
                 'download_link': f'/projects/edit/{raw_project[2]}/download',
+                'date': raw_project[5],
                 'status': status
             })
 
         return render_template('edit-projects-list.html', title='Edit Projects', projects=projects)
     else:
         return redirect('/login?redirect-path=projects/edit')
+
+# @app.route('/projects/edit/reload-html-files', )
+def reload_html_files_post():
+    remake_all_project_html_files()
+    return jsonify({'message': 'worked maybe'}), 200
 
 @app.route('/projects/edit/<project_info>/update', methods=['POST'])
 def update_project(project_info):
@@ -903,7 +999,7 @@ def update_project(project_info):
             
             is_md_processed = False
             if md_saved and base_project_path:
-                is_md_processed = md_to_html(base_project_path, project_dir_name)
+                is_md_processed = md_to_html(project_dir_name)
 
             if not is_md_processed:
                 return jsonify({
@@ -930,7 +1026,7 @@ def update_project(project_info):
             cur = con.cursor()
 
             # Only allow updating known columns to avoid SQL injection
-            allowed_cols = {'display_order', 'project_name', 'project_desc'}
+            allowed_cols = {'display_order', 'project_name', 'project_desc', 'date'}
             if column_name not in allowed_cols:
                 print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
@@ -985,6 +1081,7 @@ def add_project():
             project_name = form.get('project_name')
             project_desc = form.get('project_desc')
             dir_name = form.get('dir_name')
+            date = form.get('date')
 
             if project_name == '' or project_name == None:
                 project_name = f'Untitled Project {datetime.now().strftime('%d-%m-%Y, %H:%M:%D')}'
@@ -1000,7 +1097,7 @@ def add_project():
         con = sqlite3.connect('databases/project-list.db')
         cur = con.cursor()
         try:
-            res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc) VALUES (?, ?, ?, ?)', (display_order, dir_name, project_name_url, project_desc))
+            res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date) VALUES (?, ?, ?, ?, ?)', (display_order, dir_name, project_name_url, project_desc, date))
             con.commit()
         except Exception as e:
             print(f'DB update error: {e}')
@@ -1825,22 +1922,181 @@ def delete_book(book_filename):
 
     return redirect('/books/edit')
 
+@app.route('/reading/edit/checkup', methods=['GET'])
 def daily_checkup():
+    if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
+        print('bad api key/not logged in')
+        return jsonify({"error": "Unauthorized (frick off)"}), 401
 
-    book_data = get_all_book_data()
+    if get_all_book_data():
+        return jsonify({'message': 'yea i think it worked :)'}), 200
+    else:
+        return jsonify({'error': 'Get all book data failed to run, idk lol'}), 500
+#endregion
 
-    con = sqlite3.connect('databases/book-list.db')
-    cur = con.cursor()
+#region backups
+def clean_backups(cur):
+    res = cur.execute('SELECT * FROM backups')
 
-    for book in book_data:
-        if book['status'] == 'reading':
-            id = book['filename'].split('.')[0]
-            res = cur.execute('SELECT days_spent_reading FROM books WHERE identifier = ?', (id,))
-            days_spent_reading = res.fetchall()[0][0]
+    raw_backups = res.fetchall()
 
-            res = cur.execute('UPDATE books SET days_spent_reading = ? WHERE identifier = ?', (days_spent_reading + 1, id))
-            con.commit()
+    for raw_backup in raw_backups:
+        timestamp = raw_backup[1]
+        if timestamp:
+            if not os.path.exists(os.path.join(BACKUPS_DIR, timestamp)):
+                cur.execute('DELETE FROM backups WHERE id=?', (raw_backup[0],))
 
+def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, save_to_db=True, notes=''):
+    clean_backups(cur)
+
+    backup_size = 0
+
+    timestamp = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+    backup_path = os.path.join(backup_location, timestamp)
+    print(backup_path)
+
+    for path in BACKED_UP_DIRS:
+        if dir_to_backup:
+            current_path = os.path.join(dir_to_backup, path)
+        else:
+            current_path = path
+
+        folder_size = get_folder_size(current_path)
+        print(f'** folder: {current_path}\n** takes up: {folder_size} bytes')
+        backup_size += folder_size
+
+        new_path = os.path.join(backup_path, current_path)
+        try:
+            shutil.copytree(current_path, new_path)
+        except Exception as e:
+            print('err saving backup file: ' + backup_path + f'  err: {e}')
+    
+    if save_to_db:
+        cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?)', (timestamp, backup_size, notes))
+        con.commit()
+    print(f'total size = {backup_size}')
+    return backup_path, cur.lastrowid
+
+@app.route('/backups', methods=['GET'])
+def serve_backups_page():
+    if is_logged_in():
+        con = sqlite3.connect('databases/backup-history.db')
+        cur = con.cursor()
+        clean_backups(cur)
+
+        res = cur.execute('SELECT * FROM backups')
+
+        raw_backups = res.fetchall()
+
+        backups = []
+        for raw_backup in raw_backups:
+            backup = {
+                'id': raw_backup[0],
+                'timestamp': datetime.strptime(raw_backup[1], '%Y-%m-%d %H-%M-%S').strftime('%m/%d/%y %I:%M:%S %PM'),
+                'backup_size': format_bytes(raw_backup[2]),
+                'notes': raw_backup[3]
+            }
+            print(backup)
+            backups.append(backup)
+
+        return render_template('edit-backups.html', backups=backups, title='Edit Backups')
+    else:
+        return redirect('/login?redirect-path=/backups')
+    
+@app.route('/backups/new', methods=['POST'])
+def new_backup():
+    if is_logged_in():
+        con = sqlite3.connect('databases/backup-history.db')
+        cur = con.cursor()
+        
+        create_backup(con, cur)
+
+        return redirect('/backups')
+    else:
+        return redirect('/login?redirect-path=/backups')
+
+@app.route('/backups/<id>/delete', methods=['POST'])
+def delete_backup(id):
+    if is_logged_in():
+        con = sqlite3.connect('databases/backup-history.db')
+        cur = con.cursor()
+
+        res = cur.execute('SELECT timestamp FROM backups WHERE id=?', (id,))
+        timestamp = res.fetchall()[0][0]
+        print(timestamp)
+        backup_path = os.path.join(BACKUPS_DIR, timestamp)
+
+        try:
+            shutil.rmtree(backup_path)
+        except Exception as e:
+            print(f'error when deleting backup: {e}')
+
+        cur.execute('DELETE FROM backups WHERE id=?', (id,))
+        con.commit()
+
+        return redirect('/backups')
+    else:
+        return redirect('/login?redirect-path=/backups')
+
+@app.route('/backups/<id>/restore', methods=['POST'])
+def restore_to_backup(id):
+    if is_logged_in():
+        con = sqlite3.connect('databases/backup-history.db')
+        cur = con.cursor()
+
+        res = cur.execute('SELECT timestamp FROM backups WHERE id=?', (id,))
+        timestamp = res.fetchall()[0][0]
+        print(timestamp)
+        restore_backup_path = os.path.join(BACKUPS_DIR, timestamp)
+
+        temp_backup_path = os.path.join('temp-backup')
+        temp_backup_path_with_timestamp, last_row_id = create_backup(con, cur, backup_location=temp_backup_path, save_to_db=False) # create temp backup in temp-backup folder
+
+        # STATUS:
+        #   Backup in temp folder
+        #   restore_backup_path is path to draw new files from
+
+        # TODO:
+        #   delete all currently backed up files, maybe check that backup file exists before restoring?
+        #   delete everything in temp-backup
+        #   add backup entry from temp-backup
+
+        
+
+        for path in BACKED_UP_DIRS:
+            full_backup_path = os.path.join(restore_backup_path, path)
+            real_full_path = path # THIS IS THE PATH THAT WILL BE REPLACED / THE NEW PATH
+            if os.path.exists(full_backup_path): # IF BACKUP DIR EXISTS
+                print(f'Backup section: [{full_backup_path}] exists') 
+                if os.path.exists(real_full_path): # IF EXISTING DIR EXISTS
+                    try:
+                        shutil.rmtree(real_full_path)
+                        print(f'deleted existing tree before backup (path: {real_full_path})')
+                    except Exception as e:
+                        print(f'could not delete existing directory before backup (path: {real_full_path}, err: {e}), skipping file...')
+                        continue
+
+                print(f'copying dir  [{full_backup_path}]  to  [{real_full_path}]')
+                try:
+                    shutil.copytree(full_backup_path, real_full_path)
+                except Exception as e:
+                    print(f'copying tree failed :(')
+
+            else:
+                print(f'Backup section: [{full_backup_path}] no exists')
+
+        day_formatted = datetime.now().strftime('%Y-%m-%d')
+        create_backup(con, cur, dir_to_backup=temp_backup_path_with_timestamp, notes=f'Right before restore on {day_formatted}')
+
+        res = cur.execute(f'UPDATE backups SET notes = ? WHERE id = ?', (f'Restored on {day_formatted}', last_row_id))
+        con.commit()
+
+        remake_all_project_html_files()
+
+
+        return redirect('/backups')
+    else:
+        return redirect('/login?redirect-path=/backups')
 #endregion
 
 #region login

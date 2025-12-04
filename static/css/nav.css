@@ -114,24 +114,21 @@
     content: '';
     position: absolute;
 
-    padding: 1px;
     border-radius: calc(.8em);
 
     height: 100%;
     width: 100%;
-    --img_overlay: rgba(0, 0, 0, 0.5);
-    background:
-        linear-gradient(var(--img_overlay), var(--img_overlay)),
-        url('/static/assets/layout/gradient.jpg');
+    background-image: var(--gradient);
     background-attachment: fixed;
     background-position: top left;
     z-index: -1;
-    opacity: 0.2;
+    opacity: 0.17;
     transition: opacity .1s;
+    padding: 1px;
 }
 
 .nav-bar .nav-link:hover::after {
-    opacity: 0.4;
+    opacity: 0.35;
 }
 
 .nav-bar .nav-link:hover {
@@ -151,8 +148,7 @@
     position: relative;
 
     border: 1px dashed rgb(110, 110, 110);
-    overflow: hidden;
-    border-radius: calc(var(--t-nav) * .8);
+    border-radius: calc(.8em);
     background-color: rgba(255, 255, 255, 0.021) !important;
     -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
@@ -165,24 +161,21 @@
     content: '';
     position: absolute;
 
-    padding: 1px;
     border-radius: calc(.8em);
-
+    padding: 1px;
     height: 100%;
     width: 100%;
     --img_overlay: rgba(0, 0, 0, 0.5);
-    background:
-        linear-gradient(var(--img_overlay), var(--img_overlay)),
-        url('/static/assets/layout/gradient.jpg');
+    background-image: var(--gradient);
     background-attachment: fixed;
     background-position: top left;
     z-index: -1;
-    opacity: 0.2;
+    opacity: 0.17;
     transition: opacity .1s;
 }
 
 .hamburger-menu:hover::after, .back-button:hover::after {
-    opacity: 0.4;
+    opacity: 0.35;
 }
 
 

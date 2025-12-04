@@ -112,10 +112,12 @@
     }
 
     .footer-login-container {
-        width: 40px;
-        height: 24px;
+        width: 32px;
+        height: 34px;
         border-radius: 8px;
-        top: 12px;
+        top: 7px;
+        font-size: 18px;
+        padding: 0 4px;
     }
 
     #footer-edit-container {

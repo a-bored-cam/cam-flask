@@ -1,0 +1,57 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+{% endblock %}
+
+{% block display_title %}<h1>Edit Backups</h1>{% endblock %}
+{% block display_subheading %}{% endblock %}
+{% block content %}
+<form action="/backups/new" method="POST" style="margin-bottom: 20px;">
+    <button type="submit" name="create-backup" id="create-backup" class="edit-launch-input edit-launch-hover" style="background-color: rgb(210, 235, 250);">Create Backup</button>
+</form>
+<div class="table-responsive" style="margin-bottom: 50px;">
+    <table>
+        <thead>
+            <tr class="cramped">
+                <th style="width: 55px">ID</th>
+                <th>Timestamp</th>
+                <th>Size</th>
+                <th>Notes</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for backup in backups %}
+                <tr class="cramped">
+                    <td>{{ backup['id'] }}</td>
+                    <td>{{ backup.timestamp }}</td>
+                    <td>{{ backup.backup_size }}</td>
+                    {% if backup.notes %}
+                        <td>{{ backup.notes }}</td>
+                    {% else %}
+                        <td>No notes</td>
+                    {% endif %}
+                    <td>
+                        <form onsubmit="return confirm('Do you really want to delete this backup?');" action="/backups/{{ backup['id'] }}/delete" method="POST">
+                            <button type="submit" name="delete-backup" id="delete-backup" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 213, 210);">Delete Backup</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form onsubmit="return confirm('Do you really want to restore to this backup?');" action="/backups/{{ backup['id'] }}/restore" method="POST">
+                            <button type="submit" name="restore-backup" id="restore-backup" class="edit-launch-input edit-launch-hover" style="background-color: rgb(241, 210, 250);">Restore to Backup</button>
+                        </form>
+                    </td>
+
+                </tr>
+            {%  endfor %}
+        </tbody>
+    </table>
+</div>
+<script src="{{ url_for('static', filename='js/editReviewsList.js') }}" async defer></script>
+<script src="{{ url_for('static', filename='js/dragAndDrop.js') }}"></script>
+<script>
+        
+</script>
+{% endblock %}

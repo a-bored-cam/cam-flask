@@ -1,6 +1,11 @@
 {% extends 'layout.html' %}
 {% block content %}
 <div class="project-content">
+    <h1>{{ project['project_name'] }}</h1>
+    {% if project['date'] %}
+        <h4 style="text-align: center; width: 100%; margin-bottom: 30px;">{{ project['date'] }}</h4>
+    {% endif %}
+    <blockquote><p>{{ project['project_desc'] }}</p></blockquote>
     {% include 'projects/' ~ dir_name ~ '.html' %}
 </div>
 <style>
@@ -12,6 +17,7 @@
         display: flex;
         flex-direction: column;
         align-items: start;
+        margin-bottom: 60px;
     }
     .project-content img {
         max-width: 80%;

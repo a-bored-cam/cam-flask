@@ -33,12 +33,14 @@
             <div class="now-reading">
                 {% if book.has_cover %}
                     <img src="/book-cover/{{ book['filename'] }}.jpg"/>
+                {% else %}
                     <style>
                         .page-progress {
-                            border-bottom-left-radius: 10px;
+                            border-bottom-left-radius: 15px;
                         }
                     </style>
                 {% endif %}
+                
                 <div class="now-reading-info">
                     <h4>{{ book.title }}</h4>
                     <div class="info-row" style="margin-top: 3px;">
@@ -67,10 +69,10 @@
         {% endif %}
     {% endfor %}
 </div>
-
+<p style="margin-top: 15px; max-width: 500px; width: 80%; text-align: center;"><i>Live updating book info from my Kindle. Note that the page counts may differ from the print version, as they are based on Kindle pages.</i></p>
 
 <h3 style="margin-top: 80px;">Finished Books</h3>
-<div class="table-responsive" style="margin-bottom: 50px;">
+<div class="table-responsive">
     <table>
         <thead>
             <tr class="cramped">
@@ -134,9 +136,9 @@
             {%  endfor %}
         </tbody>
     </table>
-    <div style="width: 100%; text-align: center; font-family: Lexend, sans-serif;">
-        <p>And many more! (this log started around December 2025)</p>
-    </div>
+</div>
+<div style="width: 100%; text-align: center; font-family: Lexend, sans-serif; margin-bottom: 50px;">
+    <p>And many more! (this log started around December 2025)</p>
 </div>
 <script src="{{ url_for('static', filename='js/editBooksList.js') }}" async defer></script>
 {% endblock %}

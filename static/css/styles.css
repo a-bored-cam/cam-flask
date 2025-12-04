@@ -15,6 +15,8 @@
     --landing-height: calc(100svh - var(--nav-size));
 
     --hamburger-size: 1000px;
+
+    --gradient: radial-gradient(200% 80% at 67% 37%, #6B068870 0%, #A8121200 36%),radial-gradient(70% 140% at 54% 0%, #FF8E49D1 0%, #F48234C4 13%, #F482341A 70%, #A8631200 100%),radial-gradient(40% 30% at -3% 65%, #6B0688F0 0%, #6B0688BA 8%, #6B068814 37%),radial-gradient(70% 40% at 28% 47%, #FF8E49D4 2%, #F482341A 88%, #A8631200 100%),radial-gradient(50% 40% at 89% 79%, #FF8E49D9 1%, #FF8E49C9 15%, #F482341A 88%, #A8631200 100%),radial-gradient(60% 80% at 5% 21%, #8722A9FF 0%, #A8121247 100%),radial-gradient(60% 80% at 95% -32%, #A97322FF 0%, #A82C1247 61%),linear-gradient(0deg, #B030D8FF 1%, #B030D8FF 99%);
 }
 
 html {
@@ -69,11 +71,12 @@ body {
 
 .home-gradient {
     position: absolute;
+    background-image: var(--gradient);
     top: 0;
     left: 0;
     width: 100%;
     min-width: 800px;
-    max-height: 100vh;
+    height: 100vh;
     -o-object-position: center;
     object-position: center;
     -webkit-mask-image: linear-gradient(165deg, rgba(0, 0, 0, 0.603) 0%, rgba(0,0,0,0) 50%);
@@ -107,7 +110,7 @@ h3 {
 }
 h4 {
     font-size: x-large;
-    font-weight: 400;
+    font-weight: 300;
     margin: 12px;
 }
 h5 {
@@ -153,6 +156,7 @@ th, td {
 */
 .table-responsive {
     width: 100%;
+    overflow-x: scroll;
 }
 .table-responsive table {
     width: 100%;
@@ -167,9 +171,13 @@ tbody tr:not(:last-child) td {
 }
 
 
+.drag-over {
+    border-style: dashed !important;
+}
 
-
-
+label {
+    font-family: 'Red Hat Text', 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
 
 #save-status-container {
     position: fixed;
@@ -224,13 +232,13 @@ tbody tr:not(:last-child) td {
         margin: 20px;
     }
     h3 {
-        font-size: large;
+        font-size: x-large;
         font-weight: 300;
         margin: 16px;
     }
     h4 {
         font-size: x-large;
-        font-weight: 400;
+        font-weight: 300;
         margin: 12px;
     }
     p {
@@ -266,7 +274,6 @@ tbody tr:not(:last-child) td {
     */
     .table-responsive {
         width: 90vw;
-        overflow-x: scroll; /* horizontal scroll when needed */
 
 
     }

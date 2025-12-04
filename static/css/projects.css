@@ -1,5 +1,5 @@
 .project-container {
-    height: 350px;
+    
     width: 80%;
     max-width: 1200px;
     min-width: 400px;
@@ -15,6 +15,9 @@
     --large-border-radius: 15px;
     --main-padding: 15px;
 }
+.project-container {
+    max-height: 350px;
+}
 
 .project-info {
     padding: var(--main-padding);
@@ -28,15 +31,15 @@
     justify-self: start;
     flex: 1;
     padding-left: 10px;
-    max-height: calc(100% - 5px);
 
     display: flex;
     justify-content: stretch;
     align-items: start;
     flex-direction: column;
-
+    min-height: 0;
 }
 .scrollable-project-text {
+    flex: 1;
     overflow-y: scroll;
     overflow-x: hidden;
     width: calc(100% + 15px);
@@ -129,6 +132,13 @@
         padding-right: 10px;
         padding-left: 0;
     }
+    .scrollable-project-text {
+        margin-bottom: 10px;
+    }
+    .project-container.projects-not-reviews .scrollable-project-text {
+        margin-bottom: 15px;
+    }
+    
 }
 
 @media (max-width: 850px) {

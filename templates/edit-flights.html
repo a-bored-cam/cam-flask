@@ -14,28 +14,38 @@
 {% else %}
     <p class="launch-edit-p" style="padding-bottom: 10px;">LID: {{ launch_metadata['launch_id'] }}</p>
     <div class="launch-info">
-        <p class="launch-edit-p">Date:
-            <input type="date" value="{{ launch_metadata['date'] }}" id="l-{{ launch_metadata['launch_id'] }}-launch_date" class="edit-launch-input auto-update">
-            Location:
-            <select id="l-{{ launch_metadata['launch_id'] }}-location" class="edit-launch-input auto-update">
-                {% if launch_metadata['location'] == 'millennium' %}
-                <option value="acton">School St. Fields (Acton)</option>
-                    <option value="millennium" selected>Millennium Park (Boston)</option>
-                {% elif launch_metadata['location'] == 'acton' %}
-                <option value="acton" selected>School St. Fields (Acton)</option>
-                    <option value="millennium">Millennium Park (Boston)</option>
+        <div style="display: flex; flex-direction: row; align-items: center; gap: 15px;">
+            <label>Date:
+                <input type="date" value="{{ launch_metadata['date'] }}" id="l-{{ launch_metadata['launch_id'] }}-launch_date" class="edit-launch-input auto-update">
+            </label>
+            <label>
+                Location:
+                <select id="l-{{ launch_metadata['launch_id'] }}-location" class="edit-launch-input auto-update">
+                    {% if launch_metadata['location'] == 'millennium' %}
+                        <option value="acton">School St. Fields (Acton)</option>
+                        <option value="millennium" selected>Millennium Park (Boston)</option>
+                    {% elif launch_metadata['location'] == 'acton' %}
+                        <option value="acton" selected>School St. Fields (Acton)</option>
+                        <option value="millennium">Millennium Park (Boston)</option>
+                    {% else %}
+                        <option value="acton">School St. Fields (Acton)</option>
+                        <option value="millennium">Millennium Park (Boston)</option>
+                        <option value="{{ launch_metadata['location'] }}" selected>{{ launch_metadata['location'] }}</option>
+                    {% endif %}
+                </select> 
+            </label>
+                <input type="file" name="img_file" id="l-{{ launch_metadata['launch_id'] }}-img" accept=".jpg, .jpeg, .png" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute; display: none;"/>
+                <label for="l-{{ launch_metadata['launch_id'] }}-img" class="edit-launch-input edit-launch-hover {{ launch_metadata['has_or_needs_img'] }}-csv-data" style="padding: 2px 6px;">{{ launch_metadata['img_file_label'] }}</label>
+            <form action="/launches/edit/update/l-{{ launch_metadata.launch_id }}-clear_img" method="POST" style="position: relative;">
+                {% if launch_metadata.has_or_needs_img == 'Has' %}
+                    <button type="submit" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 233, 210);">Clear Image</button>
                 {% else %}
-                <option value="acton">School St. Fields (Acton)</option>
-                    <option value="millennium">Millennium Park (Boston)</option>
-                    <option value="{{ launch_metadata['location'] }}" selected>{{ launch_metadata['location'] }}</option>
+                    <button disabled type="submit" class="edit-launch-input" style="background-color: rgb(178, 178, 178);">No Image</button>
                 {% endif %}
-            </select>
-            <input type="file" name="img_file" id="l-{{ launch_metadata['launch_id'] }}-img" accept=".jpg, .jpeg, .png" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute; display: none;"/>
-            <label for="l-{{ launch_metadata['launch_id'] }}-img" class="edit-launch-input edit-launch-hover {{ launch_metadata['has_or_needs_img'] }}-csv-data" style="padding: 2px 6px;">{{ launch_metadata['img_file_label'] }}</label>
-
-        </p>
+            </form>
+        </div>
         <form onsubmit="return confirm('Do you really want to delete this launch?');" action="/launches/edit/delete/{{ launch_metadata['launch_id'] }}" method="POST" style="padding: 12px">
-            <button type="submit" name="delete-launch" id="delete-launch"> Delete Launch</button>
+            <button type="submit" name="delete-launch" id="delete-launch" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 213, 210);">Delete Launch</button>
         </form>
     </div>
 {% endif %}
@@ -60,14 +70,21 @@
                     <td style="font-size: 12px;">{{  flight['flight_id']  }}</td>
                     <td><input type="number" value="{{  flight['launch_id']  }}" id="f-{{ flight['flight_id'] }}-launch_id" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
                     <td><input type="time" value="{{  flight['time']  }}" id="f-{{ flight['flight_id'] }}-time" class="edit-launch-input auto-update" style="width: 85px; text-align: center;"/></td>
-                    <td><input type="text" value="{{  flight['rocket_name']  }}" id="f-{{ flight['flight_id'] }}-rocket_name" class="edit-launch-input auto-update" style="width: 120px;"/></td>
+                    <td><input type="text" value="{{  flight['rocket_name']  }}" id="f-{{ flight['flight_id'] }}-rocket_name" class="edit-launch-input auto-update" style="width: 200px;"/></td>
                     <td><input type="text" value="{{  flight['motor']  }}" id="f-{{ flight['flight_id'] }}-motor" class="edit-launch-input auto-update" style="width: 60px;"/></td>
                     <td><input type="number" value="{{  flight['apogee']  }}" id="f-{{ flight['flight_id'] }}-apogee" class="edit-launch-input auto-update" style="width: 60px; text-align: center;"/></td>
-                    <td><textarea id="f-{{ flight['flight_id'] }}-notes" class="edit-launch-input auto-update" rows="2" style="min-width: 400px;">{{  flight['notes']  }}</textarea></td>
+                    <td><textarea id="f-{{ flight['flight_id'] }}-notes" class="edit-launch-input auto-update" rows="2" style="min-width: 350px;">{{  flight['notes']  }}</textarea></td>
                     <td>
                         <input type="file" name="flight_data" id="f-{{ flight['flight_id'] }}-flight_data" accept=".csv" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute;"/>
-                        <label for="f-{{ flight['flight_id'] }}-flight_data" class="edit-launch-input edit-launch-hover {{ flight['has_or_needs_csv'] }}-csv-data" style="display: inline-block; height: 30px; width: 55px;">{{ flight['has_or_needs_csv'] }} .csv data</label>
+                        <label for="f-{{ flight['flight_id'] }}-flight_data" class="edit-launch-input edit-launch-hover {{ flight['has_or_needs_csv'] }}-csv-data" style="display: inline-block; width: 55px;">{{ flight['has_or_needs_csv'] }} .csv data</label>
                     </td>
+                    <td><form action="/launches/edit/update/f-{{ flight['flight_id'] }}-clear_data" method="POST">
+                        {% if flight.has_or_needs_csv == 'Has' %}
+                            <button type="submit" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 233, 210);">Clear Data</button>
+                        {% else %}
+                            <button disabled type="submit" class="edit-launch-input" style="width: 50px; background-color: rgb(178, 178, 178);">No Data</button>
+                        {% endif %}
+                    </form></td>
                     <td>
                         <form onsubmit="return confirm('Do you really want to delete this flight?');" action="/launches/edit/delete-flight/{{ flight['flight_id'] }}" method="POST">
                             <button type="submit" name="delete-flight" id="delete-flight" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 213, 210);">Delete Flight</button>
@@ -81,16 +98,17 @@
                     <td style="font-size: 12px;">New Flight</td>
                     <td><input type="number" name="launch_id" value="{{ launch_metadata['launch_id'] }}" id="nf-{{ launch_metadata['launch_id'] }}-launch_id" class="edit-launch-input" style="width: 45px; text-align: center;"/></td>
                     <td><input type="time" name="time" value="{{ now }}" id="nf-{{ launch_metadata['launch_id'] }}-time" class="edit-launch-input" style="width: 85px; text-align: center;"/></td>
-                    <td><input type="text" name="name" id="nf-{{ launch_metadata['launch_id'] }}-rocket_name" class="edit-launch-input" style="width: 120px;"/></td>
+                    <td><input type="text" name="name" id="nf-{{ launch_metadata['launch_id'] }}-rocket_name" class="edit-launch-input" style="width: 200px;"/></td>
                     <td><input type="text" name="motor" id="nf-{{ launch_metadata['launch_id'] }}-motor" class="edit-launch-input" style="width: 60px;"/></td>
                     <td><input type="number" name="apogee" id="nf-{{ launch_metadata['launch_id'] }}-apogee" class="edit-launch-input" style="width: 60px; text-align: center;"/></td>
-                    <td><textarea name="notes" id="nf-{{ launch_metadata['launch_id'] }}-notes" class="edit-launch-input" rows="2" style="min-width: 400px;"></textarea></td>
+                    <td><textarea name="notes" id="nf-{{ launch_metadata['launch_id'] }}-notes" class="edit-launch-input" rows="2" style="min-width: 350px;"></textarea></td>
                     <td>
                         <input type="file" name="flight_data" id="nf-{{ launch_metadata['launch_id'] }}-flight_data" accept=".csv" class="edit-launch-input" style="visibility: hidden; position: absolute;"/>
-                        <label for="nf-{{ launch_metadata['launch_id'] }}-flight_data" class="edit-launch-input edit-launch-hover" style="display: inline-block; height: 30px; width: 55px;">Upload .csv</label>
+                        <label for="nf-{{ launch_metadata['launch_id'] }}-flight_data" class="edit-launch-input edit-launch-hover" style="display: inline-block; width: 55px;">Upload .csv</label>
                     </td>
+                    <td><button type="button" onclick="remData('nf-{{ launch_metadata.launch_id }}-flight_data')" name="new-flight" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 233, 210);">Clear Data</button></td>
                     <td>
-                        <button type="submit" name="new-flight" id="new-flight" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(210, 230, 250);">Add Flight</button>
+                        <button type="submit" name="new-flight" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(210, 230, 250);">Add Flight</button>
                     </td>
             </tr>
             </form>
@@ -113,4 +131,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/editFlights.js') }}" async defer></script>
-{% endblock %}
+<script src="{{ url_for('static', filename='js/dragAndDrop.js') }}"></script>
+{% endblock %} 

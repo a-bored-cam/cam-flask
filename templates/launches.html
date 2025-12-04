@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block display_title %}<h1>Launch Archive</h1>{% endblock %}
-{% block display_subheading %}<h3>A list of all the rocket launches I've done, along with the accompanying flight data</h3>{% endblock %}
+{% block display_subheading %}<h4>A list of all the rocket launches I've done</h4>{% endblock %}
 {% block content %}
 <div class="table-responsive">
 <table style="min-width: 550px;">
@@ -22,7 +22,15 @@
             {% if launch['launch_id'] > 0 %}
                 <tr>
                     <td>{{  launch['date']  }}</td>
-                    <td>{{  launch['location']  }}</td>
+                    <td>
+                        {% if launch['location'] == 'acton' %}
+                            School St. Fields (Acton)
+                        {% elif launch['location'] == 'millennium' %}
+                            Millennium Park (Boston)
+                        {% else %}
+                            {{ launch['location'] }}
+                        {% endif %}
+                    </td>
                     <td>{{  launch['num_flights']  }}</td>
                     <td class="view-launch"><a href="{{ launch['launch_link'] }}" class="view-launch-link">View Flights</a></td>
                 </tr>

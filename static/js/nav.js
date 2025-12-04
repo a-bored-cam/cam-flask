@@ -44,14 +44,17 @@ async function hideBlackout() {
     const pathname = location.pathname
     const href = location.href
     if ((pathname.split('/')[1] == 'projects' && pathname.split('/')[2]) || 
-        (pathname.split('/')[1] == 'launches' && href.split('?launch-id=')[1])) {
+        (pathname.split('/')[1] == 'launches' && href.split('?launch-id=')[1]) ||
+        (pathname == '/launches/edit') ||
+        (pathname == '/reading/edit') ||
+        (pathname == '/reviews/edit')) {
         console.log('/' + location.pathname.split('/')[1])
         document.querySelector('.back-button').style.setProperty('display', 'flex')
         document.querySelector('.back-button').href = '/' + location.pathname.split('/')[1]
     } else {
     }
     document.querySelector('.blackout').style.setProperty('opacity', '0');
-    document.querySelector('.nav-bar-container').style.setProperty('opacity', '1')
+    // document.querySelector('.nav-bar-container').style.setProperty('opacity', '1')
     // console.log(document.querySelector('.blackout').style.getPropertyValue('opacity'))
 }
 
