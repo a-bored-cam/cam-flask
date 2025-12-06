@@ -2429,7 +2429,7 @@ def deploy_webhook():
         sha256
     ).hexdigest()
 
-    # 4. Compare the hashes
+    # 4. Compare the hashes 
     # Use hmac.compare_digest() to prevent timing attacks
     if hmac.compare_digest(local_hash, signature_parts[1]):
         print("Webhook signature verified. Deploying...")
