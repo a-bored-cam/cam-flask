@@ -2004,20 +2004,23 @@ def daily_checkup():
 
 #region backups
 def clean_backups(cur):
-    try:
-        shutil.rmtree('temp-backup')
-    except Exception as e:
-        print(f'error deleting temp-backup: {e}')
-
     res = cur.execute('SELECT * FROM backups')
 
     raw_backups = res.fetchall()
 
+    ye_ole_list_o_timesamps = []
+
     for raw_backup in raw_backups:
         timestamp = raw_backup[1]
+        ye_ole_list_o_timesamps.append(timestamp)
         if timestamp:
             if not os.path.exists(os.path.join(BACKUPS_DIR, timestamp)):
                 cur.execute('DELETE FROM backups WHERE id=?', (raw_backup[0],))
+
+    for backup_dir_timestamp in os.listdir('backups'):
+        if backup_dir_timestamp not in ye_ole_list_o_timesamps:
+            shutil.rmtree(os.path.join('backups', backup_dir_timestamp))
+
 
 def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, save_to_db=True, notes=''):
     clean_backups(cur)
@@ -2053,9 +2056,15 @@ def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, sav
 @app.route('/backups', methods=['GET'])
 def serve_backups_page():
     if is_logged_in():
+        
         con = sqlite3.connect('databases/backup-history.db')
         cur = con.cursor()
         clean_backups(cur)
+
+        try:
+            shutil.rmtree('temp-backup')
+        except Exception as e:
+            print(f'error deleting temp-backup: {e}')
 
         res = cur.execute('SELECT * FROM backups ORDER BY id DESC')
 
@@ -2124,17 +2133,6 @@ def restore_to_backup(id):
 
         temp_backup_path = os.path.join('temp-backup')
         temp_backup_path_with_timestamp, old_timestamp = create_backup(con, cur, backup_location=temp_backup_path, save_to_db=False) # create temp backup in temp-backup folder
-        
-        # STATUS:
-        #   Backup in temp folder
-        #   restore_backup_path is path to draw new files from
-
-        # TODO:
-        #   delete all currently backed up files, maybe check that backup file exists before restoring?
-        #   delete everything in temp-backup
-        #   add backup entry from temp-backup
-
-        
 
         for path in BACKED_UP_DIRS:
             full_backup_path = os.path.join(restore_backup_path, path)
@@ -2162,6 +2160,7 @@ def restore_to_backup(id):
         create_backup(con, cur, dir_to_backup=temp_backup_path_with_timestamp, notes=f'Pre-restore on {day_formatted}')
 
         try:
+            print('deleting temp backup...') # AAARRRRRGGGGGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
             shutil.rmtree('temp-backup')
         except Exception as e:
             print(f'error deleting temp-backup: {e}')
