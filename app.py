@@ -2004,6 +2004,11 @@ def daily_checkup():
 
 #region backups
 def clean_backups(cur):
+    try:
+        shutil.rmtree('temp-backup')
+    except Exception as e:
+        print(f'error deleting temp-backup: {e}')
+
     res = cur.execute('SELECT * FROM backups')
 
     raw_backups = res.fetchall()
@@ -2155,6 +2160,11 @@ def restore_to_backup(id):
 
         day_formatted = datetime.now().strftime('%Y-%m-%d')
         create_backup(con, cur, dir_to_backup=temp_backup_path_with_timestamp, notes=f'Pre-restore on {day_formatted}')
+
+        try:
+            shutil.rmtree('temp-backup')
+        except Exception as e:
+            print(f'error deleting temp-backup: {e}')
 
         print(f'last row id = {old_timestamp}')
         cur.execute(f'UPDATE backups SET notes = ? WHERE timestamp = ?', (f'Restored on {day_formatted}', old_timestamp))
