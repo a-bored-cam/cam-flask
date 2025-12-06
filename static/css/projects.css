@@ -73,7 +73,6 @@
     display: block;
     
     max-width: 45%;
-    min-width: 20%;
 
     position: relative;
 
@@ -102,6 +101,7 @@
 .view-project-link:hover {
     background-color: rgba(255, 255, 255, 0.116) !important;
 }
+
 @media (min-width: 850px) {
 
     .project-container:nth-child(odd) {
@@ -186,4 +186,56 @@
         border-bottom-left-radius: 30px;
         border-bottom-right-radius: 30px;
     }
+}
+
+
+
+
+@media (min-width: 2400px) {
+    .project-container.reviews-not-projects {
+        max-width: 2000px;
+    }
+    .project-container.projects-not-reviews {
+        max-width: 1600px;
+    }
+
+    .project-container {
+        max-height: 400px;
+    }
+
+    .project-container:nth-child(odd) {
+        flex-direction: row-reverse;
+    }
+    .project-container:nth-child(odd) .project-thumbnail {
+        border-top-right-radius: var(--small-border-radius);
+        border-bottom-right-radius: var(--small-border-radius);
+
+        border-top-left-radius: var(--large-border-radius);
+        border-bottom-left-radius: var(--large-border-radius);
+
+        margin-left: var(--main-padding);
+        margin-right: 10px;
+    }
+    .project-container:nth-child(odd) .view-project-link {
+        border-top-right-radius: var(--small-border-radius);
+        border-bottom-right-radius: var(--large-border-radius);
+        border-top-left-radius: var(--small-border-radius);
+        border-bottom-left-radius: var(--small-border-radius);
+    }
+
+    .project-container:nth-child(odd) .project-info {
+        padding-left: 10px;
+        padding-right: var(--main-padding);
+    }
+    .project-container:nth-child(odd) .project-text {
+        padding-right: 10px;
+        padding-left: 0;
+    }
+    .scrollable-project-text {
+        margin-bottom: 10px;
+    }
+    .project-container.projects-not-reviews .scrollable-project-text {
+        margin-bottom: 15px;
+    }
+    
 }

@@ -6,7 +6,7 @@ from werkzeug.utils import secure_filename
 from datetime import datetime, timedelta
 import os
 import io
-from hashlib import sha512
+from hashlib import sha512, sha256
 import json
 import glob
 from titlecase import titlecase
@@ -18,6 +18,7 @@ from slpp import slpp as lua
 import ebookmeta
 from PIL import Image, ImageOps
 from socket import gethostname
+import hmac
 
 login_info = {
                 'd81d9885a9e237bf0a1ffe5d67af9bd8a1a359352773edfe4f06b64408420bacea976d22132497ac27654378b0c777dd89748d187ecd0603cfa0efb9fc77922d': '95dafae2ad64548970631e6a1f1e29d0455d9ecc96ad546c78c0615d2dda60e3a6b1fc3a88896ba1b5dddaed9396a24cdb53cd3acb9bea491057092ce86ab9bb',
@@ -53,6 +54,7 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 # --- Flask Configuration ---
 app.secret_key = b'J6tq dG4=~MH}{[jfh*&^(?<[,/.aksojIA>?<SDzp>I ,rE.?8 jiF-' # shhhhhh, im not storing keys in plaintext, youre storing keys in plaintext
 API_KEY = 'sk-hln#@RginXYEQ$QP3D}Qe0lY$@tOgoexz*SW5c4tqjlOG^/ZENRLMunJy'     # ^^^^
+GITHUB_SECRET = b',<yN9X-?)kdwVI69{M%#&QD6?K)4EnV9](!O(F0Ngxu#`IK=Ck<qM'     # ^^^^
 
 #region helpers
 def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), quality=85):
@@ -2398,7 +2400,45 @@ def im_a_teapot():
 
 @app.route('/ping')
 def pong():
-    return('pong')
+    if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
+        print('bad api key/not logged in')
+        return jsonify({"error": "Unauthorized"}), 401
+    else:
+        return('pong')
+
+@app.route('/deploy_webhook', methods=['POST'])
+def deploy_webhook():
+    # 1. Get the payload and signature from the request
+    signature = request.headers.get('X-Hub-Signature-256')
+    payload = request.data
+
+    # 2. Check if the signature header is missing
+    if not signature:
+        abort(401) # Unauthorized
+
+    # 3. Calculate the local hash using the stored secret key and the received payload
+    # The signature format is 'sha256=<hash>'
+    signature_parts = signature.split('=')
+    if len(signature_parts) != 2 or signature_parts[0] != 'sha256':
+        abort(401) # Invalid format
+
+    # Calculate the HMAC hash of the payload
+    local_hash = hmac.new(
+        GITHUB_SECRET,
+        payload,
+        sha256
+    ).hexdigest()
+
+    # 4. Compare the hashes
+    # Use hmac.compare_digest() to prevent timing attacks
+    if hmac.compare_digest(local_hash, signature_parts[1]):
+        print("Webhook signature verified. Deploying...")
+        # Run the deployment script asynchronously
+        os.system("/home/cam/website/deploy.sh &")
+        return 'Deployment initiated.', 200
+    else:
+        print("Webhook signature failed verification.")
+        abort(403) # Forbidden
 
 @app.errorhandler(HTTPException)
 def handle_exception(e):

@@ -297,3 +297,48 @@ label {
         border-bottom: 2px solid rgba(59, 59, 59, 0.5) !important;
     }
 }
+
+@media (min-width: 2400px) {
+
+    .content {
+        margin-top: 60px;
+        width: 94vw;
+        max-width: 2000px;
+    }
+
+    h1 {
+        font-size: 180px;
+        font-weight: 100;
+        margin: 0;
+    }
+
+    h2 {
+        font-size: 110px;
+        font-weight: 300;
+        margin: 20px;
+    }
+    h3 {
+        font-size: 40px;
+        font-weight: 400;
+        margin: 16px;
+    }
+    h4 {
+        font-size: xx-large;
+        font-weight: 500;
+        margin: 12px;
+    }
+    h5 {
+        font-size: x-large;
+    }
+    p {
+        font-size: 1.4em;
+        font-weight: 400;
+        line-height: 1.5em;
+    }
+
+    .header {
+        width: 90%;
+        max-width: unset;
+        margin-top: 200px;
+    }
+}

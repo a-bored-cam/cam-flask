@@ -286,6 +286,26 @@
 
 }
 
+@media (min-width: 2400px) {
+    :root {
+        --nav-size: 75px;
+    }
+    .nav-bar-container {
+        margin-top: 25px;
+    }
+    .hamburger-menu .material-symbols-outlined, .back-button .material-symbols-outlined {
+        font-size: 1.8rem !important;
+    }
+    .nav-item {
+        font-size: 1.4em;
+    }
+    .nav-bar .nav-link {
+        margin: 0 1.1em;
+        padding: 0 1.8em;
+
+    }
+}
+
 .hamburger-menu .menu-icon {
     transform: rotateY(0deg) scaleX(-1) !important;
 }
