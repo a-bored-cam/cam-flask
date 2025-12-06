@@ -17,6 +17,7 @@ from shutil import rmtree, make_archive, copyfile
 from slpp import slpp as lua
 import ebookmeta
 from PIL import Image, ImageOps
+from socket import gethostname
 
 login_info = {
                 'd81d9885a9e237bf0a1ffe5d67af9bd8a1a359352773edfe4f06b64408420bacea976d22132497ac27654378b0c777dd89748d187ecd0603cfa0efb9fc77922d': '95dafae2ad64548970631e6a1f1e29d0455d9ecc96ad546c78c0615d2dda60e3a6b1fc3a88896ba1b5dddaed9396a24cdb53cd3acb9bea491057092ce86ab9bb',
@@ -30,9 +31,17 @@ ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
 ALLOWED_EBOOK_EXTENSIONS = {'.epub', '.mobi'}
 
-BOOK_DIR = '/Users/cam/Books/Library/Books'
-TEMP_BOOK_DIR = '/Users/cam/Books/Temp'
-METADATA_DIR = '/Users/cam/Books/Metadata'
+BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Library/Books', 'raspberry-pi': '/home/cam/Books/Library/Books'}
+TEMP_BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Temp', 'raspberry-pi': '/home/cam/Books/Temp'}
+METADATA_DIRS = {'camerons-air': '/Users/cam/Books/Metadata', 'raspberry-pi': '/home/cam/Books/Metadata'}
+
+host_name = gethostname().split('.')[0]
+
+BOOK_DIR = BOOK_DIRS[host_name]
+TEMP_BOOK_DIR = TEMP_BOOK_DIRS[host_name]
+METADATA_DIR = METADATA_DIRS[host_name]
+
+
 COVER_CACHE_DIR = "cover-cache"
 
 BACKUPS_DIR = 'backups'
