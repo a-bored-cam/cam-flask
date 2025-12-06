@@ -1,10 +1,11 @@
-from flask import Flask, request, session, render_template, redirect, jsonify, abort, send_from_directory
+from flask import Flask, request, session, render_template, redirect, jsonify, abort, send_from_directory, send_file
 from typing import Any
 import sqlite3
 from werkzeug.exceptions import HTTPException
 from werkzeug.utils import secure_filename
 from datetime import datetime, timedelta
 import os
+import io
 from hashlib import sha512
 import json
 import glob
@@ -15,6 +16,7 @@ import shutil
 from shutil import rmtree, make_archive, copyfile
 from slpp import slpp as lua
 import ebookmeta
+from PIL import Image, ImageOps
 
 login_info = {
                 'd81d9885a9e237bf0a1ffe5d67af9bd8a1a359352773edfe4f06b64408420bacea976d22132497ac27654378b0c777dd89748d187ecd0603cfa0efb9fc77922d': '95dafae2ad64548970631e6a1f1e29d0455d9ecc96ad546c78c0615d2dda60e3a6b1fc3a88896ba1b5dddaed9396a24cdb53cd3acb9bea491057092ce86ab9bb',
@@ -24,7 +26,7 @@ login_info = {
 app = Flask(__name__)
 
 # --- File Type and Directory Configuration ---
-ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg'}
+ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
 ALLOWED_EBOOK_EXTENSIONS = {'.epub', '.mobi'}
 
@@ -44,6 +46,56 @@ app.secret_key = b'J6tq dG4=~MH}{[jfh*&^(?<[,/.aksojIA>?<SDzp>I ,rE.?8 jiF-' # s
 API_KEY = 'sk-hln#@RginXYEQ$QP3D}Qe0lY$@tOgoexz*SW5c4tqjlOG^/ZENRLMunJy'     # ^^^^
 
 #region helpers
+def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), quality=85):
+    """
+    Optimizes an image (fixes orientation, resizes, converts to WebP).
+    
+    Args:
+        image_input: Can be a file path (str), a Flask FileStorage object, or BytesIO.
+        target_path: The full path where you want the file saved. 
+                     (The extension will be automatically changed to .webp).
+        max_size: Tuple (width, height) for max dimensions.
+        quality: WebP quality (0-100).
+
+    Returns:
+        The new filename (e.g., 'image.webp').
+    """
+    
+    # 1. Open the image based on input type
+    if isinstance(image_input, str):
+        # It's a file path
+        img = Image.open(image_input)
+    elif isinstance(image_input, bytes):
+        # It's raw bytes (rare, but good fallback)
+        img = Image.open(io.BytesIO(image_input))
+    else:
+        # It's a Flask FileStorage object or BytesIO stream
+        # Pillow handles these file-like objects natively
+        img = Image.open(image_input)
+
+    # 2. Fix Orientation (Phone camera fix)
+    img = ImageOps.exif_transpose(img)
+
+    # 3. Convert mode if necessary (WebP handles RGBA, but P mode can be tricky)
+    if img.mode == 'P':
+        img = img.convert('RGBA')
+
+    # 4. Resize (Thumbnail respects aspect ratio, only shrinks)
+    img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+    # 5. Construct the new file path with .webp extension
+    # Remove any existing extension from the target path
+    base_path = os.path.splitext(target_path)[0]
+    final_save_path = f"{base_path}.webp"
+
+    # 6. Save
+    # Create directory if it doesn't exist (safety check)
+    os.makedirs(os.path.dirname(final_save_path), exist_ok=True)
+    img.save(final_save_path, 'WEBP', quality=quality)
+
+    # Return just the filename so you can store it in DB/Lists
+    return os.path.basename(final_save_path)
+
 def get_folder_size(dir_path):
     total_size = 0
     for dirpath, dirnames, filenames in os.walk(dir_path):
@@ -111,8 +163,8 @@ def md_to_html(project_name):
         replaced = text.replace('img/', f'/projects/{project_name}/img/')
         html = markdown(replaced)
         print(project_path)
-        print(os.path.join('templates', 'projects', f'{project_name}.html'))
-        output_dir = os.path.join('templates', 'projects')
+        print(os.path.join('templates', 'projects', 'project-html', f'{project_name}.html'))
+        output_dir = os.path.join('templates', 'projects', 'project-html')
         try:
             os.makedirs(output_dir, exist_ok=True)
         except Exception as e:
@@ -130,7 +182,7 @@ def md_to_html(project_name):
         return False  
 
 def serve_error_image():
-    image_filename = f'error_{randrange(1, 8)}.jpg'
+    image_filename = f'error_{randrange(1, 8)}.webp'
     dir = os.path.join(app.root_path, 'error-images')
 
     return send_from_directory(dir, image_filename)
@@ -143,41 +195,6 @@ def is_logged_in():
 
 def get_file_extension(filename):
     return os.path.splitext(filename)[1].lower()
-
-def get_img_file(launch_id):
-    #print('trying to get image file, funct called!')
-    ALLOWED_PATTERNS = ['.jpg', '.jpeg', '.png']
-    img_location = None # Initialize img_location to None
-    img_filename = None # Initialize img_filename to None
-
-    # 1. Define the base path and relative directory
-    img_rel_dir = os.path.join('archive-data', 'flight-images')
-    img_base_dir = os.path.join(app.root_path, img_rel_dir)
-
-    # 2. Iterate through allowed extensions to search for a matching file
-    for ext in ALLOWED_PATTERNS:
-        # Construct the search pattern: e.g., 'path/to/archive-data/flight-images/launch_123.jpg'
-        search_pattern = os.path.join(img_base_dir, f'launch_{launch_id}{ext}')
-        #print(f'looking for image w/ id: {launch_id}.   path: {search_pattern}')
-        
-        # glob.glob returns a list of files matching the pattern.
-        # Since we expect at most one match for this specific ID/extension combination,
-        # we just check if the list is not empty.
-        found_files = glob.glob(search_pattern)
-
-        if found_files:
-            # We found a file. Use the first one (and only one, due to the pattern)
-            img_full_path = found_files[0]
-            
-            # 3. Extract the actual filename from the full path
-            img_filename = os.path.basename(img_full_path)
-            #print(f'found img file: {img_filename}')
-
-            # 4. Construct the public URL path
-            # Note: We use the extracted img_filename here
-            img_location = f'/archive-data/flight-images/{img_filename}'
-
-            return(img_location)
 
 def format_project_title(title: str):
     if title == None or title.lower() == 'none' or title.lower() == 'n-a' or title.lower() == 'n/a':
@@ -240,7 +257,8 @@ def serve_launches():
                 'date_obj': date,
                 'date': date.strftime('%a, %b %d, %Y'),
                 'location': raw_launch[1],
-                'num_flights': num_flights
+                'num_flights': num_flights,
+                'goal': raw_launch[3]
             })
 
         launches.sort(key=lambda x: x['date_obj'], reverse=True)
@@ -248,7 +266,7 @@ def serve_launches():
         for launch in launches:
             del launch['date_obj']
 
-        return render_template('launches.html', title='Launch Archive', launches=launches)
+        return render_template(os.path.join('launch-archive', 'launches.html'), title='Launch Archive', launches=launches)
     
 
     else:
@@ -269,9 +287,10 @@ def serve_launches():
         launch = {
             'date': date.strftime('%a, %b %d, %Y'),
             'location': raw_launch[1],
+            'goal': raw_launch[3]
         }
 
-        img_location = get_img_file(launch_id)
+        img_location = get_launch_img(launch_id)
 
         if is_not_unsorted:
             res = cur.execute('SELECT * FROM flights WHERE launch_id=?', (raw_launch[0],))
@@ -293,7 +312,7 @@ def serve_launches():
 
 
         if not raw_flights:
-            return render_template('flights.html', title='Launch Archive', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
+            return render_template(os.path.join('launch-archive', 'flights.html'), title='Launch Archive', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
         
         flights = []
         for raw_flight in raw_flights:
@@ -320,7 +339,7 @@ def serve_launches():
         for flight in flights:
             del flight['time_obj']
 
-        return render_template('flights.html', title='Launch Archive', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
+        return render_template(os.path.join('launch-archive', 'flights.html'), title='Launch Archive', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
 
 @app.route('/projects', methods=['GET'])
 def serve_projects():
@@ -348,7 +367,7 @@ def serve_projects():
         })
 
 
-    return render_template('projects.html', title='Projects', projects=projects)
+    return render_template(os.path.join('projects', 'projects.html'), title='Projects', projects=projects)
 
 @app.route('/projects/<dir_name>', methods=['GET'])
 def serve_project(dir_name):
@@ -357,8 +376,12 @@ def serve_project(dir_name):
     cur = con.cursor()
 
     res = cur.execute('SELECT * FROM projects WHERE dir_name=?', (dir_name,))
-    
-    raw_project_info = res.fetchall()[0]
+    print(f'res:')
+    projects_list = res.fetchall()
+    print(projects_list)
+    if not projects_list:
+        return abort(404)
+    raw_project_info = projects_list[0]
     print(raw_project_info)
     project = {}
 
@@ -368,7 +391,10 @@ def serve_project(dir_name):
 
 
     print(project['project_name'])
-    return render_template('project.html', dir_name=dir_name, title=project['project_name'], project=project)
+    if not os.path.exists(os.path.join('templates', 'projects', 'project-html', f'{dir_name}.html')):
+        print('no project found for ' + dir_name + ', creating html file now')
+        md_to_html(dir_name)
+    return render_template(os.path.join('projects', 'project.html'), dir_name=dir_name, title=project['project_name'], project=project)
 
 @app.route('/reviews', methods=['GET'])
 def serve_reviews():
@@ -392,7 +418,7 @@ def serve_reviews():
             'content_desc': raw_review[3],
             'review_text': raw_review[4]
         })
-    return render_template('reviews.html', title='Reviews', reviews=reviews)
+    return render_template(os.path.join('reviews', 'reviews.html'), title='Reviews', reviews=reviews)
 
 @app.route('/reading', methods=['GET'])
 def serve_reading():
@@ -429,10 +455,41 @@ def serve_reading():
 
     #print(books_sorted_final)
 
-    return render_template('library.html', title='Edit eBooks', ebooks=books_sorted_by_date)
+    return render_template(os.path.join('reading', 'reading.html'), title='Edit eBooks', ebooks=books_sorted_by_date)
 #endregion
 
 #region launches
+def get_launch_img(launch_id):
+    #print('trying to get image file, funct called!')
+    img_location = None # Initialize img_location to None
+    img_filename = None # Initialize img_filename to None
+
+    # 1. Define the base path and relative directory
+    img_rel_dir = os.path.join('archive-data', 'flight-images')
+    img_base_dir = os.path.join(app.root_path, img_rel_dir)
+
+    search_pattern = os.path.join(img_base_dir, f'launch_{launch_id}.webp')
+    #print(f'looking for image w/ id: {launch_id}.   path: {search_pattern}')
+    
+    # glob.glob returns a list of files matching the pattern.
+    # Since we expect at most one match for this specific ID/extension combination,
+    # we just check if the list is not empty.
+    found_files = glob.glob(search_pattern)
+
+    if found_files:
+        # We found a file. Use the first one (and only one, due to the pattern)
+        img_full_path = found_files[0]
+        
+        # 3. Extract the actual filename from the full path
+        img_filename = os.path.basename(img_full_path)
+        #print(f'found img file: {img_filename}')
+
+        # 4. Construct the public URL path
+        # Note: We use the extracted img_filename here
+        img_location = f'/archive-data/flight-images/{img_filename}'
+
+        return(img_location)
+
 @app.route('/launches/edit', methods=['GET'])
 def serve_edit_launches():
     if is_logged_in():
@@ -453,7 +510,7 @@ def serve_edit_launches():
             except Exception as e:
                 date = datetime(0, 1, 1)
 
-            img_path = get_img_file(raw_launch[0])
+            img_path = get_launch_img(raw_launch[0])
             if img_path:
                 img_file_label = f'Has Image: {os.path.basename(img_path)}'
                 has_or_needs_img = 'Has'
@@ -468,6 +525,7 @@ def serve_edit_launches():
                 'date_obj': date,
                 'date': date.strftime('%Y-%m-%d'),
                 'location': raw_launch[1],
+                'goal': raw_launch[3],
                 'launch_key': f'key_{raw_launch[0]}',
                 'has_or_needs_img': has_or_needs_img,
                 'img_file_label': img_file_label
@@ -533,7 +591,7 @@ def serve_edit_launches():
         #print(datetime.now().strftime('%Y-%m-%d'))
 
 
-        return render_template('edit-flights.html', title='Edit Launches', launches_metadata=launches_metadata, flights_by_launch=flights_by_launch_sorted, today=datetime.now().strftime('%Y-%m-%d'), now=datetime.now().strftime('%H:%M'))
+        return render_template(os.path.join('launch-archive', 'edit-flights.html'), title='Edit Launches', launches_metadata=launches_metadata, flights_by_launch=flights_by_launch_sorted, today=datetime.now().strftime('%Y-%m-%d'), now=datetime.now().strftime('%H:%M'))
     return redirect(f'/login?redirect-path={request.path}')
 
 @app.route('/launches/edit/update/<edit_data>', methods=['POST'])
@@ -594,7 +652,7 @@ def update_launch_data(edit_data):
                 save_path = os.path.join('archive-data', 'flight-images', filename)
                 
                 try:
-                    file.save(save_path)
+                    optimize_and_save_image(file, save_path)
                     print(f"File saved to: {save_path}")
                     # Send a success response
                     return jsonify({"message": f"File '{filename}' uploaded successfully!"}), 200
@@ -660,7 +718,7 @@ def update_launch_data(edit_data):
                         
                 return redirect('/launches/edit')
             # Only allow updating known columns to avoid SQL injection
-            allowed_cols = {'launch_date', 'location'}
+            allowed_cols = {'launch_date', 'location', 'goal'}
             if column_name not in allowed_cols:
                 print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
@@ -770,7 +828,7 @@ def add_launch():
                 save_path = os.path.join('archive-data', 'flight-images', filename)
                 
                 try:
-                    img.save(save_path)
+                    optimize_and_save_image(img, save_path)
                     print(f"File saved to: {save_path}")
                     # Send a success response
                     return redirect('/launches/edit')
@@ -877,14 +935,17 @@ def serve_edit_projects_list():
                 'status': status
             })
 
-        return render_template('edit-projects-list.html', title='Edit Projects', projects=projects)
+        return render_template(os.path.join('projects', 'edit-projects-list.html'), title='Edit Projects', projects=projects)
     else:
         return redirect('/login?redirect-path=projects/edit')
 
-# @app.route('/projects/edit/reload-html-files', )
+@app.route('/projects/edit/refresh', methods=['POST'])
 def reload_html_files_post():
-    remake_all_project_html_files()
-    return jsonify({'message': 'worked maybe'}), 200
+    if is_logged_in():
+        remake_all_project_html_files()
+        return redirect('/projects/edit')
+    else:
+        return redirect('/login?redirect-path=/projects/edit')
 
 @app.route('/projects/edit/<project_info>/update', methods=['POST'])
 def update_project(project_info):
@@ -974,21 +1035,19 @@ def update_project(project_info):
                         
                         # 6. Handle IMAGE files
                         elif extension in ALLOWED_IMG_EXTENSIONS:
-                            print(file.filename.split('.')[0])
-
                             is_thumbnail = True if file.filename.split('.')[0].lower() == 'thumbnail' else False
 
-                            image_filename = file.filename
 
                             # Save with original (sanitized) name in 'img' subdir
-                            save_path = os.path.join(img_save_dir, filename)
-                            file.save(save_path)
+                            save_path = os.path.join(img_save_dir, f'{filename.split('.')[0]}.webp')
+                            optimize_and_save_image(file, save_path)
                             saved_files.append(f"Image: {save_path}")
                             
                             if is_thumbnail:
                                 print('Found a thumbnail!  ' + file.filename)
-                                thumbnail_save_path = os.path.join(base_project_path, image_filename)
-
+                                thumbnail_save_path = os.path.join(base_project_path, 'thumbnail.webp')
+                                print(f'save path: {save_path}')
+                                print(f'thumbnail save path: {thumbnail_save_path}')
                                 copyfile(save_path, thumbnail_save_path)
 
                         else:
@@ -1143,7 +1202,7 @@ def serve_edit_reviews_list():
                 'has_image': has_image
             })
 
-        return render_template('edit-reviews-list.html', title='Edit Projects', reviews=reviews)
+        return render_template(os.path.join('reviews', 'edit-reviews-list.html'), title='Edit Projects', reviews=reviews)
     else:
         return redirect('/login?redirect-path=reviews/edit')
 
@@ -1198,12 +1257,24 @@ def update_reviews(review_info) -> Any:
             # 3. Save the file
             if file:
                 extension = file.filename.split('.')[-1]
-                filename = secure_filename(f'review_{review_id}.{extension}')
+                review_base_name = f'review_{review_id}'
+                filename = secure_filename(f'{review_base_name}.{extension}')
                 save_path = os.path.join('review-images', filename)
                 
+                
+                for filename in os.listdir('review-images'):
+                    if filename.split('.')[0] == review_base_name:
+                        try:
+                            os.remove(os.path.join('review-images', filename))
+                        except Exception as e:
+                            print(f'error removing existing review img: {e}')
+
                 try:
-                    file.save(save_path)
-                    print(f"File saved to: {save_path}")
+                    optimize_and_save_image(file, save_path)
+                    print(f"File saved to: {save_path}, deleting any other same review images")
+
+
+
                     # Send a success response
                     return jsonify({
                         "message": f"File '{filename}' uploaded successfully!"
@@ -1263,7 +1334,7 @@ def add_review():
             content_desc = form.get('content_desc')
             review_text = form.get('review_text')
             book_filename = str(form.get('image_filename'))
-            book_img_filename = book_filename + '.jpg'
+            book_img_filename = book_filename + '.webp'
 
         except Exception as e:
             return redirect('/reviews/edit')
@@ -1273,9 +1344,6 @@ def add_review():
         book_img_path = os.path.join(COVER_CACHE_DIR, book_img_filename)
 
         print(f'book img path: {book_img_path}')
-
-        
-
 
         con = sqlite3.connect('databases/review-list.db')
         cur = con.cursor()
@@ -1309,20 +1377,23 @@ def add_review():
                 if os.path.exists(cached_cover_path):
                     return redirect('/reviews/edit')
 
-                # Ensure the cache directory exists
+
                 try:
-                    # Use get_metadata() to get the full metadata object
                     meta = ebookmeta.get_metadata(os.path.join(BOOK_DIR, book_filename)) 
                     
-                    # Check if metadata was found AND if cover_image_data exists
                     if meta and meta.cover_image_data:
-                        # Write the raw image data to our cache file
-                        with open(cached_cover_path, 'wb') as f:
-                            f.write(meta.cover_image_data)
+                        # PASS IN-MEMORY BYTES: Wrap raw bytes in BytesIO
+                        # This mimics a file object so Pillow can read it without saving to disk first
+                        image_stream = io.BytesIO(meta.cover_image_data)
+                        
+                        optimize_and_save_image(
+                            image_input=image_stream, 
+                            target_path=cached_cover_path,
+                            max_size=(600, 800)
+                        )
                         return redirect('/reviews/edit')
                         
                 except Exception as e:
-                    # ebookmeta can fail on some formats (like PDF) or corrupt files
                     print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
                     pass
         
@@ -1349,8 +1420,6 @@ def delete_review(review_id):
         return redirect('/reviews/edit')
             
     return redirect('/login?redirect-path=/reviews/edit')
-
-
 #endregion
 
 #region reading
@@ -1400,7 +1469,7 @@ def serve_edit_books_list():
 
         #print(books_sorted_final)
 
-        return render_template('edit-books-list.html', title='Edit eBooks', ebooks=books_sorted_final)
+        return render_template(os.path.join('reading', 'edit-books-list.html'), title='Edit eBooks', ebooks=books_sorted_final)
     else:
         return redirect('/login?redirect-path=books/edit')
 
@@ -1662,19 +1731,14 @@ def _get_fallback_metadata(book_path):
 def _get_and_cache_cover(book_filename, server_book_path, koreader_sdr_path):
     """
     Finds a cover and saves it to the web-accessible cache.
-    Returns the cached filename (e.g., 'MyBook.epub.jpg') or None.
-    
-    Priority:
-    1. Check if already cached.
-    2. Check KOReader's .sdr folder (if provided).
-    3. Try to extract from the book file itself using get_metadata.
+    Returns the cached filename (e.g., 'MyBook.epub.webp') or None.
     """
     
-    # Create a unique, web-safe filename for the cache
-    cached_filename = book_filename + ".jpg"
+    # Define the WebP target filename
+    cached_filename = book_filename + ".webp"
     cached_cover_path = os.path.join(COVER_CACHE_DIR, cached_filename)
 
-    # 1. Check if it's already in our cache
+    # 1. Check if already cached
     if os.path.exists(cached_cover_path):
         return cached_filename
 
@@ -1687,34 +1751,38 @@ def _get_and_cache_cover(book_filename, server_book_path, koreader_sdr_path):
             koreader_cover_file = os.path.join(koreader_sdr_path, cover_name)
             if os.path.exists(koreader_cover_file):
                 try:
-                    shutil.copy(koreader_cover_file, cached_cover_path)
-                    return True
+                    # PASS THE PATH: The helper detects it is a string path
+                    optimize_and_save_image(
+                        image_input=koreader_cover_file,
+                        target_path=cached_cover_path,
+                        max_size=(600, 800) # Smaller size for covers
+                    )
+                    return cached_filename
                 except Exception as e:
-                    print(f"Failed to copy cover {koreader_cover_file}: {e}")
-                    # Fall through to extraction
-    
-    # --- START: EDITED SECTION ---
-    # 3. Try to extract cover from the book file (epub, mobi, etc.)
-    #    This uses the get_metadata() method as you suggested.
+                    print(f"Failed to optimize KOReader cover {koreader_cover_file}: {e}")
+
+    # 3. Try to extract cover from the book file metadata
     try:
-        # Use get_metadata() to get the full metadata object
         meta = ebookmeta.get_metadata(server_book_path) 
         
-        # Check if metadata was found AND if cover_image_data exists
         if meta and meta.cover_image_data:
-            # Write the raw image data to our cache file
-            with open(cached_cover_path, 'wb') as f:
-                f.write(meta.cover_image_data)
-            return True
+            # PASS IN-MEMORY BYTES: Wrap raw bytes in BytesIO
+            # This mimics a file object so Pillow can read it without saving to disk first
+            image_stream = io.BytesIO(meta.cover_image_data)
+            
+            optimize_and_save_image(
+                image_input=image_stream, 
+                target_path=cached_cover_path,
+                max_size=(600, 800)
+            )
+            return cached_filename
             
     except Exception as e:
-        # ebookmeta can fail on some formats (like PDF) or corrupt files
         print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
         pass
-    # --- END: EDITED SECTION ---
 
     # All attempts failed
-    return False
+    return None
 
 def get_all_book_data():
     """
@@ -1777,7 +1845,7 @@ def get_all_book_data():
                 
                 sdr_path = os.path.join(METADATA_DIR, metadata_entry['sdr_folder_name'])
 
-                cover_img_path = os.path.join('cover-cache', f'{book_filename}.jpg')                
+                cover_img_path = os.path.join('cover-cache', f'{book_filename}.webp')                
                 if status == 'reading':
                     cover_cache_filename = _get_and_cache_cover(
                         book_filename, server_book_path, sdr_path
@@ -1972,10 +2040,10 @@ def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, sav
             print('err saving backup file: ' + backup_path + f'  err: {e}')
     
     if save_to_db:
-        cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?)', (timestamp, backup_size, notes))
+        cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?, ?)', (timestamp, backup_size, notes))
         con.commit()
     print(f'total size = {backup_size}')
-    return backup_path, cur.lastrowid
+    return backup_path, timestamp
 
 @app.route('/backups', methods=['GET'])
 def serve_backups_page():
@@ -1984,7 +2052,7 @@ def serve_backups_page():
         cur = con.cursor()
         clean_backups(cur)
 
-        res = cur.execute('SELECT * FROM backups')
+        res = cur.execute('SELECT * FROM backups ORDER BY id DESC')
 
         raw_backups = res.fetchall()
 
@@ -2050,8 +2118,8 @@ def restore_to_backup(id):
         restore_backup_path = os.path.join(BACKUPS_DIR, timestamp)
 
         temp_backup_path = os.path.join('temp-backup')
-        temp_backup_path_with_timestamp, last_row_id = create_backup(con, cur, backup_location=temp_backup_path, save_to_db=False) # create temp backup in temp-backup folder
-
+        temp_backup_path_with_timestamp, old_timestamp = create_backup(con, cur, backup_location=temp_backup_path, save_to_db=False) # create temp backup in temp-backup folder
+        
         # STATUS:
         #   Backup in temp folder
         #   restore_backup_path is path to draw new files from
@@ -2086,9 +2154,10 @@ def restore_to_backup(id):
                 print(f'Backup section: [{full_backup_path}] no exists')
 
         day_formatted = datetime.now().strftime('%Y-%m-%d')
-        create_backup(con, cur, dir_to_backup=temp_backup_path_with_timestamp, notes=f'Right before restore on {day_formatted}')
+        create_backup(con, cur, dir_to_backup=temp_backup_path_with_timestamp, notes=f'Pre-restore on {day_formatted}')
 
-        res = cur.execute(f'UPDATE backups SET notes = ? WHERE id = ?', (f'Restored on {day_formatted}', last_row_id))
+        print(f'last row id = {old_timestamp}')
+        cur.execute(f'UPDATE backups SET notes = ? WHERE timestamp = ?', (f'Restored on {day_formatted}', old_timestamp))
         con.commit()
 
         remake_all_project_html_files()
@@ -2212,31 +2281,13 @@ def serve_thubmnail_image(dir_name):
         print(f"Directory not found: {directory}, sending error image")
         return serve_error_image()
 
-    found_filename = None
+    path = os.path.join(directory, 'thumbnail.webp')
 
-    # 2. Iterate through recognized image extensions to find a match.
-    for ext in ALLOWED_IMG_EXTENSIONS:
-        # Create a search pattern: e.g., '/path/to/project/thumbnail.jpg'
-        search_pattern = os.path.join(directory, f'thumbnail{ext}')
-
-        # glob.glob performs the search and returns a list of matching file paths.
-        matches = glob.glob(search_pattern)
-
-        print('Searching for: ' + search_pattern)
-
-        if matches:
-            # We found a file (e.g., matches[0] is the full path).
-            # We need os.path.basename to extract just the filename
-            # (e.g., 'thumbnail.jpg') for send_from_directory.
-            found_filename = os.path.basename(matches[0])
-            print(os.path.basename(matches[0]))
-            break  # Stop searching after finding the first match
+    print(path)
 
     # 3. Serve the file using the original directory and the discovered filename.
-    if found_filename:
-        # send_from_directory is secure because it ensures the file being sent 
-        # is only within the specified 'directory'.
-        return send_from_directory(directory, found_filename)
+    if os.path.exists(path):
+        return send_file(path_or_file=path)
     else:
         # If the loop completes without finding a matching file.
         print(f"No thumbnail image found in: {directory}, sending error image.")
@@ -2266,13 +2317,13 @@ def serve_project_zip(dir_name):
 
 @app.route('/projects/<dir_name>/img/<img_name>', methods=['GET'])
 def serve_project_image(dir_name, img_name):
-    print('ajhhhahsd' + dir_name, img_name)
+    img_name_webp = img_name.split('.')[0] + '.webp'
     directory = os.path.join(app.root_path, 'projects', dir_name, 'img')
-    file_path = os.path.join(directory, img_name)
+    file_path = os.path.join(directory, img_name_webp)
     if not os.path.exists(file_path):
         return serve_error_image()
     # serve image inline
-    return send_from_directory(directory, img_name)
+    return send_from_directory(directory, img_name_webp)
 
 @app.route('/review-images/review_<review_id>', methods=['GET'])
 def serve_review_image(review_id):

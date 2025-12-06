@@ -1,0 +1,144 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/library.css') }}">
+{% endblock %}
+
+{% block display_title %}<h1>Library</h1>{% endblock %}
+{% block display_subheading %}<h4>All the books I'm reading now or have completed</h4>{% endblock %}
+{% block content %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        elements = document.querySelectorAll('.now-reading img')
+        for (i = 0; i < elements.length; i++) {
+            console.log(elements[i])
+            elements[i].addEventListener('load', function () {
+                event.target.style.width = 'unset'
+            })
+            
+        }
+    })
+</script>
+<h3 clas="reading-now-label" style="margin-top: 0px;">Reading Now</h3>
+<div class="now-reading-container">
+    {% for book in ebooks %}
+    
+        {% if book['status'] == 'Reading' and book.progress_percent >= 2 %} <!-- TODO: Only display if progress percent is over one. -->
+        <style>
+            .reading-now-label {
+                display: inline;
+            }
+        </style>    
+            <div class="now-reading">
+                {% if book.has_cover %}
+                    <img src="/book-cover/{{ book['filename'] }}.webp"/>
+                {% else %}
+                    <style>
+                        .page-progress {
+                            border-bottom-left-radius: 15px;
+                        }
+                    </style>
+                {% endif %}
+                
+                <div class="now-reading-info">
+                    <h4>{{ book.title }}</h4>
+                    <div class="info-row" style="margin-top: 3px;">
+                        <span class="material-symbols-outlined">
+                        person_edit
+                        </span><p class="authors">{{ book.authors }}</p>
+                    </div>
+                    <div class="info-row" style="margin-top: 4px;"><p><b>Started:</b> {{ book.date_started }}</p></div>
+                    <div style="flex: 1;"></div>
+                    <div class="info-row page-progress">
+                        <div class="page-progress-container">
+                            <div class="page-count left-pg">
+                                <p style="margin-right: 9px;">p.</p>
+                                <h4>{{ book.progress_page }}</h4>
+                            </div>
+                            <h4> / </h4>
+                            <div class=" page-count right-pg">
+                                <h4>{{ book.page_count }}</h4>
+                            </div>
+                        </div>
+                        <p>{{ book.progress_percent }}%</p>
+                    </div>
+
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>
+<p style="margin-top: 15px; max-width: 500px; width: 80%; text-align: center;"><i>Live updating book info from my Kindle. Note that the page counts may differ from the print version, as they are based on Kindle pages.</i></p>
+
+<h3 style="margin-top: 80px;">Finished Books</h3>
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr class="cramped">
+                <th>Title</th>
+                <th>Author(s)</th>
+                <th>Date Started</th>
+                <th>Date Finished</th>
+                <th>Pages</th>
+                <th style="min-width: 100px !important;">Rating</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in ebooks %}
+                {% if book.has_metadata and book.status == 'Complete' %}
+                    <tr class="cramped" style="height: 46px">
+                        <td>{{  book.title  }}</td>
+                        <td>{{  book.authors  }}</td>
+
+                        <td>{{ book.date_started }}</td>
+                        <td>{{ book.date_finished }}</td>
+
+                        <td>{{ book.page_count }}</td>
+
+                        {% if book['rating'] == 0 %}
+                            <td>No Rating</td>
+                        {% else %}
+                            <td><div class="rating-wrapper" style="width: 100%; height: 100%; display: flex; align-items: stretch; justify-content: center; gap: 22px;">
+                                {% for i in range(book['rating']) %}
+                                    <span class="material-symbols-outlined star-filled rating-star" style="padding: 0; margin: 0;">
+                                    star
+                                    </span>
+                                {% endfor %}
+
+                                {% for i in range(5 - book['rating']) %}
+                                    <span class="material-symbols-outlined star-outlined rating-star" style="padding: 0; margin: 0;">
+                                    star
+                                    </span>
+                                {% endfor %}
+                            </div></td>
+                        {% endif %}
+                        <style>
+                            .star-filled.material-symbols-outlined {
+                                font-variation-settings:
+                                'FILL' 1,
+                                'wght' 200
+
+                            }
+                            .star-outlined.material-symbols-outlined {
+                                font-variation-settings:
+                                'FILL' 0,
+                                'wght' 200
+                            }
+                            .rating-star.material-symbols-outlined {
+                                font-size: 30px;
+                                width: 0;
+                                height: 26px;
+                                transform: translate(-16px, -2px)
+                            }
+                        </style>                 
+                {% endif %}
+            {%  endfor %}
+        </tbody>
+    </table>
+</div>
+<div style="width: 100%; text-align: center; font-family: Lexend, sans-serif; margin-bottom: 50px;">
+    <p>And many more! (this log started around December 2025)</p>
+</div>
+<script src="{{ url_for('static', filename='js/editBooksList.js') }}" async defer></script>
+{% endblock %}
