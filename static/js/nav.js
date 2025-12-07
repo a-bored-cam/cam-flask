@@ -1,23 +1,7 @@
 // Function to update the --cw variable
 async function updateElementSizes() {
     const pageSize = window.innerWidth;
-    if (pageSize >= 2400) {
-        console.log('LARGE');
-        document.documentElement.style.setProperty('--nav-size', `75px`);
-
-        document.documentElement.style.setProperty('--m-sma', `7px`);
-        document.documentElement.style.setProperty('--m-med', `16px`);
-        document.documentElement.style.setProperty('--m-lar', `26px`);
-
-        document.documentElement.style.setProperty('--btt-size', `45px`);
-
-        document.documentElement.style.setProperty('--border-thickness', `2px`);
-
-        document.documentElement.style.setProperty('--landing-height', `calc(100svh - var(--nav-size))`);
-
-        document.documentElement.style.setProperty('--footer-height', `100px`);
-
-    } else if (pageSize >= 850) {
+    if (pageSize >= 850) {
         console.log('MEDIUM');
         document.documentElement.style.setProperty('--nav-size', `55px`);
 

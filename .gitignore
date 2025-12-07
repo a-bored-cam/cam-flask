@@ -1,0 +1,10 @@
+.DS_Store
+archive-data/
+backups/
+cover-cache/
+databases/
+error-images/
+myenv/
+venv/
+review-images/
+projects/

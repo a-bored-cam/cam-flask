@@ -99,37 +99,6 @@
 
 
 
-@media (min-width: 2400px) {
-    .footer h3 {
-        font-weight: 300;
-        font-size: 1.3em;
-        margin-bottom: 7px;
-    }
-
-    .footer h4 {
-        font-weight: 300;
-        font-size: 1.1em;
-        margin-bottom: 3px;
-    }
-
-    .footer-login-container {
-        width: 80px;
-        height: 50px;
-        border-radius: 12px;
-        top: 24px;
-        font-size: 18px;
-        padding: 0 4px;
-    }
-
-    #footer-edit-container {
-        right: 30px;
-    }
-    #footer-login-container {
-        left: 30px;
-    }
-
-}
-
 @media (max-width: 850px) {
     .footer h3 {
         font-weight: 300;
