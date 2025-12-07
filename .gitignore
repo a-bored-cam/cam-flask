@@ -1,4 +1,7 @@
 .DS_Store
+cloudflared.deb
+deploy.sh
+__pycache__/
 archive-data/
 backups/
 cover-cache/

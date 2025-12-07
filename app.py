@@ -2447,6 +2447,15 @@ def deploy_webhook():
         # print("Webhook signature failed verification.")
         abort(403) # Forbidden  
 
+@app.route('/refresh-site')
+def refresh_site():
+    print('Restart button clicked')
+    if is_logged_in():
+        os.system("/home/cam/website/deploy.sh &")
+        return redirect('/')
+    else:
+        return redirect('/login?redirect-path=/')
+
 @app.errorhandler(HTTPException)
 def handle_exception(e):
     error_code = e.code if hasattr(e, 'code') else 500
