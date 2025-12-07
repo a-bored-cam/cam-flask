@@ -18,15 +18,9 @@
 
 ## Development
 
-### Electrical Diagrams
+### Electrical
 
 I started work on this project with the electrical. This was my first time doing an electrical-centered project that wasn't for a flight computer, so I was a little out of my depth here. Fortunately, a friend of mine (one of the people who got me into rocketry in the first place) had made a similar controller of his own, and there are numerous articles and posts online of how to get started.
-
-After a quick whiteboard sketch, I refined the diagram in Photoshop (I didn't really feel the need to learn an electrical schematic drawing tool, this project didn't seem complicated enough to take that step), and landed on this.
-
-![Diagram.png](img/196a10e08afc0101b24c11d7e0bb7f3c705278f3.png)
-
-*A very unprofessional but functional circuit diagram*
 
 The circuit is based around two systems: a lower power control system, and a high power launch system. The thought was to separate the (relatively) low-amp-rated buttons from the igniter circuit. The control loop has power coming from the primary switch (which all power goes through, and it is rated for a high enough power), to the arm, and then the launch switch. It connects from there to an automotive relay (generally used for automotive purposes, but they were on Amazon and rated for 12V @ 30A). The power and arm LEDs just connect through this circuit. The igniter loop goes straight from the power switch to the relay, and then out to the actual igniter and back to ground, not going through any more buttons or switches than it has to. The third LED is for continuity: essentially a check to see if power can flow through the igniter, to make sure the igniter works and is ready for launch. The system does this through a amperage circuit going through the igniter, and back to power from the arm button (so the continuity check only happens when arm is hit, just in case). There is a higher ohm resistor on this circuit, to keep all the current at a minimum. I also had a 5A fuse directly on the power line, which should never trip during normal use (igniters at this level should pull 0.5-2A), although it should prevent serious damage during a short.
 

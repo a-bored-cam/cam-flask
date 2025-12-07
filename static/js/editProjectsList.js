@@ -84,6 +84,7 @@ async function changeDebug(input) {
 
         // 2. Create FormData
         const formData = new FormData();
+        let formDataSize = 0;
 
         // 3. Use a 'for...of' loop to iterate over the FileList
         for (const file of input.files) {
@@ -92,8 +93,15 @@ async function changeDebug(input) {
             // We pass file.name as the third argument to ensure the server
             // gets the original filename, which you wanted.
             formData.append('files', file, file.name);
-            console.log(`Appending file: ${file.name}`);
+            formDataSize += file.size
+            console.log(`Appending file: ${file.name} with size ${file.size}`);
         }
+
+        if (formDataSize >= 100 * 1024 * 1024 * 2) { // max file size = 200 MB
+            alert('Cannot upload project with file size > 200 MB.')
+            return
+        }
+        
 
         try {
             // 4. Send the FormData

@@ -1,4 +1,4 @@
-from flask import Flask, request, session, render_template, redirect, jsonify, abort, send_from_directory, send_file
+from flask import Flask, request, session, render_template, redirect, jsonify, abort, send_from_directory, send_file, url_for
 from typing import Any
 import sqlite3
 from werkzeug.exceptions import HTTPException
@@ -30,6 +30,8 @@ login_info = {
 
 app = Flask(__name__)
 
+app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 * 2 # 200 MB files
+
 # --- File Type and Directory Configuration ---
 ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
@@ -60,9 +62,36 @@ API_KEY = 'sk-hln#@RginXYEQ$QP3D}Qe0lY$@tOgoexz*SW5c4tqjlOG^/ZENRLMunJy'     # ^
 GITHUB_SECRET = b',<yN9X-?)kdwVI69{M%#&QD6?K)4EnV9](!O(F0Ngxu#`IK=Ck<qM'     # ^^^^
 
 #region helpers
-def print_page_visit(page):
+
+'''
+COLORS:
+
+    Types:
+        Lightyellow - Public page visit
+        Lightgreen  - DB updated or file saved
+
+'''
+
+def print_public_page_visit(page_name, url):
     ip = request.remote_addr
 
+    li = "Logged in" if is_logged_in() else "Not logged in"
+
+    print(f'>> {Fore.LIGHTYELLOW_EX}PUBLIC VISIT: {page_name}{Fore.RESET} - [{url}] [{ip}] [{li}]{Fore.RESET}')
+
+def print_update_db(database, column):
+    ip = request.remote_addr
+
+    print(f'>> {Fore.LIGHTGREEN_EX}DATABASE UPDATED: {database}{Fore.RESET} - [{column}] [{ip}]{Fore.RESET}')
+
+def print_file_saved(type, filename):
+    ip = request.remote_addr
+
+    print(f'>> {Fore.LIGHTGREEN_EX}FILE UPLOADED: {type}{Fore.RESET} - [{filename}] [{ip}]{Fore.RESET}')
+def print_unauth(attempt):
+    ip = request.remote_addr
+
+    print(f'>> {Fore.LIGHTRED_EX}UNAUTHORIZED: {attempt}{Fore.RESET} - [{ip}]{Fore.RESET}')
 
 def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), quality=85):
     """
@@ -110,6 +139,7 @@ def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), qua
     # Create directory if it doesn't exist (safety check)
     os.makedirs(os.path.dirname(final_save_path), exist_ok=True)
     img.save(final_save_path, 'WEBP', quality=quality)
+    print_file_saved('WEBP Image', f'{final_save_path.split('/')[-1]}')
 
     # Return just the filename so you can store it in DB/Lists
     return os.path.basename(final_save_path)
@@ -193,6 +223,7 @@ def md_to_html(project_name):
         with open(output_path, "w", encoding="utf-8") as output_file:
             # print(f'Opened {output_path}')
             chars_written = output_file.write(html)
+            print_file_saved('Project HTML File', f'{project_name}.html')
             return bool(replaced and chars_written)
                 
     except Exception as e:
@@ -235,6 +266,7 @@ def allowed_file(filename):
 #region public
 @app.route('/', methods=['GET'])
 def serve_index():
+    print_public_page_visit('Home', request.path)
     return render_template('index.html', title='Home', show_gradient=True, is_logged_in=is_logged_in())
 
 @app.route('/launches', methods=['GET'])
@@ -283,7 +315,7 @@ def serve_launches():
 
         for launch in launches:
             del launch['date_obj']
-
+        print_public_page_visit('Launch Archive (Launches)', request.path)
         return render_template(os.path.join('launch-archive', 'launches.html'), title='Launch Archive', launches=launches)
     
 
@@ -300,7 +332,7 @@ def serve_launches():
         try:
             date = datetime.strptime(raw_launch[2], "%Y-%m-%d")
         except Exception:
-                date = datetime(0, 1, 1)
+            date = datetime(0, 1, 1)
 
         launch = {
             'date': date.strftime('%a, %b %d, %Y'),
@@ -327,10 +359,9 @@ def serve_launches():
                 if raw_flight[1] not in all_launch_ids or raw_flight[1] == 0:
                     raw_flights.append(raw_flight)
             # print(raw_flights)
-
-
+        print_public_page_visit(f'Viewing Launch (id: {launch_id})', request.path)
         if not raw_flights:
-            return render_template(os.path.join('launch-archive', 'flights.html'), title='Launch Archive', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
+            return render_template(os.path.join('launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
         
         flights = []
         for raw_flight in raw_flights:
@@ -357,7 +388,7 @@ def serve_launches():
         for flight in flights:
             del flight['time_obj']
 
-        return render_template(os.path.join('launch-archive', 'flights.html'), title='Launch Archive', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
+        return render_template(os.path.join('launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
 
 @app.route('/projects', methods=['GET'])
 def serve_projects():
@@ -384,7 +415,7 @@ def serve_projects():
             'date': datetime.strptime(raw_project[5], "%Y-%m-%d").strftime('%b %d, %Y')
         })
 
-
+    print_public_page_visit('Projects', request.path)
     return render_template(os.path.join('projects', 'projects.html'), title='Projects', projects=projects)
 
 @app.route('/projects/<dir_name>', methods=['GET'])
@@ -412,6 +443,7 @@ def serve_project(dir_name):
     if not os.path.exists(os.path.join('templates', 'projects', 'project-html', f'{dir_name}.html')):
         # print('no project found for ' + dir_name + ', creating html file now')
         md_to_html(dir_name)
+    print_public_page_visit(f'Project ({project['project_name']})', request.path)
     return render_template(os.path.join('projects', 'project.html'), dir_name=dir_name, title=project['project_name'], project=project)
 
 @app.route('/reviews', methods=['GET'])
@@ -436,6 +468,7 @@ def serve_reviews():
             'content_desc': raw_review[3],
             'review_text': raw_review[4]
         })
+    print_public_page_visit('Reviews', request.path)
     return render_template(os.path.join('reviews', 'reviews.html'), title='Reviews', reviews=reviews)
 
 @app.route('/reading', methods=['GET'])
@@ -472,7 +505,7 @@ def serve_reading():
     # print(books_sorted_by_date)
 
     ## print(books_sorted_final)
-
+    print_public_page_visit('Reading', request.path)
     return render_template(os.path.join('reading', 'reading.html'), title='Edit eBooks', ebooks=books_sorted_by_date)
 #endregion
 
@@ -645,6 +678,7 @@ def update_launch_data(edit_data):
                     file.save(save_path)
                     # print(f"File saved to: {save_path}")
                     # Send a success response
+                    print_file_saved('Flight CSV', filename)
                     return jsonify({"message": f"File '{filename}' uploaded successfully!"}), 200
                 except Exception as e:
                     return jsonify({"error": f"Failed to save file: {str(e)}"}), 500
@@ -716,6 +750,7 @@ def update_launch_data(edit_data):
                 if res.rowcount == 0:
                     # print(f'No flight with flight_id={flight_id} found to update')
                     return jsonify({"error": "Flight ID not found"}), 404
+                print_update_db('Flights', column_name)
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
                     "column_name": column_name.replace('_', ' ').capitalize()
@@ -751,6 +786,7 @@ def update_launch_data(edit_data):
                 if res.rowcount == 0:
                     # print(f'No flight with launch_id={flight_id} found to update')
                     return jsonify({"error": "Launch ID not found"}), 404
+                print_update_db('Launches', column_name)
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
                     "column_name": column_name.replace('_', ' ').capitalize()
@@ -784,11 +820,12 @@ def delete_launch(launch_id):
         try:
             res = cur.execute('UPDATE flights SET launch_id = 0 WHERE launch_id=?', (launch_id,))
             con.commit()
+            print_update_db('Launches', f'Launch {launch_id} deleted')
         except Exception as e:
             return redirect('/launches/edit')
         
         return redirect('/launches/edit')
-            
+    print_unauth('Delete launch')
     return redirect('/login?redirect-path=/launches/edit')
 
 @app.route('/launches/edit/delete-flight/<flight_id>', methods=['POST'])
@@ -800,11 +837,12 @@ def delete_flight(flight_id):
         try:
             res = cur.execute('DELETE FROM flights WHERE flight_id=?', (flight_id,))
             con.commit()
+            print_update_db('Flights', f'Flight {flight_id} deleted')
         except Exception as e:
             return redirect('/launches/edit')
         
         return redirect('/launches/edit')
-            
+    print_unauth('Delete flight')
     return redirect('/login?redirect-path=/launches/edit')
 
 @app.route('/launches/edit/new', methods=['POST'])
@@ -834,6 +872,7 @@ def add_launch():
         try:
             res = cur.execute('INSERT INTO launches (launch_date, location) VALUES (?, ?)', (date, location))
             con.commit()
+            print_update_db('Launches', f'Launch created')
         except Exception as e:
             # print(f'DB update error: {e}')
             return redirect('/launches/edit')
@@ -854,7 +893,7 @@ def add_launch():
                     return redirect('/launches/edit')
         
         return redirect('/launches/edit')
-            
+    print_unauth('Add launch')
     return redirect('/login?redirect-path=/launches/edit')
 
 @app.route('/launches/edit/new-flight', methods=['POST'])
@@ -888,6 +927,7 @@ def add_flight():
         try:
             res = cur.execute('INSERT INTO flights (launch_id, time, rocket_name, motor, apogee, notes) VALUES (?, ?, ?, ?, ?, ?)', (launch_id, time, name, motor, apogee, notes))
             con.commit()
+            print_update_db('Flights', f'Flight created')
         except Exception as e:
             # print(f'DB update error: {e}')
             return redirect('/launches/edit')
@@ -909,7 +949,7 @@ def add_flight():
                 
 
         return redirect('/launches/edit')
-            
+    print_unauth('Add flight')
     return redirect('/login?redirect-path=/launches/edit')
 #endregion
 
@@ -955,6 +995,7 @@ def serve_edit_projects_list():
 
         return render_template(os.path.join('projects', 'edit-projects-list.html'), title='Edit Projects', projects=projects)
     else:
+        print_unauth('Acess edit projects')
         return redirect('/login?redirect-path=projects/edit')
 
 @app.route('/projects/edit/refresh', methods=['POST'])
@@ -963,6 +1004,7 @@ def reload_html_files_post():
         remake_all_project_html_files()
         return redirect('/projects/edit')
     else:
+        print_unauth('Reload all html files')
         return redirect('/login?redirect-path=/projects/edit')
 
 @app.route('/projects/edit/<project_info>/update', methods=['POST'])
@@ -1047,6 +1089,7 @@ def update_project(project_info):
                                 file.save(save_path)
                                 saved_files.append(f"Markdown: {save_path}")
                                 md_saved = True
+                                print_file_saved('Project Markdown File', os.path.join(project_dir_name, 'project.md'))
                             else:
                                 # A project.md already exists
                                 errors[filename] = "Skipped (only one .md file is saved as project.md)"
@@ -1113,6 +1156,7 @@ def update_project(project_info):
             try:
                 res = cur.execute(f'UPDATE projects SET {column_name} = ? WHERE project_id = ?', (new_value, project_id))
                 con.commit()
+                print_update_db('Projects', column_name)
                 # print(res)
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
@@ -1139,6 +1183,7 @@ def delete_project(project_id):
         try:
             res = cur.execute('DELETE FROM projects WHERE project_id=?', (project_id,))
             con.commit()
+            print_update_db('Projects', f'Project {project_id} deleted')
             # TODO? - delete md file possibly
             # print('deleted?')
         except Exception as e:
@@ -1146,7 +1191,7 @@ def delete_project(project_id):
             return redirect('/projects/edit')
         
         return redirect('/projects/edit')
-            
+    print_unauth('Delete project')
     return redirect('/login?redirect-path=/projects/edit')
 
 @app.route('/projects/edit/new-project', methods=['POST'])
@@ -1176,13 +1221,14 @@ def add_project():
         try:
             res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date) VALUES (?, ?, ?, ?, ?)', (display_order, dir_name, project_name_url, project_desc, date))
             con.commit()
+            print_update_db('Projects', 'Project created')
         except Exception as e:
             # print(f'DB update error: {e}')
             return redirect('/projects/edit')
                 
 
         return redirect('/projects/edit')
-            
+    print_unauth('Add project')
     return redirect('/login?redirect-path=/projects/edit')
 #endregion
 
@@ -1222,6 +1268,7 @@ def serve_edit_reviews_list():
 
         return render_template(os.path.join('reviews', 'edit-reviews-list.html'), title='Edit Projects', reviews=reviews)
     else:
+        print_unauth('Acess edit reviews')
         return redirect('/login?redirect-path=reviews/edit')
 
 @app.route('/reviews/edit/<review_info>/update', methods=['POST'])
@@ -1325,6 +1372,7 @@ def update_reviews(review_info) -> Any:
             try:
                 res = cur.execute(f'UPDATE reviews SET {column_name} = ? WHERE review_id = ?', (new_value, review_id))
                 con.commit()
+                print_update_db('Reviews', column_name)
                 # print(res)
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
@@ -1368,8 +1416,9 @@ def add_review():
         try:
             res = cur.execute('INSERT INTO reviews (display_order, content_title, content_desc, review_text) VALUES (?, ?, ?, ?)', (display_order, content_title, content_desc, review_text))
             con.commit()
+            print_update_db('Reviews', 'Review created')
         except Exception as e:
-            # print(f'DB update error: {e}')
+            print(f'DB update error: {e}')
             return redirect('/reviews/edit')
         
         review_id = res.lastrowid
@@ -1419,7 +1468,7 @@ def add_review():
 
 
         return redirect('/reviews/edit')
-            
+    print_unauth('Add review')
     return redirect('/login?redirect-path=/projreviewsects/edit')
 
 @app.route('/reviews/edit/<review_id>/delete', methods=['POST'])
@@ -1431,12 +1480,13 @@ def delete_review(review_id):
         try:
             res = cur.execute('DELETE FROM reviews WHERE review_id=?', (review_id,))
             con.commit()
+            print_update_db('Reviews', f'Review {review_id} deleted')
         except Exception as e:
             # print('exception: ' + str(e))
             return redirect('/reviews/edit')
         
         return redirect('/reviews/edit')
-            
+    print_unauth('Delete review')
     return redirect('/login?redirect-path=/reviews/edit')
 #endregion
 
@@ -1489,6 +1539,7 @@ def serve_edit_books_list():
 
         return render_template(os.path.join('reading', 'edit-books-list.html'), title='Edit eBooks', ebooks=books_sorted_final)
     else:
+        print_unauth('Acess edit books')
         return redirect('/login?redirect-path=books/edit')
 
 @app.route('/reading/edit/update/<book_identifier>', methods=['POST'])
@@ -1524,6 +1575,7 @@ def update_books_list(book_identifier):
         try:
             res = cur.execute(f'UPDATE books SET {column_name} = ? WHERE identifier = ?', (new_value, id))
             con.commit()
+            print_update_db('Books', column_name)
             # print(res)
             # Optional: check if any row was actually updated
             if res.rowcount == 0:
@@ -1540,6 +1592,7 @@ def update_books_list(book_identifier):
             con.close()
 
     else:
+        print_unauth('Update books')
         return jsonify({"error": "Unauthorized"}), 401
 
 @app.route('/reading/edit/new', methods=['POST'])
@@ -1548,6 +1601,7 @@ def upload_book():
     # 'X-API-Key' is a common convention for custom headers
     if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
         # print('bad api key/not logged in')
+        print_unauth('Upload book')
         return jsonify({"error": "Unauthorized"}), 401
 
     # 2. VALIDATE FILE (from 'request.files')
@@ -1605,6 +1659,8 @@ def upload_book():
 
             os.rename(temp_save_path, final_save_path)
 
+            print_file_saved('eBook File', new_title)
+
             # print(f'saved to final: {final_save_path}')
 
             return jsonify({
@@ -1657,10 +1713,14 @@ def _build_metadata_map(metadata_dir):
     for sdr_folder_name in os.listdir(metadata_dir):
         sdr_folder_path = os.path.join(metadata_dir, sdr_folder_name)
         
-        if str(sdr_folder_name.split('.')[1]).startswith('sync-conflict-') or str(sdr_folder_name).endswith('.DS_Store'):
+        if str(sdr_folder_name.split('.')[1]).startswith('sync-conflict-'):
+            if str(sdr_folder_name).endswith('.DS_Store'):
+                try:
+                    os.remove(sdr_folder_path)
+                except Exception as e:
+                    print(f'Could not delete .DS_Store: {e}')
             try:
                 rmtree(sdr_folder_path)
-                os.remove(sdr_folder_path)
             except Exception as e:
                 print(f'Could not delete conflicting metadata: {e}, skipping loop')
             continue
@@ -1964,6 +2024,7 @@ def create_books_db_entry(con, cur, id):
     now = datetime.now()
     res = cur.execute('INSERT INTO books (identifier, date_started, date_finished) VALUES (?, ?, ?)', (id, now.strftime('%Y-%m-%d'), ''))
     con.commit()
+    print_update_db('Books', f'Book entry created (id: {id})')
     # print(res)
     return now.strftime('%-m/%-d/%-y')
 
@@ -1972,6 +2033,7 @@ def add_finished_date_to_book(con, cur, id):
     today = now.strftime('%Y-%m-%d')
     res = cur.execute('UPDATE books SET date_finished = ? WHERE identifier = ?', (today, id))
     con.commit()
+    print_update_db('Books', f'Finished date added to book (id: {id})')
     # print(res)
     return now.strftime('%-m/%-d/%-y')
 
@@ -2003,10 +2065,15 @@ def delete_book(book_filename):
         try:
             res = cur.execute('DELETE FROM books WHERE identification=?', (book_filename.split('.')[0],))
             con.commit()
+            print_update_db('Books', f'Entry for book (id: {id}) deleted')
         except Exception as e:
             print('COULD NOT DELETE BOOK DB ENTRY (id)=' + book_filename + f'\n>> EXC: {e}')
 
-    return redirect('/books/edit')
+        return redirect('/books/edit')
+
+    else:
+        print_unauth('Delete book')
+        return redirect('/login?redirect-path=/books/edit')
 
 @app.route('/reading/edit/checkup', methods=['GET'])
 def daily_checkup():
@@ -2068,6 +2135,7 @@ def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, sav
     if save_to_db:
         cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?, ?)', (timestamp, backup_size, notes))
         con.commit()
+    print(f'>> {Fore.LIGHTCYAN_EX}BACKUP CREATED{Fore.RESET} - [{backup_path}] [{format_bytes(backup_size)}]{Fore.RESET}')
     # print(f'total size = {backup_size}')
     return backup_path, timestamp
 
@@ -2101,6 +2169,7 @@ def serve_backups_page():
 
         return render_template('edit-backups.html', backups=backups, title='Edit Backups')
     else:
+        print_unauth('Acess edit backups')
         return redirect('/login?redirect-path=/backups')
     
 @app.route('/backups/new', methods=['POST'])
@@ -2113,6 +2182,7 @@ def new_backup():
 
         return redirect('/backups')
     else:
+        print_unauth('New backup')
         return redirect('/login?redirect-path=/backups')
 
 @app.route('/backups/<id>/delete', methods=['POST'])
@@ -2133,9 +2203,11 @@ def delete_backup(id):
 
         cur.execute('DELETE FROM backups WHERE id=?', (id,))
         con.commit()
+        print(f'>> {Fore.LIGHTCYAN_EX}BACKUP DELETED{Fore.RESET} - [{backup_path}]{Fore.RESET}')
 
         return redirect('/backups')
     else:
+        print_unauth('Delete backups')
         return redirect('/login?redirect-path=/backups')
 
 @app.route('/backups/<id>/restore', methods=['POST'])
@@ -2186,12 +2258,14 @@ def restore_to_backup(id):
         # print(f'last row id = {old_timestamp}')
         cur.execute(f'UPDATE backups SET notes = ? WHERE timestamp = ?', (f'Restored on {day_formatted}', old_timestamp))
         con.commit()
+        print(f'>> {Fore.LIGHTCYAN_EX}BACKUP RESTORED{Fore.RESET} - [{restore_backup_path}]{Fore.RESET}')
 
         remake_all_project_html_files()
 
 
         return redirect('/backups')
     else:
+        print_unauth('Restore to backup')
         return redirect('/login?redirect-path=/backups')
 #endregion
 
@@ -2340,6 +2414,7 @@ def serve_project_zip(dir_name):
         else:
             return abort(500)
     else:
+        print_unauth('Download project zip')
         return redirect('/login?redirect-path=projects/edit')
 
 @app.route('/projects/<dir_name>/img/<img_name>', methods=['GET'])
@@ -2399,9 +2474,9 @@ def serve_review_image(review_id):
         # print(f"No thumbnail image found in: {directory}, sending error image.")
         return serve_error_image()
 
-
 @app.route('/teapot', methods=['GET'])
 def im_a_teapot():
+    print(f">> {Fore.LIGHTMAGENTA_EX}I'M A TEAPOT!!{Fore.RESET}")
     return abort(418)
 #endregion
 
@@ -2411,6 +2486,7 @@ def pong():
         # print('bad api key/not logged in')
         return jsonify({"error": "Unauthorized"}), 401
     else:
+        print(f'>> {Fore.LIGHTMAGENTA_EX}RECIEVED PING{Fore.RESET} - [{request.remote_addr}]{Fore.RESET}')
         return('pong')
 
 @app.route('/deploy_webhook', methods=['POST'])
@@ -2442,6 +2518,7 @@ def deploy_webhook():
         # print("Webhook signature verified. Deploying...")
         # Run the deployment script asynchronously
         os.system("/home/cam/website/deploy.sh &")
+        print(f'>> {Fore.GREEN}RESTARTING SITE{Fore.RESET}')
         return 'Deployment initiated.', 200
     else:
         # print("Webhook signature failed verification.")
@@ -2452,8 +2529,10 @@ def refresh_site():
     print('Restart button clicked')
     if is_logged_in():
         os.system("/home/cam/website/deploy.sh &")
+        print(f'>> {Fore.GREEN}RESTARTING SITE{Fore.RESET}')
         return redirect('/')
     else:
+        print_unauth('Refresh site')
         return redirect('/login?redirect-path=/')
 
 @app.errorhandler(HTTPException)
