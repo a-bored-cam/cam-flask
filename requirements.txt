@@ -1,0 +1,9 @@
+flask
+werkzeug
+datetime
+titlecase
+markdown
+slpp
+ebookmeta
+Pillow
+colorama

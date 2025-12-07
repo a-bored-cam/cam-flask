@@ -19,6 +19,7 @@ import ebookmeta
 from PIL import Image, ImageOps
 from socket import gethostname
 import hmac
+from colorama import Fore
 # test comment for syncing
 # BUT THERES ANOTHER ONE THSI TIME AHFDAGHIDUJFA
 
@@ -59,6 +60,10 @@ API_KEY = 'sk-hln#@RginXYEQ$QP3D}Qe0lY$@tOgoexz*SW5c4tqjlOG^/ZENRLMunJy'     # ^
 GITHUB_SECRET = b',<yN9X-?)kdwVI69{M%#&QD6?K)4EnV9](!O(F0Ngxu#`IK=Ck<qM'     # ^^^^
 
 #region helpers
+def print_page_visit(page):
+    ip = request.remote_addr
+
+
 def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), quality=85):
     """
     Optimizes an image (fixes orientation, resizes, converts to WebP).
@@ -175,8 +180,8 @@ def md_to_html(project_name):
 
         replaced = text.replace('img/', f'/projects/{project_name}/img/')
         html = markdown(replaced)
-        print(project_path)
-        print(os.path.join('templates', 'projects', 'project-html', f'{project_name}.html'))
+        # print(project_path)
+        # print(os.path.join('templates', 'projects', 'project-html', f'{project_name}.html'))
         output_dir = os.path.join('templates', 'projects', 'project-html')
         try:
             os.makedirs(output_dir, exist_ok=True)
@@ -186,7 +191,7 @@ def md_to_html(project_name):
         output_path = os.path.join(output_dir, f'{project_name}.html')
         # Use "w" to write/overwrite the file; "x" would fail if the file already exists
         with open(output_path, "w", encoding="utf-8") as output_file:
-            print(f'Opened {output_path}')
+            # print(f'Opened {output_path}')
             chars_written = output_file.write(html)
             return bool(replaced and chars_written)
                 
@@ -239,7 +244,7 @@ def serve_launches():
 
     launch_id = request.args.get('launch-id')
 
-    print('LAUNCH ID: ', launch_id)
+    # print('LAUNCH ID: ', launch_id)
 
     if not launch_id:
         res = cur.execute('SELECT * FROM launches')
@@ -248,14 +253,14 @@ def serve_launches():
 
         launches = []
         for raw_launch in raw_launches:
-            print('RAW LAUNCH: ', raw_launch)
+            # print('RAW LAUNCH: ', raw_launch)
             res = cur.execute('SELECT flight_id FROM flights WHERE launch_id=?', (raw_launch[0],))
 
             raw_flights = res.fetchall()
 
             num_flights = len(raw_flights)
 
-            print('NUM FLIGHTS: ', num_flights)
+            # print('NUM FLIGHTS: ', num_flights)
 
             try:
                 date = datetime.strptime(raw_launch[2], "%Y-%m-%d")
@@ -285,8 +290,8 @@ def serve_launches():
     else:
         is_not_unsorted = int(launch_id) != 0
 
-        print(f'IS UNSORTED: {not is_not_unsorted}')
-        print(f'LAUNCH ID: {launch_id}')
+        # print(f'IS UNSORTED: {not is_not_unsorted}')
+        # print(f'LAUNCH ID: {launch_id}')
 
         res = cur.execute('SELECT * FROM launches WHERE launch_id=?', (launch_id,))
         
@@ -315,13 +320,13 @@ def serve_launches():
             all_launch_ids = []
             for id in all_sorted_launch_ids_res.fetchall():
                 all_launch_ids.append(id[0])
-            print(f'ALL LAUNCH IDs: {all_launch_ids}')
+            # print(f'ALL LAUNCH IDs: {all_launch_ids}')
             raw_flights = []
             for raw_flight in raw_all_flights:
-                print(raw_flight[1])
+                # print(raw_flight[1])
                 if raw_flight[1] not in all_launch_ids or raw_flight[1] == 0:
                     raw_flights.append(raw_flight)
-            print(raw_flights)
+            # print(raw_flights)
 
 
         if not raw_flights:
@@ -366,7 +371,7 @@ def serve_projects():
 
     projects = []
     for raw_project in raw_projects:
-        print('RAW PROJECT: ', raw_project)
+        # print('RAW PROJECT: ', raw_project)
         
 
 
@@ -384,18 +389,18 @@ def serve_projects():
 
 @app.route('/projects/<dir_name>', methods=['GET'])
 def serve_project(dir_name):
-    print(dir_name)
+    # print(dir_name)
     con = sqlite3.connect('databases/project-list.db')
     cur = con.cursor()
 
     res = cur.execute('SELECT * FROM projects WHERE dir_name=?', (dir_name,))
-    print(f'res:')
+    # print(f'res:')
     projects_list = res.fetchall()
-    print(projects_list)
+    # print(projects_list)
     if not projects_list:
         return abort(404)
     raw_project_info = projects_list[0]
-    print(raw_project_info)
+    # print(raw_project_info)
     project = {}
 
     project['project_name'] = raw_project_info[3]
@@ -403,9 +408,9 @@ def serve_project(dir_name):
     project['date'] = datetime.strptime(raw_project_info[5], "%Y-%m-%d").strftime('%b %d, %Y')
 
 
-    print(project['project_name'])
+    # print(project['project_name'])
     if not os.path.exists(os.path.join('templates', 'projects', 'project-html', f'{dir_name}.html')):
-        print('no project found for ' + dir_name + ', creating html file now')
+        # print('no project found for ' + dir_name + ', creating html file now')
         md_to_html(dir_name)
     return render_template(os.path.join('projects', 'project.html'), dir_name=dir_name, title=project['project_name'], project=project)
 
@@ -421,7 +426,7 @@ def serve_reviews():
 
     reviews = []
     for raw_review in raw_review:
-        print('RAW REVIEW: ', raw_review)
+        # print('RAW REVIEW: ', raw_review)
         
 
 
@@ -464,16 +469,16 @@ def serve_reading():
         reverse=True
     )
 
-    print(books_sorted_by_date)
+    # print(books_sorted_by_date)
 
-    #print(books_sorted_final)
+    ## print(books_sorted_final)
 
     return render_template(os.path.join('reading', 'reading.html'), title='Edit eBooks', ebooks=books_sorted_by_date)
 #endregion
 
 #region launches
 def get_launch_img(launch_id):
-    #print('trying to get image file, funct called!')
+    ## print('trying to get image file, funct called!')
     img_location = None # Initialize img_location to None
     img_filename = None # Initialize img_filename to None
 
@@ -482,7 +487,7 @@ def get_launch_img(launch_id):
     img_base_dir = os.path.join(app.root_path, img_rel_dir)
 
     search_pattern = os.path.join(img_base_dir, f'launch_{launch_id}.webp')
-    #print(f'looking for image w/ id: {launch_id}.   path: {search_pattern}')
+    ## print(f'looking for image w/ id: {launch_id}.   path: {search_pattern}')
     
     # glob.glob returns a list of files matching the pattern.
     # Since we expect at most one match for this specific ID/extension combination,
@@ -495,7 +500,7 @@ def get_launch_img(launch_id):
         
         # 3. Extract the actual filename from the full path
         img_filename = os.path.basename(img_full_path)
-        #print(f'found img file: {img_filename}')
+        ## print(f'found img file: {img_filename}')
 
         # 4. Construct the public URL path
         # Note: We use the extracted img_filename here
@@ -515,7 +520,7 @@ def serve_edit_launches():
         launches_metadata = []
         flights = []
         for raw_launch in raw_launches:
-            #print('RAW LAUNCH: ', raw_launch)
+            ## print('RAW LAUNCH: ', raw_launch)
 
             try:
                 date = datetime.strptime(raw_launch[2], "%Y-%m-%d")
@@ -544,7 +549,7 @@ def serve_edit_launches():
                 'img_file_label': img_file_label
             })
 
-            #print(f'\n\nLAUNCH:  {launches_metadata[-1]}')
+            ## print(f'\n\nLAUNCH:  {launches_metadata[-1]}')
             
             if raw_launch[0] != 0:
                 res = cur.execute('SELECT * FROM flights WHERE launch_id=?', (raw_launch[0],))
@@ -572,8 +577,8 @@ def serve_edit_launches():
 
                 has_or_needs_csv = 'Has' if has_csv else 'Needs'
 
-                #print(f'FLIGHT WITH FILENAME: [{data_filename}]')
-                #print(f'HAS CSV:  [{has_csv}]')
+                ## print(f'FLIGHT WITH FILENAME: [{data_filename}]')
+                ## print(f'HAS CSV:  [{has_csv}]')
                 
                 try:
                     time = datetime.strptime(raw_flight[2], "%H:%M")
@@ -591,7 +596,7 @@ def serve_edit_launches():
                     'has_or_needs_csv': has_or_needs_csv
                 })
 
-                #print(f'\nFLIGHT:  {flights[-1]}')
+                ## print(f'\nFLIGHT:  {flights[-1]}')
             
             flights_by_launch[f'key_{raw_launch[0]}'] = flights
 
@@ -601,7 +606,7 @@ def serve_edit_launches():
 
         flights_by_launch_sorted = flights_by_launch
 
-        #print(datetime.now().strftime('%Y-%m-%d'))
+        ## print(datetime.now().strftime('%Y-%m-%d'))
 
 
         return render_template(os.path.join('launch-archive', 'edit-flights.html'), title='Edit Launches', launches_metadata=launches_metadata, flights_by_launch=flights_by_launch_sorted, today=datetime.now().strftime('%Y-%m-%d'), now=datetime.now().strftime('%H:%M'))
@@ -616,7 +621,7 @@ def update_launch_data(edit_data):
         mode = info[0]
         flight_id = info[1]
         column_name = info[2]
-        print(info)
+        # print(info)
 
         if mode == 'f' and column_name == 'flight_data':
             if 'file' not in request.files:
@@ -628,7 +633,7 @@ def update_launch_data(edit_data):
             if file.filename == '' or file.filename == None:
                 return jsonify({"error": "No file selected"}), 400
             
-            print(file.filename)
+            # print(file.filename)
 
             # 3. Save the file
             if file:
@@ -638,14 +643,14 @@ def update_launch_data(edit_data):
                 
                 try:
                     file.save(save_path)
-                    print(f"File saved to: {save_path}")
+                    # print(f"File saved to: {save_path}")
                     # Send a success response
                     return jsonify({"message": f"File '{filename}' uploaded successfully!"}), 200
                 except Exception as e:
                     return jsonify({"error": f"Failed to save file: {str(e)}"}), 500
 
         elif mode == 'l' and column_name == 'img':
-            print('New image file!')
+            # print('New image file!')
             if 'file' not in request.files:
                 return jsonify({"error": "No file part in request"}), 400
             
@@ -655,7 +660,7 @@ def update_launch_data(edit_data):
             if file.filename == '' or file.filename == None:
                 return jsonify({"error": "No file selected"}), 400
             
-            print(file.filename)
+            # print(file.filename)
 
             # 3. Save the file
             if file:
@@ -666,13 +671,13 @@ def update_launch_data(edit_data):
                 
                 try:
                     optimize_and_save_image(file, save_path)
-                    print(f"File saved to: {save_path}")
+                    # print(f"File saved to: {save_path}")
                     # Send a success response
                     return jsonify({"message": f"File '{filename}' uploaded successfully!"}), 200
                 except Exception as e:
                     return jsonify({"error": f"Failed to save file: {str(e)}"}), 500
 
-        print(mode, flight_id, column_name)
+        # print(mode, flight_id, column_name)
 
         try:
             value = request.get_json(force=True)
@@ -687,7 +692,7 @@ def update_launch_data(edit_data):
         cur = con.cursor()
 
         if mode == 'f':
-            print(column_name)
+            # print(column_name)
             if column_name == 'clear_data':
                 data_path = os.path.join('archive-data', 'flight-data', f'flight_{flight_id}.csv')
                 if os.path.exists(data_path):
@@ -698,7 +703,7 @@ def update_launch_data(edit_data):
             # Only allow updating known columns to avoid SQL injection
             allowed_cols = {'launch_id', 'time', 'rocket_name', 'motor', 'apogee', 'notes'}
             if column_name not in allowed_cols:
-                print(f'Attempt to update invalid column: {column_name}')
+                # print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
 
             new_value = value.get('value', None)
@@ -706,17 +711,17 @@ def update_launch_data(edit_data):
             try:
                 res = cur.execute(f'UPDATE flights SET {column_name} = ? WHERE flight_id = ?', (new_value, flight_id))
                 con.commit()
-                print(res)
+                # print(res)
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
-                    print(f'No flight with flight_id={flight_id} found to update')
+                    # print(f'No flight with flight_id={flight_id} found to update')
                     return jsonify({"error": "Flight ID not found"}), 404
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
                     "column_name": column_name.replace('_', ' ').capitalize()
                 }), 200
             except Exception as e:
-                print('DB update error:', e)
+                # print('DB update error:', e)
                 return jsonify({"error": f"Database update error: {e}"}), 500
             finally:
                 con.close()
@@ -725,7 +730,7 @@ def update_launch_data(edit_data):
             if column_name == 'clear_img':
                 for ext in ALLOWED_IMG_EXTENSIONS:
                     data_path = os.path.join('archive-data', 'flight-images', f'launch_{flight_id}{ext}')
-                    print(data_path)
+                    # print(data_path)
                     if os.path.exists(data_path):
                         os.remove(data_path)
                         
@@ -733,7 +738,7 @@ def update_launch_data(edit_data):
             # Only allow updating known columns to avoid SQL injection
             allowed_cols = {'launch_date', 'location', 'goal'}
             if column_name not in allowed_cols:
-                print(f'Attempt to update invalid column: {column_name}')
+                # print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
 
             new_value = value.get('value', None)
@@ -741,17 +746,17 @@ def update_launch_data(edit_data):
             try:
                 res = cur.execute(f'UPDATE launches SET {column_name} = ? WHERE launch_id = ?', (new_value, flight_id))
                 con.commit()
-                print(res)
+                # print(res)
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
-                    print(f'No flight with launch_id={flight_id} found to update')
+                    # print(f'No flight with launch_id={flight_id} found to update')
                     return jsonify({"error": "Launch ID not found"}), 404
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
                     "column_name": column_name.replace('_', ' ').capitalize()
                 }), 200
             except Exception as e:
-                print('DB update error:', e)
+                # print('DB update error:', e)
                 return jsonify({"error": f"Database update error: {e}"}), 500
             finally:
                 con.close()
@@ -765,7 +770,7 @@ def update_launch_data(edit_data):
 @app.route('/launches/edit/delete/<launch_id>', methods=['POST'])
 def delete_launch(launch_id):
     if is_logged_in():
-        print('User wants to delete launch: ', launch_id)
+        # print('User wants to delete launch: ', launch_id)
         if launch_id == 0:
             return redirect('/launches/edit')
         con = sqlite3.connect('databases/launch-archive.db')
@@ -789,7 +794,7 @@ def delete_launch(launch_id):
 @app.route('/launches/edit/delete-flight/<flight_id>', methods=['POST'])
 def delete_flight(flight_id):
     if is_logged_in():
-        print('User wants to delete flight: ', flight_id)
+        # print('User wants to delete flight: ', flight_id)
         con = sqlite3.connect('databases/launch-archive.db')
         cur = con.cursor()
         try:
@@ -815,14 +820,14 @@ def add_launch():
 
         try:
             img = request.files['img_file']
-            print('IMAGE AHHH ' + str(img))
+            # print('IMAGE AHHH ' + str(img))
         except KeyError:
-            print('No flight data.')
+            # print('No flight data.')
             img = None
 
-        print(img)
+        # print(img)
 
-        print('User wants to create launch: ')
+        # print('User wants to create launch: ')
 
         con = sqlite3.connect('databases/launch-archive.db')
         cur = con.cursor()
@@ -830,19 +835,19 @@ def add_launch():
             res = cur.execute('INSERT INTO launches (launch_date, location) VALUES (?, ?)', (date, location))
             con.commit()
         except Exception as e:
-            print(f'DB update error: {e}')
+            # print(f'DB update error: {e}')
             return redirect('/launches/edit')
         
         if img:
                 launch_id = res.lastrowid
                 ext = str(img.filename).split('.')[-1]
-                print(f'PATHNAME: {ext}')
+                # print(f'PATHNAME: {ext}')
                 filename = secure_filename(f'launch_{launch_id}.{ext}')
                 save_path = os.path.join('archive-data', 'flight-images', filename)
                 
                 try:
                     optimize_and_save_image(img, save_path)
-                    print(f"File saved to: {save_path}")
+                    # print(f"File saved to: {save_path}")
                     # Send a success response
                     return redirect('/launches/edit')
                 except Exception as e:
@@ -867,16 +872,16 @@ def add_flight():
             try:
                 flight_data = request.files['flight_data']
             except KeyError:
-                print('No flight data.')
+                # print('No flight data.')
                 flight_data = None
 
-            print(flight_data)
+            # print(flight_data)
 
         except Exception as e:
             return redirect('/launches/edit')
         
 
-        print('User wants to create flight in launch: ', launch_id)
+        # print('User wants to create flight in launch: ', launch_id)
 
         con = sqlite3.connect('databases/launch-archive.db')
         cur = con.cursor()
@@ -884,7 +889,7 @@ def add_flight():
             res = cur.execute('INSERT INTO flights (launch_id, time, rocket_name, motor, apogee, notes) VALUES (?, ?, ?, ?, ?, ?)', (launch_id, time, name, motor, apogee, notes))
             con.commit()
         except Exception as e:
-            print(f'DB update error: {e}')
+            # print(f'DB update error: {e}')
             return redirect('/launches/edit')
         
         flight_id = res.lastrowid
@@ -896,7 +901,7 @@ def add_flight():
                 
                 try:
                     flight_data.save(save_path)
-                    print(f"File saved to: {save_path}")
+                    # print(f"File saved to: {save_path}")
                     # Send a success response
                     return redirect('/launches/edit')
                 except Exception as e:
@@ -921,7 +926,7 @@ def serve_edit_projects_list():
         
         projects = []
         for raw_project in raw_projects:
-            print(raw_project[2])
+            # print(raw_project[2])
             has_project_folder = os.path.exists(os.path.join('projects', raw_project[2]))
             has_md_file = os.path.exists(os.path.join('projects', raw_project[2], 'project.md'))
             has_content = has_project_folder and has_md_file
@@ -985,7 +990,7 @@ def update_project(project_info):
             column_name = info[3]
             
 
-            print(f"Mode: {mode}, ID: {project_id}, Dir: {project_dir_name}, Column: {column_name}")
+            # print(f"Mode: {mode}, ID: {project_id}, Dir: {project_dir_name}, Column: {column_name}")
 
         except Exception as e:
             return jsonify({
@@ -1017,7 +1022,7 @@ def update_project(project_info):
                 if os.path.exists(base_project_path):
                     try:
                         rmtree(base_project_path)
-                        print(f'Deleted path: {base_project_path}')
+                        # print(f'Deleted path: {base_project_path}')
                     except Exception as e:
                         print(f'Error removing project directory. DIR: {base_project_path}  ERR: {e}')
                 
@@ -1057,10 +1062,10 @@ def update_project(project_info):
                             saved_files.append(f"Image: {save_path}")
                             
                             if is_thumbnail:
-                                print('Found a thumbnail!  ' + file.filename)
+                                # print('Found a thumbnail!  ' + file.filename)
                                 thumbnail_save_path = os.path.join(base_project_path, 'thumbnail.webp')
-                                print(f'save path: {save_path}')
-                                print(f'thumbnail save path: {thumbnail_save_path}')
+                                # print(f'save path: {save_path}')
+                                # print(f'thumbnail save path: {thumbnail_save_path}')
                                 copyfile(save_path, thumbnail_save_path)
 
                         else:
@@ -1100,7 +1105,7 @@ def update_project(project_info):
             # Only allow updating known columns to avoid SQL injection
             allowed_cols = {'display_order', 'project_name', 'project_desc', 'date'}
             if column_name not in allowed_cols:
-                print(f'Attempt to update invalid column: {column_name}')
+                # print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
 
             new_value = value.get('value', None)
@@ -1108,17 +1113,17 @@ def update_project(project_info):
             try:
                 res = cur.execute(f'UPDATE projects SET {column_name} = ? WHERE project_id = ?', (new_value, project_id))
                 con.commit()
-                print(res)
+                # print(res)
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
-                    print(f'No flight with project_id={project_id} found to update')
+                    # print(f'No flight with project_id={project_id} found to update')
                     return jsonify({"error": "Flight ID not found"}), 404
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
                     "column_name": column_name.replace('_', ' ').capitalize()
                 }), 200
             except Exception as e:
-                print('DB update error:', e)
+                # print('DB update error:', e)
                 return jsonify({"error": f"Database update error: {e}"}), 500
             finally:
                 con.close()     
@@ -1128,16 +1133,16 @@ def update_project(project_info):
 @app.route('/projects/edit/<project_id>/delete', methods=['POST'])
 def delete_project(project_id):
     if is_logged_in():
-        print('User wants to delete project: ', project_id)
+        # print('User wants to delete project: ', project_id)
         con = sqlite3.connect('databases/project-list.db')
         cur = con.cursor()
         try:
             res = cur.execute('DELETE FROM projects WHERE project_id=?', (project_id,))
             con.commit()
             # TODO? - delete md file possibly
-            print('deleted?')
+            # print('deleted?')
         except Exception as e:
-            print('exception: ' + str(e))
+            # print('exception: ' + str(e))
             return redirect('/projects/edit')
         
         return redirect('/projects/edit')
@@ -1164,7 +1169,7 @@ def add_project():
         except Exception as e:
             return redirect('/projects/edit')
         
-        print('User wants to create project')
+        # print('User wants to create project')
 
         con = sqlite3.connect('databases/project-list.db')
         cur = con.cursor()
@@ -1172,7 +1177,7 @@ def add_project():
             res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date) VALUES (?, ?, ?, ?, ?)', (display_order, dir_name, project_name_url, project_desc, date))
             con.commit()
         except Exception as e:
-            print(f'DB update error: {e}')
+            # print(f'DB update error: {e}')
             return redirect('/projects/edit')
                 
 
@@ -1194,7 +1199,7 @@ def serve_edit_reviews_list():
         
         reviews = []
         for raw_review in raw_reviews:
-            print(raw_review[2])
+            # print(raw_review[2])
             # Check for any allowed image extension for this review (e.g., review_1.jpg, review_1.png, etc.)
             has_image = False
             try:
@@ -1233,8 +1238,8 @@ def update_reviews(review_info) -> Any:
             
             # Ensure the ID format is correct before unpacking
             if len(info) != 3:
-                print(info)
-                print(len(info))
+                # print(info)
+                # print(len(info))
                 return jsonify({
                     "error": "Invalid review_info format",
                     "info_received": review_info
@@ -1246,7 +1251,7 @@ def update_reviews(review_info) -> Any:
             column_name = info[2]
 
 
-            print(f"Mode: {mode}, ID: {review_id}, Column: {column_name}")
+            # print(f"Mode: {mode}, ID: {review_id}, Column: {column_name}")
 
         except Exception as e:
             return jsonify({
@@ -1265,7 +1270,7 @@ def update_reviews(review_info) -> Any:
             if file.filename == '' or file.filename == None:
                 return jsonify({"error": "No file selected"}), 400
             
-            print(file.filename)
+            # print(file.filename)
 
             # 3. Save the file
             if file:
@@ -1284,7 +1289,7 @@ def update_reviews(review_info) -> Any:
 
                 try:
                     optimize_and_save_image(file, save_path)
-                    print(f"File saved to: {save_path}, deleting any other same review images")
+                    # print(f"File saved to: {save_path}, deleting any other same review images")
 
 
 
@@ -1312,7 +1317,7 @@ def update_reviews(review_info) -> Any:
             # Only allow updating known columns to avoid SQL injection
             allowed_cols = {'display_order', 'content_title', 'content_desc', 'review_text'}
             if column_name not in allowed_cols:
-                print(f'Attempt to update invalid column: {column_name}')
+                # print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
 
             new_value = value.get('value', None)
@@ -1320,17 +1325,17 @@ def update_reviews(review_info) -> Any:
             try:
                 res = cur.execute(f'UPDATE reviews SET {column_name} = ? WHERE review_id = ?', (new_value, review_id))
                 con.commit()
-                print(res)
+                # print(res)
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
-                    print(f'No flight with review_id={review_id} found to update')
+                    # print(f'No flight with review_id={review_id} found to update')
                     return jsonify({"error": "Flight ID not found"}), 404
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
                     "column_name": column_name.replace('_', ' ').capitalize()
                 }), 200
             except Exception as e:
-                print('DB update error:', e)
+                # print('DB update error:', e)
                 return jsonify({"error": f"Database update error: {e}"}), 500
             finally:
                 con.close()
@@ -1352,11 +1357,11 @@ def add_review():
         except Exception as e:
             return redirect('/reviews/edit')
         
-        print('User wants to create review')
+        # print('User wants to create review')
 
         book_img_path = os.path.join(COVER_CACHE_DIR, book_img_filename)
 
-        print(f'book img path: {book_img_path}')
+        # print(f'book img path: {book_img_path}')
 
         con = sqlite3.connect('databases/review-list.db')
         cur = con.cursor()
@@ -1364,22 +1369,22 @@ def add_review():
             res = cur.execute('INSERT INTO reviews (display_order, content_title, content_desc, review_text) VALUES (?, ?, ?, ?)', (display_order, content_title, content_desc, review_text))
             con.commit()
         except Exception as e:
-            print(f'DB update error: {e}')
+            # print(f'DB update error: {e}')
             return redirect('/reviews/edit')
         
         review_id = res.lastrowid
-        print('LAST ROW ID')
-        print(review_id)
+        # print('LAST ROW ID')
+        # print(review_id)
 
-        print('book img filename ', book_img_filename)
+        # print('book img filename ', book_img_filename)
 
-        print('book img path ', book_img_path)
+        # print('book img path ', book_img_path)
 
-        print(os.path.exists(book_img_path))
+        # print(os.path.exists(book_img_path))
 
         if book_img_filename:
             if os.path.exists(book_img_path):
-                print('weve got a cover image!!')
+                # print('weve got a cover image!!')
                 filename = f'review_{review_id}.jpg'
                 shutil.copy(book_img_path, os.path.join('review-images', filename))
             else:
@@ -1407,7 +1412,7 @@ def add_review():
                         return redirect('/reviews/edit')
                         
                 except Exception as e:
-                    print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
+                    # print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
                     pass
         
 
@@ -1420,14 +1425,14 @@ def add_review():
 @app.route('/reviews/edit/<review_id>/delete', methods=['POST'])
 def delete_review(review_id):
     if is_logged_in():
-        print('User wants to delete review: ', review_id)
+        # print('User wants to delete review: ', review_id)
         con = sqlite3.connect('databases/review-list.db')
         cur = con.cursor()
         try:
             res = cur.execute('DELETE FROM reviews WHERE review_id=?', (review_id,))
             con.commit()
         except Exception as e:
-            print('exception: ' + str(e))
+            # print('exception: ' + str(e))
             return redirect('/reviews/edit')
         
         return redirect('/reviews/edit')
@@ -1480,7 +1485,7 @@ def serve_edit_books_list():
                 book['modified_date'] = datetime.strftime(datetime.strptime(book['modified_date'], '%Y-%m-%d'), '%-m/%-d/%-y')
             book['status'] = str(book['status']).title()
 
-        #print(books_sorted_final)
+        ## print(books_sorted_final)
 
         return render_template(os.path.join('reading', 'edit-books-list.html'), title='Edit eBooks', ebooks=books_sorted_final)
     else:
@@ -1492,10 +1497,10 @@ def update_books_list(book_identifier):
         con = sqlite3.connect('databases/book-list.db')
         cur = con.cursor()
         data = str(book_identifier)
-        print(data)
+        # print(data)
         mode = data[:2]
         id = data[2:].split('.')[0]
-        print(mode, id)
+        # print(mode, id)
         try:
             value = request.get_json(force=True)
         except Exception:
@@ -1508,10 +1513,10 @@ def update_books_list(book_identifier):
         new_value = value.get('value', None) #type: ignore
 
         if mode == 's-':
-            print('setting start')
+            # print('setting start')
             column_name = 'date_started'
         elif mode == 'f-':
-            print('setting finish')
+            # print('setting finish')
             column_name = 'date_finished'
         else:
             return jsonify({"error": "Bad Request: Mode (1st 2 letters of id) not accepted"}), 400
@@ -1519,17 +1524,17 @@ def update_books_list(book_identifier):
         try:
             res = cur.execute(f'UPDATE books SET {column_name} = ? WHERE identifier = ?', (new_value, id))
             con.commit()
-            print(res)
+            # print(res)
             # Optional: check if any row was actually updated
             if res.rowcount == 0:
-                print(f'No flight with identifier={id} found to update')
+                # print(f'No flight with identifier={id} found to update')
                 return jsonify({"error": "Book not found"}), 404
             return jsonify({
                 "message": f"Column '{column_name}' uploaded successfully!",
                 "column_name": column_name.replace('_', ' ').capitalize()
             }), 200
         except Exception as e:
-            print('DB update error:', e)
+            # print('DB update error:', e)
             return jsonify({"error": f"Database update error: {e}"}), 500
         finally:
             con.close()
@@ -1542,14 +1547,14 @@ def upload_book():
     # 1. VALIDATE API KEY (from header)
     # 'X-API-Key' is a common convention for custom headers
     if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
-        print('bad api key/not logged in')
+        # print('bad api key/not logged in')
         return jsonify({"error": "Unauthorized"}), 401
 
     # 2. VALIDATE FILE (from 'request.files')
     # Check if the 'book_file' part is in the request
-    print(request.files)
+    # print(request.files)
     if 'book' not in request.files:
-        print('no "book" file found')
+        # print('no "book" file found')
         return jsonify({"error": "Bad Request: No 'book_file' part in request"}), 400
     
 
@@ -1559,7 +1564,7 @@ def upload_book():
     
     # Check if user submitted an empty file part
     if not file.filename:
-        print('no file selected')
+        # print('no file selected')
         return jsonify({"error": "Bad Request: No file selected"}), 400
 
     # 4. SECURE AND SAVE THE FILE
@@ -1579,7 +1584,7 @@ def upload_book():
             # Save the file stream directly to the path
             file.save(temp_save_path)
 
-            print(f'saved to temp: {temp_save_path}')
+            # print(f'saved to temp: {temp_save_path}')
 
             meta = ebookmeta.get_metadata(temp_save_path)
 
@@ -1587,7 +1592,7 @@ def upload_book():
 
             old_title = str(meta.title)
             new_title = old_title.split('(')[0].strip()
-            print(f'old title: {meta.title}, new title: {new_title}')
+            # print(f'old title: {meta.title}, new title: {new_title}')
 
             meta.title = new_title # type: ignore
 
@@ -1600,7 +1605,7 @@ def upload_book():
 
             os.rename(temp_save_path, final_save_path)
 
-            print(f'saved to final: {final_save_path}')
+            # print(f'saved to final: {final_save_path}')
 
             return jsonify({
                 "message": "File uploaded successfully!",
@@ -1623,20 +1628,20 @@ def _parse_lua_metadata(metadata_lua_path):
             lua_content = f.read()
         #py_data_str = lua_content.strip().lstrip('return').strip()
         py_data_str = '{' + f'{lua_content.split('return {')[1].strip()}'
-        #print(py_data_str)
+        ## print(py_data_str)
 
 
         parsed_data = lua.decode(py_data_str)
 
         # Bug fix: Ensure the parsed data is a dictionary
         if not isinstance(parsed_data, dict):
-            print(f"Skipping {metadata_lua_path}: parsed data is not a dictionary.")
+            # print(f"Skipping {metadata_lua_path}: parsed data is not a dictionary.")
             return None
         
         return parsed_data
 
     except Exception as e:
-        print(f"Error parsing Lua file {metadata_lua_path}: {e}")
+        # print(f"Error parsing Lua file {metadata_lua_path}: {e}")
         return None
 
 def _build_metadata_map(metadata_dir):
@@ -1646,9 +1651,9 @@ def _build_metadata_map(metadata_dir):
     """
     metadata_map = {}
     if not os.path.isdir(metadata_dir):
-        print(f"Error: METADATA_DIR '{metadata_dir}' not found.")
+        # print(f"Error: METADATA_DIR '{metadata_dir}' not found.")
         return {}
-    #print(os.listdir(metadata_dir))
+    ## print(os.listdir(metadata_dir))
     for sdr_folder_name in os.listdir(metadata_dir):
         sdr_folder_path = os.path.join(metadata_dir, sdr_folder_name)
         
@@ -1675,17 +1680,17 @@ def _build_metadata_map(metadata_dir):
                 if metadata_lua_filename and cover_filename:
                     break
         except OSError as e:
-            print(f"Could not read directory {sdr_folder_path}: {e}")
+            # print(f"Could not read directory {sdr_folder_path}: {e}")
             continue
 
         if not metadata_lua_filename:
-            print('no lua file')
+            # print('no lua file')
             continue
 
         metadata_lua_path = os.path.join(sdr_folder_path, metadata_lua_filename)
         parsed_data = _parse_lua_metadata(metadata_lua_path)
-        #print('pARSE Dasofdas:')
-        #print(parsed_data)
+        ## print('pARSE Dasofdas:')
+        ## print(parsed_data)
 
         if not parsed_data:
             continue
@@ -1733,7 +1738,7 @@ def _get_fallback_metadata(book_path):
     except Exception as e:
         # --- Case 3: No Metadata Found ---
         # This catches errors from ebookmeta (e.g., unsupported file, corrupt)
-        # print(f"ebookmeta failed for {book_filename}: {e}")
+        # # print(f"ebookmeta failed for {book_filename}: {e}")
         return {
             'title': simple_title,
             'authors': 'Unknown',
@@ -1791,7 +1796,7 @@ def _get_and_cache_cover(book_filename, server_book_path, koreader_sdr_path):
             return cached_filename
             
     except Exception as e:
-        print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
+        # print(f"Could not extract cover for {book_filename} using get_metadata: {e}")
         pass
 
     # All attempts failed
@@ -1811,10 +1816,10 @@ def get_all_book_data():
     final_book_list = []
     
     if not os.path.isdir(BOOK_DIR):
-        print(f"Error: BOOKS_DIR '{BOOK_DIR}' not found.")
+        # print(f"Error: BOOKS_DIR '{BOOK_DIR}' not found.")
         return []
     
-    #print(metadata_map)
+    ## print(metadata_map)
 
     # 2. Walk through the BOOKS_DIR to find all actual books
     for root, dirs, files in os.walk(BOOK_DIR):
@@ -1832,7 +1837,7 @@ def get_all_book_data():
             
             # 3. Check if we have KOReader metadata for this book
             if book_filename in metadata_map:
-                print(book_filename, 'has a rich metatada file, parsing now')
+                # print(book_filename, 'has a rich metatada file, parsing now')
                 # --- CASE 1: Book has KOReader metadata (Richest) ---
                 
                 # Get the metadata entry
@@ -1877,26 +1882,26 @@ def get_all_book_data():
                     response = res.fetchall()
                 except Exception as e:
                     print(f'failed to execute query for book: {title}  err: {e}')
-                print('RES: ' + str(response))
+                # print('RES: ' + str(response))
                 if response: # if we have a db entry for this book, send the data straight to the server
-                    print('db entry for file found! :)')
+                    # print('db entry for file found! :)')
                     date_started = response[0][1]
                     date_finished = response[0][2]
                     if not date_finished and status == 'complete':
                         date_finished = add_finished_date_to_book(con, cur, identifier)
 
                 else:
-                    print('no db entry file found')
+                    # print('no db entry file found')
                     if status == 'reading': # create a db entry for the newly started book, which includes a date started
-                        print('making new file now')
+                        # print('making new file now')
                         date_started = create_books_db_entry(con, cur, identifier) 
                         date_finished = ''
                     elif status == 'complete':
-                        print('book finished, creating file WITH finished date')
+                        # print('book finished, creating file WITH finished date')
                         date_started = create_books_db_entry(con, cur, identifier)
                         date_finished = add_finished_date_to_book(con, cur, identifier)
                     else: # for a new book which has not been started, don't give any info
-                        print('no file found, not making new one')
+                        # print('no file found, not making new one')
                         date_started = ''
                         date_finished = ''
 
@@ -1919,14 +1924,14 @@ def get_all_book_data():
                 }
                 
             else:
-                print(book_filename, 'has no rich metatada file, parsing epub metadata now')
+                # print(book_filename, 'has no rich metatada file, parsing epub metadata now')
                 # --- CASE 2/3: No KOReader metadata, try ebookmeta ---
                 
                 # This function returns a dict with title, authors,
                 # has_metadata, and metadata_source
                 fallback_data = _get_fallback_metadata(server_book_path)
 
-                #print(fallback_data)
+                ## print(fallback_data)
                 
                 # Add the other default fields
                 fallback_data.update({
@@ -1946,12 +1951,12 @@ def get_all_book_data():
             # Add the fields that are true for all cases
             book_data['doc_path'] = server_book_path
             book_data['filename'] = book_filename
-            print(book_filename)
+            # print(book_filename)
             final_book_list.append(book_data)
 
     # Optional: Add any "orphaned" metadata (books in metadata but not in BOOKS_DIR)
     # for book_filename, metadata_entry in metadata_map.items():
-    #     print(f"Found orphaned metadata for {book_filename}")
+    #     # print(f"Found orphaned metadata for {book_filename}")
 
     return final_book_list
 
@@ -1959,7 +1964,7 @@ def create_books_db_entry(con, cur, id):
     now = datetime.now()
     res = cur.execute('INSERT INTO books (identifier, date_started, date_finished) VALUES (?, ?, ?)', (id, now.strftime('%Y-%m-%d'), ''))
     con.commit()
-    print(res)
+    # print(res)
     return now.strftime('%-m/%-d/%-y')
 
 def add_finished_date_to_book(con, cur, id):
@@ -1967,19 +1972,19 @@ def add_finished_date_to_book(con, cur, id):
     today = now.strftime('%Y-%m-%d')
     res = cur.execute('UPDATE books SET date_finished = ? WHERE identifier = ?', (today, id))
     con.commit()
-    print(res)
+    # print(res)
     return now.strftime('%-m/%-d/%-y')
 
 @app.route('/reading/edit/delete/<book_filename>', methods=['POST'])
 def delete_book(book_filename):
     if is_logged_in():
-        print('deleting book: ' + book_filename)
+        # print('deleting book: ' + book_filename)
 
         book_path = os.path.join(BOOK_DIR, book_filename)
         metadata_path = os.path.join(METADATA_DIR, book_filename.split('.')[0] + '.sdr')
 
-        print(f'book path: {book_path}')
-        print('metadata path: ' + metadata_path)
+        # print(f'book path: {book_path}')
+        # print('metadata path: ' + metadata_path)
 
         try:
             os.remove(book_path)
@@ -2006,7 +2011,7 @@ def delete_book(book_filename):
 @app.route('/reading/edit/checkup', methods=['GET'])
 def daily_checkup():
     if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
-        print('bad api key/not logged in')
+        # print('bad api key/not logged in')
         return jsonify({"error": "Unauthorized (frick off)"}), 401
 
     if get_all_book_data():
@@ -2042,7 +2047,7 @@ def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, sav
 
     timestamp = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
     backup_path = os.path.join(backup_location, timestamp)
-    print(backup_path)
+    # print(backup_path)
 
     for path in BACKED_UP_DIRS:
         if dir_to_backup:
@@ -2051,7 +2056,7 @@ def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, sav
             current_path = path
 
         folder_size = get_folder_size(current_path)
-        print(f'** folder: {current_path}\n** takes up: {folder_size} bytes')
+        # print(f'** folder: {current_path}\n** takes up: {folder_size} bytes')
         backup_size += folder_size
 
         new_path = os.path.join(backup_path, current_path)
@@ -2063,7 +2068,7 @@ def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, sav
     if save_to_db:
         cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?, ?)', (timestamp, backup_size, notes))
         con.commit()
-    print(f'total size = {backup_size}')
+    # print(f'total size = {backup_size}')
     return backup_path, timestamp
 
 @app.route('/backups', methods=['GET'])
@@ -2091,7 +2096,7 @@ def serve_backups_page():
                 'backup_size': format_bytes(raw_backup[2]),
                 'notes': raw_backup[3]
             }
-            print(backup)
+            # print(backup)
             backups.append(backup)
 
         return render_template('edit-backups.html', backups=backups, title='Edit Backups')
@@ -2118,7 +2123,7 @@ def delete_backup(id):
 
         res = cur.execute('SELECT timestamp FROM backups WHERE id=?', (id,))
         timestamp = res.fetchall()[0][0]
-        print(timestamp)
+        # print(timestamp)
         backup_path = os.path.join(BACKUPS_DIR, timestamp)
 
         try:
@@ -2141,7 +2146,7 @@ def restore_to_backup(id):
 
         res = cur.execute('SELECT timestamp FROM backups WHERE id=?', (id,))
         timestamp = res.fetchall()[0][0]
-        print(timestamp)
+        # print(timestamp)
         restore_backup_path = os.path.join(BACKUPS_DIR, timestamp)
 
         temp_backup_path = os.path.join('temp-backup')
@@ -2151,20 +2156,20 @@ def restore_to_backup(id):
             full_backup_path = os.path.join(restore_backup_path, path)
             real_full_path = path # THIS IS THE PATH THAT WILL BE REPLACED / THE NEW PATH
             if os.path.exists(full_backup_path): # IF BACKUP DIR EXISTS
-                print(f'Backup section: [{full_backup_path}] exists') 
+                # print(f'Backup section: [{full_backup_path}] exists') 
                 if os.path.exists(real_full_path): # IF EXISTING DIR EXISTS
                     try:
                         shutil.rmtree(real_full_path)
-                        print(f'deleted existing tree before backup (path: {real_full_path})')
+                        # print(f'deleted existing tree before backup (path: {real_full_path})')
                     except Exception as e:
-                        print(f'could not delete existing directory before backup (path: {real_full_path}, err: {e}), skipping file...')
+                        # print(f'could not delete existing directory before backup (path: {real_full_path}, err: {e}), skipping file...')
                         continue
 
-                print(f'copying dir  [{full_backup_path}]  to  [{real_full_path}]')
+                # print(f'copying dir  [{full_backup_path}]  to  [{real_full_path}]')
                 try:
                     shutil.copytree(full_backup_path, real_full_path)
                 except Exception as e:
-                    print(f'copying tree failed :(')
+                    print(f'copying tree for backup failed :(')
 
             else:
                 print(f'Backup section: [{full_backup_path}] no exists')
@@ -2173,12 +2178,12 @@ def restore_to_backup(id):
         create_backup(con, cur, dir_to_backup=temp_backup_path_with_timestamp, notes=f'Pre-restore on {day_formatted}')
 
         try:
-            print('deleting temp backup...') # AAARRRRRGGGGGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+            # print('deleting temp backup...') # AAARRRRRGGGGGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
             shutil.rmtree('temp-backup')
         except Exception as e:
             print(f'error deleting temp-backup: {e}')
 
-        print(f'last row id = {old_timestamp}')
+        # print(f'last row id = {old_timestamp}')
         cur.execute(f'UPDATE backups SET notes = ? WHERE timestamp = ?', (f'Restored on {day_formatted}', old_timestamp))
         con.commit()
 
@@ -2204,23 +2209,23 @@ def logout():
 def login():
     req = request
     if req.method == 'GET':
-        print(f'Login GET request')
+        # print(f'Login GET request')
         redirect_path = req.args.get('redirect-path')
         redirect_path = '/' if redirect_path == 'None' or redirect_path == None else redirect_path
         if 'username' in session and sha512(session['username']).hexdigest() in login_info:
-            print(f'>> Alrerady logged in, sending to [{redirect_path}]')
+            # print(f'>> Alrerady logged in, sending to [{redirect_path}]')
             return redirect(redirect_path)
 
         return render_template('login.html', title='Login', redirect_source=redirect_path)
     else:
-        print(f'Login POST request!!')
+        # print(f'Login POST request!!')
         form_dict = req.form.to_dict()
-        print(form_dict)
+        # print(form_dict)
         redirect_path = form_dict['redirect-path']
         redirect_path = '/' if redirect_path == 'None' or redirect_path == None else redirect_path
-        print(f'  Redirect Path: {redirect_path}')
+        # print(f'  Redirect Path: {redirect_path}')
         if 'username' in session and sha512(session['username']).hexdigest() in login_info:
-            print(f'>> Alrerady logged in, sending to [{redirect_path}]')
+            # print(f'>> Alrerady logged in, sending to [{redirect_path}]')
             return redirect(redirect_path)
         
         username = form_dict['username-but-its-quirky'].encode('utf-8')
@@ -2234,7 +2239,7 @@ def login():
             else:
                 raise KeyError
         except KeyError:
-            print(f'>> Credentials incorrect! Sending back to login page')
+            # print(f'>> Credentials incorrect! Sending back to login page')
             if redirect_path:
                 return redirect(f'/login?redirect-path={redirect_path}')
             else:
@@ -2242,7 +2247,7 @@ def login():
 
 
         session['username'] = username
-        print(f'>> Logged in, cookie created and sending user to [{redirect_path}]')
+        # print(f'>> Logged in, cookie created and sending user to [{redirect_path}]')
         return redirect(redirect_path)
 #endregion
 
@@ -2283,7 +2288,7 @@ def send_login_status():
             login_status = False
         
         jsonResp = {'login-status': login_status}
-        print(jsonResp)
+        # print(jsonResp)
         return jsonify(jsonResp)
 
 @app.route('/projects/<dir_name>/thumbnail', methods=['GET'])
@@ -2295,24 +2300,24 @@ def serve_thubmnail_image(dir_name):
     # Construct the full absolute path to the target directory.
     # app.root_path points to the directory where this script resides.
 
-    print('Looking for thumbnail in ' + dir_name)
+    # print('Looking for thumbnail in ' + dir_name)
     directory = os.path.join(app.root_path, 'projects', dir_name)
 
     # 1. Check if the directory exists
     if not os.path.isdir(directory):
-        print(f"Directory not found: {directory}, sending error image")
+        # print(f"Directory not found: {directory}, sending error image")
         return serve_error_image()
 
     path = os.path.join(directory, 'thumbnail.webp')
 
-    print(path)
+    # print(path)
 
     # 3. Serve the file using the original directory and the discovered filename.
     if os.path.exists(path):
         return send_file(path_or_file=path)
     else:
         # If the loop completes without finding a matching file.
-        print(f"No thumbnail image found in: {directory}, sending error image.")
+        # print(f"No thumbnail image found in: {directory}, sending error image.")
         return serve_error_image()
 
 @app.route('/projects/edit/<dir_name>/download', methods=['GET'])
@@ -2323,14 +2328,14 @@ def serve_project_zip(dir_name):
         if not os.path.exists(directory):
             return abort(404)
         if not os.path.exists(os.path.join(directory, filename)):
-            print('ZIP does NOT exist, making one now.')
+            # print('ZIP does NOT exist, making one now.')
             try:
                 make_archive(os.path.join(directory, 'project'), 'zip', directory)
-                print('Made archive file!')
+                # print('Made archive file!')
             except Exception as e:
                 print(f'Could not make archive file: {e}')
         if os.path.exists(os.path.join(directory, filename)):
-            print('ZIP now exists, sending file...')
+            # print('ZIP now exists, sending file...')
             return send_from_directory(directory, filename, as_attachment=True)
         else:
             return abort(500)
@@ -2356,12 +2361,12 @@ def serve_review_image(review_id):
     # Construct the full absolute path to the target directory.
     # app.root_path points to the directory where this script resides.
 
-    print('Looking for image: ' + review_id)
+    # print('Looking for image: ' + review_id)
     directory = os.path.join(app.root_path, 'review-images')
 
     # 1. Check if the directory exists
     if not os.path.isdir(directory):
-        print(f"Directory not found: {directory}, sending error image")
+        # print(f"Directory not found: {directory}, sending error image")
         return serve_error_image()
 
     found_filename = None
@@ -2374,14 +2379,14 @@ def serve_review_image(review_id):
         # glob.glob performs the search and returns a list of matching file paths.
         matches = glob.glob(search_pattern)
 
-        print('Searching for: ' + search_pattern)
+        # print('Searching for: ' + search_pattern)
 
         if matches:
             # We found a file (e.g., matches[0] is the full path).
             # We need os.path.basename to extract just the filename
             # (e.g., 'thumbnail.jpg') for send_from_directory.
             found_filename = os.path.basename(matches[0])
-            print(os.path.basename(matches[0]))
+            # print(os.path.basename(matches[0]))
             break  # Stop searching after finding the first match
 
     # 3. Serve the file using the original directory and the discovered filename.
@@ -2391,7 +2396,7 @@ def serve_review_image(review_id):
         return send_from_directory(directory, found_filename)
     else:
         # If the loop completes without finding a matching file.
-        print(f"No thumbnail image found in: {directory}, sending error image.")
+        # print(f"No thumbnail image found in: {directory}, sending error image.")
         return serve_error_image()
 
 
@@ -2403,7 +2408,7 @@ def im_a_teapot():
 @app.route('/ping')
 def pong():
     if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
-        print('bad api key/not logged in')
+        # print('bad api key/not logged in')
         return jsonify({"error": "Unauthorized"}), 401
     else:
         return('pong')
@@ -2434,17 +2439,17 @@ def deploy_webhook():
     # 4. Compare the hashes 
     # Use hmac.compare_digest() to prevent timing attacks
     if hmac.compare_digest(local_hash, signature_parts[1]):
-        print("Webhook signature verified. Deploying...")
+        # print("Webhook signature verified. Deploying...")
         # Run the deployment script asynchronously
         os.system("/home/cam/website/deploy.sh &")
         return 'Deployment initiated.', 200
     else:
-        print("Webhook signature failed verification.")
+        # print("Webhook signature failed verification.")
         abort(403) # Forbidden  
 
 @app.errorhandler(HTTPException)
 def handle_exception(e):
     error_code = e.code if hasattr(e, 'code') else 500
     error_description = e.description if hasattr(e, 'description') else str(e)
-    print(f"Error {error_code}: {error_description}")
+    # print(f"Error {error_code}: {error_description}")
     return render_template('error.html', code=error_code, desc=error_description, title=f'Error {error_code}'), error_code
