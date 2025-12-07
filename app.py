@@ -2447,7 +2447,7 @@ def deploy_webhook():
         # print("Webhook signature failed verification.")
         abort(403) # Forbidden  
 
-@app.route('/refresh-site')
+@app.route('/refresh-site') 
 def refresh_site():
     print('Restart button clicked')
     if is_logged_in():
