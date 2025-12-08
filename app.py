@@ -2347,7 +2347,7 @@ def new_backup():
 
 @app.route('/backups/new/weekly', methods=['GET'])
 def new_weekly_backup():
-    if is_logged_in() or request.headers.get('X-API-Key') != API_KEY:
+    if is_logged_in() or request.headers.get('X-API-Key') == API_KEY:
         # create_backup now handles all DB logic safely internally
         if create_backup(notes='Weekly save', return_status=True):
             return 'ok'
