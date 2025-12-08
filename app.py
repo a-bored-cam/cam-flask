@@ -1,4 +1,4 @@
-from flask import Flask, request, session, render_template, redirect, jsonify, abort, send_from_directory, send_file, url_for
+from flask import Flask, request, session, render_template, redirect, jsonify, abort, send_from_directory, send_file, current_app
 from typing import Any
 import sqlite3
 from werkzeug.exceptions import HTTPException
@@ -64,34 +64,98 @@ GITHUB_SECRET = b',<yN9X-?)kdwVI69{M%#&QD6?K)4EnV9](!O(F0Ngxu#`IK=Ck<qM'     # ^
 #region helpers
 
 '''
-COLORS:
-
-    Types:
-        Lightyellow - Public page visit
-        Lightgreen  - DB updated or file saved
-
+╔════════════════════════════════════════════════════════════════════════════╗
+║ COLOR KEY FOR LOGGING                                                      ║
+├════════════════════════════════════════════════════════════════════════════┤
+║ LIGHTBLUE_EX        Public page visits, general informational events       ║
+║ LIGHTCYAN_EX        Backup operations, major system actions                ║
+║ LIGHTGREEN_EX       Successful operations, file saves, DB commits          ║
+║ LIGHTRED_EX         Errors, failed operations, exceptions                  ║
+║ LIGHTYELLOW_EX      Warnings, unauthorized access attempts, missing data   ║
+║ LIGHTMAGENTA_EX     Special events (teapot, pings, webhooks)               ║
+║ GREEN               Site restart/deployment successful                     ║
+╚════════════════════════════════════════════════════════════════════════════╝
 '''
 
+def _get_log_context():
+    """Helper to get consistent context info for all logs"""
+    ip = request.remote_addr if request else "UNKNOWN"
+    logged_in = "Logged in" if is_logged_in() else "Not logged in"
+    url = request.path if request else "NO_PATH"
+    return ip, logged_in, url
+
 def print_public_page_visit(page_name, url):
-    ip = request.remote_addr
+    """Log public page visits with full context"""
+    ip, logged_in, _ = _get_log_context()
+    message = f'{Fore.LIGHTBLUE_EX}PUBLIC VISIT: {page_name}{Fore.RESET} - [{url}] [{ip}] [{logged_in}]{Fore.RESET}'
+    app.logger.info(message)
 
-    li = "Logged in" if is_logged_in() else "Not logged in"
+def print_info(action, details=""):
+    """Log general info messages"""
+    ip, logged_in, url = _get_log_context()
+    if details:
+        message = f'{Fore.LIGHTBLUE_EX}INFO: {action}{Fore.RESET} - {details} [{url}] [{ip}]'
+    else:
+        message = f'{Fore.LIGHTBLUE_EX}INFO: {action}{Fore.RESET} - [{url}] [{ip}]'
+    app.logger.info(message)
 
-    print(f'>> {Fore.LIGHTYELLOW_EX}PUBLIC VISIT: {page_name}{Fore.RESET} - [{url}] [{ip}] [{li}]{Fore.RESET}')
+def print_warning(action, details=""):
+    """Log warning messages (e.g., unauthorized access, missing data)"""
+    ip, logged_in, url = _get_log_context()
+    if details:
+        message = f'{Fore.LIGHTYELLOW_EX}⚠ WARNING: {action}{Fore.RESET} - {details} [{url}] [{ip}] [{logged_in}]'
+    else:
+        message = f'{Fore.LIGHTYELLOW_EX}⚠ WARNING: {action}{Fore.RESET} - [{url}] [{ip}] [{logged_in}]'
+    app.logger.warning(message)
 
-def print_update_db(database, column):
-    ip = request.remote_addr
+def print_error(action, error_msg="", details=""):
+    """Log error messages with exception context"""
+    ip, logged_in, url = _get_log_context()
+    error_detail = f" - {error_msg}" if error_msg else ""
+    detail_part = f" - {details}" if details else ""
+    message = f'{Fore.LIGHTRED_EX}ERROR: {action}{error_detail}{detail_part}{Fore.RESET} [{url}] [{ip}] [{logged_in}]'
+    app.logger.error(message)
 
-    print(f'>> {Fore.LIGHTGREEN_EX}DATABASE UPDATED: {database}{Fore.RESET} - [{column}] [{ip}]{Fore.RESET}')
+def print_update_db(section, action):
+    """Log database updates (CREATE, UPDATE, DELETE operations)"""
+    ip, logged_in, url = _get_log_context()
+    message = f'{Fore.LIGHTGREEN_EX}✓ DB UPDATE: {section}{Fore.RESET} - {action} [{url}] [{ip}] [{logged_in}]'
+    app.logger.info(message)
 
-def print_file_saved(type, filename):
-    ip = request.remote_addr
+def print_file_saved(file_type, filename):
+    """Log file saves (images, documents, etc.)"""
+    ip, logged_in, url = _get_log_context()
+    message = f'{Fore.LIGHTGREEN_EX}✓ FILE SAVED: {file_type}{Fore.RESET} - {filename} [{ip}] [{logged_in}]'
+    app.logger.info(message)
 
-    print(f'>> {Fore.LIGHTGREEN_EX}FILE UPLOADED: {type}{Fore.RESET} - [{filename}] [{ip}]{Fore.RESET}')
-def print_unauth(attempt):
-    ip = request.remote_addr
+def print_file_upload(filename, file_type, upload_location=""):
+    """Log file uploads with details"""
+    ip, logged_in, url = _get_log_context()
+    location = f" → {upload_location}" if upload_location else ""
+    message = f'{Fore.LIGHTGREEN_EX}✓ FILE UPLOADED: {file_type}{Fore.RESET} - {filename}{location} [{url}] [{ip}] [{logged_in}]'
+    app.logger.info(message)
 
-    print(f'>> {Fore.LIGHTRED_EX}UNAUTHORIZED: {attempt}{Fore.RESET} - [{ip}]{Fore.RESET}')
+def print_file_deleted(filename, file_type):
+    """Log file deletions"""
+    ip, logged_in, url = _get_log_context()
+    message = f'{Fore.LIGHTGREEN_EX}✓ FILE DELETED: {file_type}{Fore.RESET} - {filename} [{url}] [{ip}] [{logged_in}]'
+    app.logger.info(message)
+
+def print_unauth(action):
+    """Log unauthorized access attempts"""
+    ip, logged_in, url = _get_log_context()
+    message = f'{Fore.LIGHTYELLOW_EX}⚠ UNAUTHORIZED: {action}{Fore.RESET} [{url}] [{ip}] [{logged_in}]'
+    app.logger.warning(message)
+
+def print_backup(action, details=""):
+    """Log backup operations"""
+    message = f'{Fore.LIGHTCYAN_EX}{action}{Fore.RESET}'
+    if details:
+        message += f' - {details}'
+    message += f'{Fore.RESET}'
+    app.logger.info(message)
+
+
 
 def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), quality=85):
     """
@@ -416,6 +480,7 @@ def serve_projects():
         })
 
     print_public_page_visit('Projects', request.path)
+    app.logger.info(f'Projects page loaded with {len(projects)} projects')
     return render_template(os.path.join('projects', 'projects.html'), title='Projects', projects=projects)
 
 @app.route('/projects/<dir_name>', methods=['GET'])
@@ -442,8 +507,9 @@ def serve_project(dir_name):
     # print(project['project_name'])
     if not os.path.exists(os.path.join('templates', 'projects', 'project-html', f'{dir_name}.html')):
         # print('no project found for ' + dir_name + ', creating html file now')
+        print_info('Generating project HTML on first visit', f'Project: {project["project_name"]}')
         md_to_html(dir_name)
-    print_public_page_visit(f'Project ({project['project_name']})', request.path)
+    print_public_page_visit(f'Project ({project["project_name"]})', request.path)
     return render_template(os.path.join('projects', 'project.html'), dir_name=dir_name, title=project['project_name'], project=project)
 
 @app.route('/reviews', methods=['GET'])
@@ -469,6 +535,7 @@ def serve_reviews():
             'review_text': raw_review[4]
         })
     print_public_page_visit('Reviews', request.path)
+    app.logger.info(f'Reviews page loaded with {len(reviews)} reviews')
     return render_template(os.path.join('reviews', 'reviews.html'), title='Reviews', reviews=reviews)
 
 @app.route('/reading', methods=['GET'])
@@ -506,6 +573,7 @@ def serve_reading():
 
     ## print(books_sorted_final)
     print_public_page_visit('Reading', request.path)
+    app.logger.info(f'Reading page loaded with {len(books_sorted_by_date)} books')
     return render_template(os.path.join('reading', 'reading.html'), title='Edit eBooks', ebooks=books_sorted_by_date)
 #endregion
 
@@ -643,6 +711,7 @@ def serve_edit_launches():
 
 
         return render_template(os.path.join('launch-archive', 'edit-flights.html'), title='Edit Launches', launches_metadata=launches_metadata, flights_by_launch=flights_by_launch_sorted, today=datetime.now().strftime('%Y-%m-%d'), now=datetime.now().strftime('%H:%M'))
+    print_unauth('Access edit launches')
     return redirect(f'/login?redirect-path={request.path}')
 
 @app.route('/launches/edit/update/<edit_data>', methods=['POST'])
@@ -678,9 +747,10 @@ def update_launch_data(edit_data):
                     file.save(save_path)
                     # print(f"File saved to: {save_path}")
                     # Send a success response
-                    print_file_saved('Flight CSV', filename)
+                    print_file_upload(filename, 'Flight CSV Data', save_path)
                     return jsonify({"message": f"File '{filename}' uploaded successfully!"}), 200
                 except Exception as e:
+                    print_error('Failed to save flight CSV', str(e), f'flight_id={flight_id}')
                     return jsonify({"error": f"Failed to save file: {str(e)}"}), 500
 
         elif mode == 'l' and column_name == 'img':
@@ -707,8 +777,10 @@ def update_launch_data(edit_data):
                     optimize_and_save_image(file, save_path)
                     # print(f"File saved to: {save_path}")
                     # Send a success response
+                    print_file_upload(filename, 'Launch Image', 'archive-data/flight-images')
                     return jsonify({"message": f"File '{filename}' uploaded successfully!"}), 200
                 except Exception as e:
+                    print_error('Failed to save launch image', str(e), f'launch_id={flight_id}')
                     return jsonify({"error": f"Failed to save file: {str(e)}"}), 500
 
         # print(mode, flight_id, column_name)
@@ -808,6 +880,7 @@ def delete_launch(launch_id):
     if is_logged_in():
         # print('User wants to delete launch: ', launch_id)
         if launch_id == 0:
+            print_warning('Attempted to delete unsorted launch (id: 0)')
             return redirect('/launches/edit')
         con = sqlite3.connect('databases/launch-archive.db')
         cur = con.cursor()
@@ -815,6 +888,7 @@ def delete_launch(launch_id):
             res = cur.execute('DELETE FROM launches WHERE launch_id=?', (launch_id,))
             con.commit()
         except Exception as e:
+            print_error('Failed to delete launch from database', str(e), f'launch_id={launch_id}')
             return redirect('/launches/edit')
         
         try:
@@ -822,6 +896,7 @@ def delete_launch(launch_id):
             con.commit()
             print_update_db('Launches', f'Launch {launch_id} deleted')
         except Exception as e:
+            print_error('Failed to update flights during launch deletion', str(e), f'launch_id={launch_id}')
             return redirect('/launches/edit')
         
         return redirect('/launches/edit')
@@ -839,6 +914,8 @@ def delete_flight(flight_id):
             con.commit()
             print_update_db('Flights', f'Flight {flight_id} deleted')
         except Exception as e:
+            print_error('Failed to delete flight', str(e), f'flight_id={flight_id}')
+            return redirect('/launches/edit')
             return redirect('/launches/edit')
         
         return redirect('/launches/edit')
@@ -872,9 +949,10 @@ def add_launch():
         try:
             res = cur.execute('INSERT INTO launches (launch_date, location) VALUES (?, ?)', (date, location))
             con.commit()
-            print_update_db('Launches', f'Launch created')
+            print_update_db('Launches', f'Launch created - date: {date}, location: {location}')
         except Exception as e:
             # print(f'DB update error: {e}')
+            print_error('Failed to create launch', str(e), f'date={date}, location={location}')
             return redirect('/launches/edit')
         
         if img:
@@ -886,10 +964,12 @@ def add_launch():
                 
                 try:
                     optimize_and_save_image(img, save_path)
+                    print_file_upload(filename, 'Launch Image', 'archive-data/flight-images')
                     # print(f"File saved to: {save_path}")
                     # Send a success response
                     return redirect('/launches/edit')
                 except Exception as e:
+                    print_error('Failed to save launch image on creation', str(e), f'launch_id={launch_id}')
                     return redirect('/launches/edit')
         
         return redirect('/launches/edit')
@@ -917,19 +997,22 @@ def add_flight():
             # print(flight_data)
 
         except Exception as e:
+            print_error('Failed to parse flight creation form', str(e))
             return redirect('/launches/edit')
         
 
         # print('User wants to create flight in launch: ', launch_id)
+        print_info('Creating new flight', f'launch_id={launch_id}, rocket={name}')
 
         con = sqlite3.connect('databases/launch-archive.db')
         cur = con.cursor()
         try:
             res = cur.execute('INSERT INTO flights (launch_id, time, rocket_name, motor, apogee, notes) VALUES (?, ?, ?, ?, ?, ?)', (launch_id, time, name, motor, apogee, notes))
             con.commit()
-            print_update_db('Flights', f'Flight created')
+            print_update_db('Flights', f'Flight created - rocket: {name}, motor: {motor}')
         except Exception as e:
             # print(f'DB update error: {e}')
+            print_error('Failed to create flight in database', str(e), f'launch_id={launch_id}')
             return redirect('/launches/edit')
         
         flight_id = res.lastrowid
@@ -941,10 +1024,12 @@ def add_flight():
                 
                 try:
                     flight_data.save(save_path)
+                    print_file_upload(filename, 'Flight CSV Data', 'archive-data/flight-data')
                     # print(f"File saved to: {save_path}")
                     # Send a success response
                     return redirect('/launches/edit')
                 except Exception as e:
+                    print_error('Failed to save flight CSV on creation', str(e), f'flight_id={flight_id}')
                     return redirect('/launches/edit')
                 
 
@@ -995,13 +1080,15 @@ def serve_edit_projects_list():
 
         return render_template(os.path.join('projects', 'edit-projects-list.html'), title='Edit Projects', projects=projects)
     else:
-        print_unauth('Acess edit projects')
+        print_unauth('Access edit projects')
         return redirect('/login?redirect-path=projects/edit')
 
 @app.route('/projects/edit/refresh', methods=['POST'])
 def reload_html_files_post():
     if is_logged_in():
+        print_info('Reloading all project HTML files')
         remake_all_project_html_files()
+        print_update_db('Projects', 'All HTML files regenerated')
         return redirect('/projects/edit')
     else:
         print_unauth('Reload all html files')
@@ -1156,11 +1243,12 @@ def update_project(project_info):
             try:
                 res = cur.execute(f'UPDATE projects SET {column_name} = ? WHERE project_id = ?', (new_value, project_id))
                 con.commit()
-                print_update_db('Projects', column_name)
+                print_update_db('Projects', f'{column_name} updated for project {project_id}')
                 # print(res)
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
                     # print(f'No flight with project_id={project_id} found to update')
+                    print_error('Project not found during update', f'project_id={project_id}')
                     return jsonify({"error": "Flight ID not found"}), 404
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
@@ -1168,6 +1256,7 @@ def update_project(project_info):
                 }), 200
             except Exception as e:
                 # print('DB update error:', e)
+                print_error('Failed to update project field', str(e), f'project_id={project_id}, column={column_name}')
                 return jsonify({"error": f"Database update error: {e}"}), 500
             finally:
                 con.close()     
@@ -1188,6 +1277,7 @@ def delete_project(project_id):
             # print('deleted?')
         except Exception as e:
             # print('exception: ' + str(e))
+            print_error('Failed to delete project', str(e), f'project_id={project_id}')
             return redirect('/projects/edit')
         
         return redirect('/projects/edit')
@@ -1212,18 +1302,21 @@ def add_project():
 
 
         except Exception as e:
+            print_error('Failed to parse project creation form', str(e))
             return redirect('/projects/edit')
         
         # print('User wants to create project')
+        print_info('Creating new project', f'name={project_name}, date={date}')
 
         con = sqlite3.connect('databases/project-list.db')
         cur = con.cursor()
         try:
             res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date) VALUES (?, ?, ?, ?, ?)', (display_order, dir_name, project_name_url, project_desc, date))
             con.commit()
-            print_update_db('Projects', 'Project created')
+            print_update_db('Projects', f'Project created - {project_name_url}')
         except Exception as e:
             # print(f'DB update error: {e}')
+            print_error('Failed to create project in database', str(e))
             return redirect('/projects/edit')
                 
 
@@ -1268,7 +1361,7 @@ def serve_edit_reviews_list():
 
         return render_template(os.path.join('reviews', 'edit-reviews-list.html'), title='Edit Projects', reviews=reviews)
     else:
-        print_unauth('Acess edit reviews')
+        print_unauth('Access edit reviews')
         return redirect('/login?redirect-path=reviews/edit')
 
 @app.route('/reviews/edit/<review_info>/update', methods=['POST'])
@@ -1539,7 +1632,7 @@ def serve_edit_books_list():
 
         return render_template(os.path.join('reading', 'edit-books-list.html'), title='Edit eBooks', ebooks=books_sorted_final)
     else:
-        print_unauth('Acess edit books')
+        print_unauth('Access edit books')
         return redirect('/login?redirect-path=books/edit')
 
 @app.route('/reading/edit/update/<book_identifier>', methods=['POST'])
@@ -1637,6 +1730,7 @@ def upload_book():
         try:
             # Save the file stream directly to the path
             file.save(temp_save_path)
+            print_file_upload(filename, 'eBook File', TEMP_BOOK_DIR)
 
             # print(f'saved to temp: {temp_save_path}')
 
@@ -1655,11 +1749,13 @@ def upload_book():
             final_save_path = os.path.join(BOOK_DIR, f'{id}.{ext}')
             
             if os.path.exists(final_save_path):
+                print_warning('Duplicate eBook file attempted upload', f'File already exists: {final_save_path}')
                 return jsonify({"error": "Bad Request: Conflicting (duplicate) file already exists"}), 409
 
             os.rename(temp_save_path, final_save_path)
 
             print_file_saved('eBook File', new_title)
+            print_info('eBook successfully processed', f'Title: {new_title}, ID: {id}')
 
             # print(f'saved to final: {final_save_path}')
 
@@ -1670,8 +1766,10 @@ def upload_book():
             }), 200
         
         except IOError as e:
+            print_error('File IO error during eBook upload', str(e), filename)
             return jsonify({"error": f"File save failed: {str(e)}"}), 500
         except Exception as e:
+            print_error('Unexpected error during eBook upload', str(e), filename)
             return jsonify({"error": f"An unexpected error occurred: {str(e)}"}), 500
     
     # If the file extension wasn't in ALLOWED_EXTENSIONS
@@ -2041,6 +2139,7 @@ def add_finished_date_to_book(con, cur, id):
 def delete_book(book_filename):
     if is_logged_in():
         # print('deleting book: ' + book_filename)
+        print_info('Deleting book', f'filename={book_filename}')
 
         book_path = os.path.join(BOOK_DIR, book_filename)
         metadata_path = os.path.join(METADATA_DIR, book_filename.split('.')[0] + '.sdr')
@@ -2050,24 +2149,26 @@ def delete_book(book_filename):
 
         try:
             os.remove(book_path)
+            print_file_deleted(book_filename, 'eBook File')
         except Exception as e:
-            print(f'COULD NOT DELETE BOOK - {book_filename}\n>>  EXCEPTION: {e}')
+            print_error('Failed to delete eBook file', str(e), f'path={book_path}')
 
         try:
             rmtree(metadata_path)
+            print_file_deleted(f'{book_filename}.sdr', 'eBook Metadata')
         except NotADirectoryError:
             pass
         except Exception as e:
-            print(f'COULD NOT DELETE METADATA - {book_filename}\n>>  EXCEPTION: {e}')
+            print_error('Failed to delete eBook metadata', str(e), f'path={metadata_path}')
 
         con = sqlite3.connect('databases/book-list.db')
         cur = con.cursor()
         try:
             res = cur.execute('DELETE FROM books WHERE identification=?', (book_filename.split('.')[0],))
             con.commit()
-            print_update_db('Books', f'Entry for book (id: {id}) deleted')
+            print_update_db('Books', f'Book entry deleted - {book_filename}')
         except Exception as e:
-            print('COULD NOT DELETE BOOK DB ENTRY (id)=' + book_filename + f'\n>> EXC: {e}')
+            print_error('Failed to delete book database entry', str(e), f'filename={book_filename}')
 
         return redirect('/books/edit')
 
@@ -2172,11 +2273,11 @@ def create_backup(backup_location=BACKUPS_DIR, dir_to_backup=None, save_to_db=Tr
                 # Copy the tree
                 shutil.copytree(current_path, new_path)
             except Exception as e:
-                print(f'err saving backup file: {backup_path} | err: {e}')
+                print_error('Failed to copy backup directory', str(e), f'source={current_path}')
                 if return_status:
                     return False
         else:
-             print(f"Warning: Source path {current_path} does not exist, skipping.")
+             print_warning('Backup source path does not exist', f'path={current_path}')
 
     # --- STEP 2: SAVE TO DATABASE (Open, Write, Close) ---
     if save_to_db:
@@ -2186,14 +2287,15 @@ def create_backup(backup_location=BACKUPS_DIR, dir_to_backup=None, save_to_db=Tr
             cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?, ?)', 
                         (timestamp, backup_size, notes))
             con.commit()
+            print_update_db('Backups', f'Backup entry created - {format_bytes(backup_size)}')
         except sqlite3.Error as e:
-            print(f"Database error during backup creation: {e}")
+            print_error('Database error during backup creation', str(e))
             if return_status:
                 return False
         finally:
             con.close()
 
-    print(f'>> {Fore.LIGHTCYAN_EX}BACKUP CREATED{Fore.RESET} - [{backup_path}] [{format_bytes(backup_size)}]{Fore.RESET}')
+    print_backup(f'BACKUP CREATED', f'[{backup_path}] [{format_bytes(backup_size)}]')
     if return_status:
         return True
     else:
@@ -2253,7 +2355,7 @@ def new_weekly_backup():
             return 'backup creation failed D:'
     else:
         print_unauth('New backup')
-        return redirect('yeah nope')
+        return 'nope'
 
 @app.route('/backups/<id>/delete', methods=['POST'])
 def delete_backup(id):
@@ -2282,7 +2384,7 @@ def delete_backup(id):
             con.commit()
             con.close()
             
-            print(f'>> {Fore.LIGHTCYAN_EX}BACKUP DELETED{Fore.RESET} - [{backup_path}]{Fore.RESET}')
+            print(f'{Fore.LIGHTCYAN_EX}BACKUP DELETED{Fore.RESET} - [{backup_path}]{Fore.RESET}')
 
         return redirect('/backups')
     else:
@@ -2388,7 +2490,7 @@ def restore_to_backup(id):
             except Exception as e:
                 print(f'error deleting temp-backup: {e}')
 
-        print(f'>> {Fore.LIGHTCYAN_EX}BACKUP RESTORED{Fore.RESET} - [{restore_source_path}]{Fore.RESET}')
+        print(f'{Fore.LIGHTCYAN_EX}BACKUP RESTORED{Fore.RESET} - [{restore_source_path}]{Fore.RESET}')
 
         remake_all_project_html_files()
 
@@ -2405,6 +2507,7 @@ def logout():
     redirect_path = req.args.get('redirect-path')
     redirect_path = '/' if redirect_path == 'None' or redirect_path == None else redirect_path
     if 'username' in session:
+        print_info('User logged out', f'redirect_path={redirect_path}')
         session.clear()
     return redirect(redirect_path)   
 
@@ -2416,9 +2519,9 @@ def login():
         redirect_path = req.args.get('redirect-path')
         redirect_path = '/' if redirect_path == 'None' or redirect_path == None else redirect_path
         if 'username' in session and sha512(session['username']).hexdigest() in login_info:
-            # print(f'>> Alrerady logged in, sending to [{redirect_path}]')
+            print_info('User already logged in', f'redirecting to {redirect_path}')
             return redirect(redirect_path)
-
+        print_info('Login page accessed', f'from {request.remote_addr}')
         return render_template('login.html', title='Login', redirect_source=redirect_path)
     else:
         # print(f'Login POST request!!')
@@ -2428,7 +2531,7 @@ def login():
         redirect_path = '/' if redirect_path == 'None' or redirect_path == None else redirect_path
         # print(f'  Redirect Path: {redirect_path}')
         if 'username' in session and sha512(session['username']).hexdigest() in login_info:
-            # print(f'>> Alrerady logged in, sending to [{redirect_path}]')
+            print_info('User already logged in during POST', f'redirecting to {redirect_path}')
             return redirect(redirect_path)
         
         username = form_dict['username-but-its-quirky'].encode('utf-8')
@@ -2438,11 +2541,12 @@ def login():
             cred_username = sha512(username).hexdigest()
             cred_password = sha512(password).hexdigest()
             if login_info[cred_username] == cred_password:
-                print(f'  Credentials correct!')
+                print_info('User login successful', f'redirecting to {redirect_path}')
             else:
                 raise KeyError
         except KeyError:
-            # print(f'>> Credentials incorrect! Sending back to login page')
+            # print(f'Credentials incorrect! Sending back to login page')
+            print_warning('Failed login attempt', f'credentials incorrect from {request.remote_addr}')
             if redirect_path:
                 return redirect(f'/login?redirect-path={redirect_path}')
             else:
@@ -2450,7 +2554,7 @@ def login():
 
 
         session['username'] = username
-        # print(f'>> Logged in, cookie created and sending user to [{redirect_path}]')
+        # print(f'Logged in, cookie created and sending user to [{redirect_path}]')
         return redirect(redirect_path)
 #endregion
 
@@ -2605,17 +2709,21 @@ def serve_review_image(review_id):
 
 @app.route('/teapot', methods=['GET'])
 def im_a_teapot():
-    print(f">> {Fore.LIGHTMAGENTA_EX}I'M A TEAPOT!!{Fore.RESET}")
+    message = f"{Fore.LIGHTMAGENTA_EX}I'M A TEAPOT!!{Fore.RESET}"
+    print(message)
+    app.logger.info(message)
     return abort(418)
 #endregion
 
 @app.route('/ping')
 def pong():
     if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
-        # print('bad api key/not logged in')
+        print_unauth('Ping endpoint access')
         return jsonify({"error": "Unauthorized"}), 401
     else:
-        print(f'>> {Fore.LIGHTMAGENTA_EX}RECIEVED PING{Fore.RESET} - [{request.remote_addr}]{Fore.RESET}')
+        message = f'{Fore.LIGHTMAGENTA_EX}RECEIVED PING{Fore.RESET} - [{request.remote_addr}]{Fore.RESET}'
+        print(message)
+        app.logger.info(message)
         return('pong')
 
 @app.route('/deploy_webhook', methods=['POST'])
@@ -2647,18 +2755,23 @@ def deploy_webhook():
         # print("Webhook signature verified. Deploying...")
         # Run the deployment script asynchronously
         os.system("/home/cam/website/deploy.sh &")
-        print(f'>> {Fore.GREEN}RESTARTING SITE{Fore.RESET}')
+        message = f'{Fore.GREEN}WEBHOOK VERIFIED - RESTARTING SITE{Fore.RESET}'
+        print(message)
+        app.logger.info(message)
         return 'Deployment initiated.', 200
     else:
         # print("Webhook signature failed verification.")
+        print_error('Webhook signature verification failed', 'Invalid HMAC signature')
         abort(403) # Forbidden  
 
 @app.route('/refresh-site') 
 def refresh_site():
-    print('Restart button clicked')
     if is_logged_in():
+        print_info('Site refresh triggered by user')
         os.system("/home/cam/website/deploy.sh &")
-        print(f'>> {Fore.GREEN}RESTARTING SITE{Fore.RESET}')
+        message = f'{Fore.GREEN}MANUAL RESTART INITIATED{Fore.RESET}'
+        print(message)
+        app.logger.info(message)
         return redirect('/')
     else:
         print_unauth('Refresh site')
@@ -2668,5 +2781,6 @@ def refresh_site():
 def handle_exception(e):
     error_code = e.code if hasattr(e, 'code') else 500
     error_description = e.description if hasattr(e, 'description') else str(e)
-    # print(f"Error {error_code}: {error_description}")
+    print_error(f'HTTP Exception - Error {error_code}', error_description)
+    app.logger.error(f'HTTP {error_code}: {error_description}')
     return render_template('error.html', code=error_code, desc=error_description, title=f'Error {error_code}'), error_code
