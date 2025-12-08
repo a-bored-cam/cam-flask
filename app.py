@@ -88,7 +88,7 @@ def print_public_page_visit(page_name, url):
     """Log public page visits with full context"""
     ip, logged_in, _ = _get_log_context()
     message = f'{Fore.LIGHTBLUE_EX}PUBLIC VISIT: {page_name}{Fore.RESET} - [{url}] [{ip}] [{logged_in}]{Fore.RESET}'
-    app.logger.info(message)
+    current_app.logger.info(message)
 
 def print_info(action, details=""):
     """Log general info messages"""
@@ -97,7 +97,7 @@ def print_info(action, details=""):
         message = f'{Fore.LIGHTBLUE_EX}INFO: {action}{Fore.RESET} - {details} [{url}] [{ip}]'
     else:
         message = f'{Fore.LIGHTBLUE_EX}INFO: {action}{Fore.RESET} - [{url}] [{ip}]'
-    app.logger.info(message)
+    current_app.logger.info(message)
 
 def print_warning(action, details=""):
     """Log warning messages (e.g., unauthorized access, missing data)"""
@@ -106,7 +106,7 @@ def print_warning(action, details=""):
         message = f'{Fore.LIGHTYELLOW_EX}⚠ WARNING: {action}{Fore.RESET} - {details} [{url}] [{ip}] [{logged_in}]'
     else:
         message = f'{Fore.LIGHTYELLOW_EX}⚠ WARNING: {action}{Fore.RESET} - [{url}] [{ip}] [{logged_in}]'
-    app.logger.warning(message)
+    current_app.logger.warning(message)
 
 def print_error(action, error_msg="", details=""):
     """Log error messages with exception context"""
@@ -114,38 +114,38 @@ def print_error(action, error_msg="", details=""):
     error_detail = f" - {error_msg}" if error_msg else ""
     detail_part = f" - {details}" if details else ""
     message = f'{Fore.LIGHTRED_EX}ERROR: {action}{error_detail}{detail_part}{Fore.RESET} [{url}] [{ip}] [{logged_in}]'
-    app.logger.error(message)
+    current_app.logger.error(message)
 
 def print_update_db(section, action):
     """Log database updates (CREATE, UPDATE, DELETE operations)"""
     ip, logged_in, url = _get_log_context()
     message = f'{Fore.LIGHTGREEN_EX}✓ DB UPDATE: {section}{Fore.RESET} - {action} [{url}] [{ip}] [{logged_in}]'
-    app.logger.info(message)
+    current_app.logger.info(message)
 
 def print_file_saved(file_type, filename):
     """Log file saves (images, documents, etc.)"""
     ip, logged_in, url = _get_log_context()
     message = f'{Fore.LIGHTGREEN_EX}✓ FILE SAVED: {file_type}{Fore.RESET} - {filename} [{ip}] [{logged_in}]'
-    app.logger.info(message)
+    current_app.logger.info(message)
 
 def print_file_upload(filename, file_type, upload_location=""):
     """Log file uploads with details"""
     ip, logged_in, url = _get_log_context()
     location = f" → {upload_location}" if upload_location else ""
     message = f'{Fore.LIGHTGREEN_EX}✓ FILE UPLOADED: {file_type}{Fore.RESET} - {filename}{location} [{url}] [{ip}] [{logged_in}]'
-    app.logger.info(message)
+    current_app.logger.info(message)
 
 def print_file_deleted(filename, file_type):
     """Log file deletions"""
     ip, logged_in, url = _get_log_context()
     message = f'{Fore.LIGHTGREEN_EX}✓ FILE DELETED: {file_type}{Fore.RESET} - {filename} [{url}] [{ip}] [{logged_in}]'
-    app.logger.info(message)
+    current_app.logger.info(message)
 
 def print_unauth(action):
     """Log unauthorized access attempts"""
     ip, logged_in, url = _get_log_context()
     message = f'{Fore.LIGHTYELLOW_EX}⚠ UNAUTHORIZED: {action}{Fore.RESET} [{url}] [{ip}] [{logged_in}]'
-    app.logger.warning(message)
+    current_app.logger.warning(message)
 
 def print_backup(action, details=""):
     """Log backup operations"""
@@ -153,7 +153,7 @@ def print_backup(action, details=""):
     if details:
         message += f' - {details}'
     message += f'{Fore.RESET}'
-    app.logger.info(message)
+    current_app.logger.info(message)
 
 
 
@@ -480,7 +480,7 @@ def serve_projects():
         })
 
     print_public_page_visit('Projects', request.path)
-    app.logger.info(f'Projects page loaded with {len(projects)} projects')
+    current_app.logger.info(f'Projects page loaded with {len(projects)} projects')
     return render_template(os.path.join('projects', 'projects.html'), title='Projects', projects=projects)
 
 @app.route('/projects/<dir_name>', methods=['GET'])
@@ -535,7 +535,7 @@ def serve_reviews():
             'review_text': raw_review[4]
         })
     print_public_page_visit('Reviews', request.path)
-    app.logger.info(f'Reviews page loaded with {len(reviews)} reviews')
+    current_app.logger.info(f'Reviews page loaded with {len(reviews)} reviews')
     return render_template(os.path.join('reviews', 'reviews.html'), title='Reviews', reviews=reviews)
 
 @app.route('/reading', methods=['GET'])
@@ -573,7 +573,7 @@ def serve_reading():
 
     ## print(books_sorted_final)
     print_public_page_visit('Reading', request.path)
-    app.logger.info(f'Reading page loaded with {len(books_sorted_by_date)} books')
+    current_app.logger.info(f'Reading page loaded with {len(books_sorted_by_date)} books')
     return render_template(os.path.join('reading', 'reading.html'), title='Edit eBooks', ebooks=books_sorted_by_date)
 #endregion
 
@@ -2711,7 +2711,7 @@ def serve_review_image(review_id):
 def im_a_teapot():
     message = f"{Fore.LIGHTMAGENTA_EX}I'M A TEAPOT!!{Fore.RESET}"
     print(message)
-    app.logger.info(message)
+    current_app.logger.info(message)
     return abort(418)
 #endregion
 
@@ -2723,7 +2723,7 @@ def pong():
     else:
         message = f'{Fore.LIGHTMAGENTA_EX}RECEIVED PING{Fore.RESET} - [{request.remote_addr}]{Fore.RESET}'
         print(message)
-        app.logger.info(message)
+        current_app.logger.info(message)
         return('pong')
 
 @app.route('/deploy_webhook', methods=['POST'])
@@ -2757,7 +2757,7 @@ def deploy_webhook():
         os.system("/home/cam/website/deploy.sh &")
         message = f'{Fore.GREEN}WEBHOOK VERIFIED - RESTARTING SITE{Fore.RESET}'
         print(message)
-        app.logger.info(message)
+        current_app.logger.info(message)
         return 'Deployment initiated.', 200
     else:
         # print("Webhook signature failed verification.")
@@ -2771,7 +2771,7 @@ def refresh_site():
         os.system("/home/cam/website/deploy.sh &")
         message = f'{Fore.GREEN}MANUAL RESTART INITIATED{Fore.RESET}'
         print(message)
-        app.logger.info(message)
+        current_app.logger.info(message)
         return redirect('/')
     else:
         print_unauth('Refresh site')
@@ -2782,5 +2782,5 @@ def handle_exception(e):
     error_code = e.code if hasattr(e, 'code') else 500
     error_description = e.description if hasattr(e, 'description') else str(e)
     print_error(f'HTTP Exception - Error {error_code}', error_description)
-    app.logger.error(f'HTTP {error_code}: {error_description}')
+    current_app.logger.error(f'HTTP {error_code}: {error_description}')
     return render_template('error.html', code=error_code, desc=error_description, title=f'Error {error_code}'), error_code
