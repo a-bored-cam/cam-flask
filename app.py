@@ -13,7 +13,7 @@ from titlecase import titlecase
 from random import randrange
 from markdown import markdown
 import shutil
-from shutil import rmtree, make_archive, copyfile
+from shutil import rmtree, make_archive
 from slpp import slpp as lua
 import ebookmeta
 from PIL import Image, ImageOps
@@ -1109,7 +1109,7 @@ def update_project(project_info):
                                 thumbnail_save_path = os.path.join(base_project_path, 'thumbnail.webp')
                                 # print(f'save path: {save_path}')
                                 # print(f'thumbnail save path: {thumbnail_save_path}')
-                                copyfile(save_path, thumbnail_save_path)
+                                shutil.copy(save_path, thumbnail_save_path)
 
                         else:
                             errors[filename] = "File type not allowed"
@@ -2088,122 +2088,201 @@ def daily_checkup():
 #endregion
 
 #region backups
-def clean_backups(cur):
+
+# Helper function to ensure consistent DB access
+def get_db_connection():
+    con = sqlite3.connect('databases/backup-history.db')
+    con.row_factory = sqlite3.Row  # Allows accessing columns by name
+    return con
+
+def clean_backups():
+    """
+    Syncs the database with the filesystem. 
+    Removes DB entries if folder is missing, removes folders if DB entry is missing.
+    """
+    # 1. Connect, read data, and close immediately
+    con = get_db_connection()
+    cur = con.cursor()
+    
     res = cur.execute('SELECT * FROM backups')
-
     raw_backups = res.fetchall()
-
-    ye_ole_list_o_timesamps = []
+    
+    # We must collect IDs to delete and commit/close BEFORE deleting folders
+    ids_to_delete = []
+    timestamps_in_db = []
 
     for raw_backup in raw_backups:
-        timestamp = raw_backup[1]
-        ye_ole_list_o_timesamps.append(timestamp)
-        if timestamp:
-            if not os.path.exists(os.path.join(BACKUPS_DIR, timestamp)):
-                cur.execute('DELETE FROM backups WHERE id=?', (raw_backup[0],))
+        timestamp = raw_backup['timestamp'] # accessing by name thanks to row_factory
+        timestamps_in_db.append(timestamp)
+        
+        backup_folder_path = os.path.join(BACKUPS_DIR, timestamp)
+        
+        if timestamp and not os.path.exists(backup_folder_path):
+            ids_to_delete.append(raw_backup['id'])
 
-    for backup_dir_timestamp in os.listdir('backups'):
-        if backup_dir_timestamp not in ye_ole_list_o_timesamps:
-            shutil.rmtree(os.path.join('backups', backup_dir_timestamp))
+    # Perform DB cleanups
+    for _id in ids_to_delete:
+        cur.execute('DELETE FROM backups WHERE id=?', (_id,))
+    
+    con.commit()
+    con.close() # <--- CLOSE CONNECTION HERE
 
+    # 2. Perform File System cleanups (Safe now that DB is closed)
+    if os.path.exists(BACKUPS_DIR):
+        for backup_dir_timestamp in os.listdir(BACKUPS_DIR):
+            # Skip hidden files or non-folders if necessary
+            if not os.path.isdir(os.path.join(BACKUPS_DIR, backup_dir_timestamp)):
+                continue
+                
+            if backup_dir_timestamp not in timestamps_in_db:
+                try:
+                    shutil.rmtree(os.path.join(BACKUPS_DIR, backup_dir_timestamp))
+                except Exception as e:
+                    print(f"Error cleaning up folder {backup_dir_timestamp}: {e}")
 
-def create_backup(con, cur, backup_location=BACKUPS_DIR, dir_to_backup=None, save_to_db=True, notes=''):
-    clean_backups(cur)
+def create_backup(backup_location=BACKUPS_DIR, dir_to_backup=None, save_to_db=True, notes='', return_status=False):
+    """
+    Creates a backup. Handles its own DB connection to prevent locks.
+    """
+    # Ensure environment is clean
+    clean_backups()
 
     backup_size = 0
-
     timestamp = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
     backup_path = os.path.join(backup_location, timestamp)
-    # print(backup_path)
-
+    
+    # --- STEP 1: COPY FILES (No DB Connection Open) ---
+    # We do this FIRST so if it takes 10 minutes, the DB isn't locked.
     for path in BACKED_UP_DIRS:
         if dir_to_backup:
+            # If backing up a specific dir (like temp-backup), source is there
             current_path = os.path.join(dir_to_backup, path)
         else:
+            # Otherwise source is the live directory
             current_path = path
 
-        folder_size = get_folder_size(current_path)
-        # print(f'** folder: {current_path}\n** takes up: {folder_size} bytes')
-        backup_size += folder_size
+        # Calculate size
+        if os.path.exists(current_path):
+            folder_size = get_folder_size(current_path)
+            backup_size += folder_size
 
-        new_path = os.path.join(backup_path, current_path)
-        try:
-            shutil.copytree(current_path, new_path)
-        except Exception as e:
-            print('err saving backup file: ' + backup_path + f'  err: {e}')
-    
+            new_path = os.path.join(backup_path, path) # e.g. backups/TIMESTAMP/static
+            
+            try:
+                # Copy the tree
+                shutil.copytree(current_path, new_path)
+            except Exception as e:
+                print(f'err saving backup file: {backup_path} | err: {e}')
+                if return_status:
+                    return False
+        else:
+             print(f"Warning: Source path {current_path} does not exist, skipping.")
+
+    # --- STEP 2: SAVE TO DATABASE (Open, Write, Close) ---
     if save_to_db:
-        cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?, ?)', (timestamp, backup_size, notes))
-        con.commit()
+        con = get_db_connection()
+        cur = con.cursor()
+        try:
+            cur.execute('INSERT INTO backups (timestamp, backup_size, notes) VALUES (?, ?, ?)', 
+                        (timestamp, backup_size, notes))
+            con.commit()
+        except sqlite3.Error as e:
+            print(f"Database error during backup creation: {e}")
+            if return_status:
+                return False
+        finally:
+            con.close()
+
     print(f'>> {Fore.LIGHTCYAN_EX}BACKUP CREATED{Fore.RESET} - [{backup_path}] [{format_bytes(backup_size)}]{Fore.RESET}')
-    # print(f'total size = {backup_size}')
-    return backup_path, timestamp
+    if return_status:
+        return True
+    else:
+        return backup_path, timestamp
 
 @app.route('/backups', methods=['GET'])
 def serve_backups_page():
     if is_logged_in():
-        
-        con = sqlite3.connect('databases/backup-history.db')
+        clean_backups() # Handles its own connection
+
+        # Clear temp folder if it exists
+        if os.path.exists('temp-backup'):
+            try:
+                shutil.rmtree('temp-backup')
+            except Exception as e:
+                print(f'error deleting temp-backup: {e}')
+
+        # Fetch data for display
+        con = get_db_connection()
         cur = con.cursor()
-        clean_backups(cur)
-
-        try:
-            shutil.rmtree('temp-backup')
-        except Exception as e:
-            print(f'error deleting temp-backup: {e}')
-
         res = cur.execute('SELECT * FROM backups ORDER BY id DESC')
-
         raw_backups = res.fetchall()
+        con.close() # Close immediately after fetching
 
         backups = []
         for raw_backup in raw_backups:
             backup = {
-                'id': raw_backup[0],
-                'timestamp': datetime.strptime(raw_backup[1], '%Y-%m-%d %H-%M-%S').strftime('%m/%d/%y %I:%M:%S %PM'),
-                'backup_size': format_bytes(raw_backup[2]),
-                'notes': raw_backup[3]
+                'id': raw_backup['id'], # Using name access
+                'timestamp': datetime.strptime(raw_backup['timestamp'], '%Y-%m-%d %H-%M-%S').strftime('%m/%d/%y %I:%M:%S %p'),
+                'backup_size': format_bytes(raw_backup['backup_size']),
+                'notes': raw_backup['notes']
             }
-            # print(backup)
             backups.append(backup)
 
         return render_template('edit-backups.html', backups=backups, title='Edit Backups')
     else:
-        print_unauth('Acess edit backups')
+        print_unauth('Access edit backups')
         return redirect('/login?redirect-path=/backups')
     
 @app.route('/backups/new', methods=['POST'])
 def new_backup():
     if is_logged_in():
-        con = sqlite3.connect('databases/backup-history.db')
-        cur = con.cursor()
-        
-        create_backup(con, cur)
-
+        # create_backup now handles all DB logic safely internally
+        create_backup() 
         return redirect('/backups')
     else:
         print_unauth('New backup')
         return redirect('/login?redirect-path=/backups')
 
+@app.route('/backups/new/weekly', methods=['GET'])
+def new_weekly_backup():
+    if is_logged_in() or request.headers.get('X-API-Key') != API_KEY:
+        # create_backup now handles all DB logic safely internally
+        if create_backup(notes='Weekly save', return_status=True):
+            return 'ok'
+        else:
+            return 'backup creation failed D:'
+    else:
+        print_unauth('New backup')
+        return redirect('yeah nope')
+
 @app.route('/backups/<id>/delete', methods=['POST'])
 def delete_backup(id):
     if is_logged_in():
-        con = sqlite3.connect('databases/backup-history.db')
+        # 1. Get info (Connect -> Close)
+        con = get_db_connection()
         cur = con.cursor()
-
         res = cur.execute('SELECT timestamp FROM backups WHERE id=?', (id,))
-        timestamp = res.fetchall()[0][0]
-        # print(timestamp)
-        backup_path = os.path.join(BACKUPS_DIR, timestamp)
+        row = res.fetchone()
+        con.close() 
 
-        try:
-            shutil.rmtree(backup_path)
-        except Exception as e:
-            print(f'error when deleting backup: {e}')
+        if row:
+            timestamp = row['timestamp']
+            backup_path = os.path.join(BACKUPS_DIR, timestamp)
 
-        cur.execute('DELETE FROM backups WHERE id=?', (id,))
-        con.commit()
-        print(f'>> {Fore.LIGHTCYAN_EX}BACKUP DELETED{Fore.RESET} - [{backup_path}]{Fore.RESET}')
+            # 2. Delete Files (No DB connection)
+            try:
+                shutil.rmtree(backup_path)
+            except Exception as e:
+                print(f'error when deleting backup: {e}')
+
+            # 3. Delete DB Entry (Connect -> Close)
+            con = get_db_connection()
+            cur = con.cursor()
+            cur.execute('DELETE FROM backups WHERE id=?', (id,))
+            con.commit()
+            con.close()
+            
+            print(f'>> {Fore.LIGHTCYAN_EX}BACKUP DELETED{Fore.RESET} - [{backup_path}]{Fore.RESET}')
 
         return redirect('/backups')
     else:
@@ -2213,55 +2292,105 @@ def delete_backup(id):
 @app.route('/backups/<id>/restore', methods=['POST'])
 def restore_to_backup(id):
     if is_logged_in():
-        con = sqlite3.connect('databases/backup-history.db')
+        # --- 1. Get Target Backup Info ---
+        con = get_db_connection()
         cur = con.cursor()
-
         res = cur.execute('SELECT timestamp FROM backups WHERE id=?', (id,))
-        timestamp = res.fetchall()[0][0]
-        # print(timestamp)
-        restore_backup_path = os.path.join(BACKUPS_DIR, timestamp)
+        row = res.fetchone()
+        con.close()
 
-        temp_backup_path = os.path.join('temp-backup')
-        temp_backup_path_with_timestamp, old_timestamp = create_backup(con, cur, backup_location=temp_backup_path, save_to_db=False) # create temp backup in temp-backup folder
+        if not row:
+            print("Error: Backup ID not found.")
+            return redirect('/backups')
 
+        target_timestamp = row['timestamp']
+        restore_source_path = os.path.join(BACKUPS_DIR, target_timestamp)
+
+        # --- 2. Create "Pre-Restore" Snapshot ---
+        # We copy LIVE files -> temp-backup
+        temp_backup_dir = 'temp-backup'
+        if os.path.exists(temp_backup_dir):
+            shutil.rmtree(temp_backup_dir) 
+            
+        temp_backup_path_timestamp, _ = create_backup(backup_location=temp_backup_dir, save_to_db=False, return_status=False) # type: ignore
+        
+        # --- 3. SAFETY: Preserve the Current Backup History ---
+        # We must save the current DB because restoring 'databases/' will overwrite it 
+        # with an old version that doesn't know about recent backups.
+        db_file_path = 'databases/backup-history.db'
+        preserved_db_path = 'temp-backup-history.db.save'
+        shutil.copy2(db_file_path, preserved_db_path)
+
+        # --- 4. Restore Files (NO DB CONNECTION ACTIVE) ---
         for path in BACKED_UP_DIRS:
-            full_backup_path = os.path.join(restore_backup_path, path)
-            real_full_path = path # THIS IS THE PATH THAT WILL BE REPLACED / THE NEW PATH
-            if os.path.exists(full_backup_path): # IF BACKUP DIR EXISTS
-                # print(f'Backup section: [{full_backup_path}] exists') 
-                if os.path.exists(real_full_path): # IF EXISTING DIR EXISTS
+            source_path = os.path.join(restore_source_path, path)
+            destination_path = path 
+
+            if os.path.exists(source_path):
+                # Delete existing live folder
+                if os.path.exists(destination_path):
                     try:
-                        shutil.rmtree(real_full_path)
-                        # print(f'deleted existing tree before backup (path: {real_full_path})')
+                        shutil.rmtree(destination_path)
                     except Exception as e:
-                        # print(f'could not delete existing directory before backup (path: {real_full_path}, err: {e}), skipping file...')
+                        print(f"Skipping {destination_path} due to delete error: {e}")
                         continue
-
-                # print(f'copying dir  [{full_backup_path}]  to  [{real_full_path}]')
+                
+                # Copy backup -> live
                 try:
-                    shutil.copytree(full_backup_path, real_full_path)
+                    shutil.copytree(source_path, destination_path)
                 except Exception as e:
-                    print(f'copying tree for backup failed :(')
-
+                    print(f"Restore failed for {path}: {e}")
             else:
-                print(f'Backup section: [{full_backup_path}] no exists')
+                print(f"Warning: Backup {restore_source_path} missing folder {path}")
 
+        # --- 5. SAFETY: Restore the Preserved History ---
+        # Now that the restore (overwrite) is done, we put the "smart" DB back.
+        # This overwrites the old DB that just came from the backup.
+        shutil.move(preserved_db_path, db_file_path)
+
+        # --- 6. Archive Snapshot & APPEND Note to Log ---
         day_formatted = datetime.now().strftime('%Y-%m-%d')
-        create_backup(con, cur, dir_to_backup=temp_backup_path_with_timestamp, notes=f'Pre-restore on {day_formatted}')
+        
+        # Archive the pre-restore snapshot
+        create_backup(
+            dir_to_backup=temp_backup_path_timestamp, 
+            notes=f'Pre-restore on {day_formatted}',
+            save_to_db=True
+        )
 
-        try:
-            # print('deleting temp backup...') # AAARRRRRGGGGGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-            shutil.rmtree('temp-backup')
-        except Exception as e:
-            print(f'error deleting temp-backup: {e}')
+        # Update the note on the backup we just restored FROM (Append, don't overwrite)
+        con = get_db_connection()
+        cur = con.cursor()
+        
+        # Fetch the current note first
+        cur.execute('SELECT notes FROM backups WHERE timestamp = ?', (target_timestamp,))
+        note_row = cur.fetchone()
+        current_note = note_row['notes'] if note_row and note_row['notes'] else ""
+        
+        new_note_part = f"Restored on {day_formatted}"
+        
+        if new_note_part not in current_note:
+            if current_note:
+                final_note = f"{current_note} | {new_note_part}"
+            else:
+                final_note = new_note_part
+                
+            cur.execute('UPDATE backups SET notes = ? WHERE timestamp = ?', 
+                        (final_note, target_timestamp))
+            con.commit()
+            
+        con.close()
 
-        # print(f'last row id = {old_timestamp}')
-        cur.execute(f'UPDATE backups SET notes = ? WHERE timestamp = ?', (f'Restored on {day_formatted}', old_timestamp))
-        con.commit()
-        print(f'>> {Fore.LIGHTCYAN_EX}BACKUP RESTORED{Fore.RESET} - [{restore_backup_path}]{Fore.RESET}')
+        # Clean up temp files
+        if os.path.exists(temp_backup_dir):
+            try:
+                shutil.rmtree(temp_backup_dir)
+            except Exception as e:
+                print(f'error deleting temp-backup: {e}')
+
+        print(f'>> {Fore.LIGHTCYAN_EX}BACKUP RESTORED{Fore.RESET} - [{restore_source_path}]{Fore.RESET}')
 
         remake_all_project_html_files()
-
 
         return redirect('/backups')
     else:

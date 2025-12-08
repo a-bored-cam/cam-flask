@@ -47,7 +47,7 @@
                 {% endif %}
             </form>
         </div>
-        <textarea class="edit-launch-input auto-update" id="l-{{ launch_metadata['launch_id'] }}-goal" style="margin-top: 15px; height: 40px; width: 300px; text-align: left;" placeholder="Launch Goal"></textarea>
+        <textarea class="edit-launch-input auto-update" id="l-{{ launch_metadata['launch_id'] }}-goal" style="margin-top: 15px; height: 40px; width: 300px; text-align: left;" placeholder="Launch Goal">{{ launch_metadata.goal }}</textarea>
         <form onsubmit="return confirm('Do you really want to delete this launch?');" action="/launches/edit/delete/{{ launch_metadata['launch_id'] }}" method="POST" style="padding: 12px">
             <button type="submit" name="delete-launch" id="delete-launch" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 213, 210);">Delete Launch</button>
         </form>
