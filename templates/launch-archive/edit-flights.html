@@ -17,13 +17,13 @@
         <a href="/launches?launch-id={{ launch_metadata.launch_id }}" class="edit-launch-input edit-launch-hover" style="text-decoration: none;">View Launch</a>
     </div>
     <div class="launch-info">
-        <div style="display: flex; flex-direction: row; align-items: center; gap: 15px;">
+        <div style="display: flex; flex-direction: row; align-items: center; gap: 15px; overflow-x: scroll; max-width: 90vw; padding: 0;">
             <label>Date:
                 <input type="date" value="{{ launch_metadata['date'] }}" id="l-{{ launch_metadata['launch_id'] }}-launch_date" class="edit-launch-input auto-update">
             </label>
             <label>
                 Location:
-                <select id="l-{{ launch_metadata['launch_id'] }}-location" class="edit-launch-input auto-update">
+                <select id="l-{{ launch_metadata['launch_id'] }}-location" class="edit-launch-input auto-update" style="height: 22.5px;">
                     {% if launch_metadata['location'] == 'millennium' %}
                         <option value="acton">School St. Fields (Acton)</option>
                         <option value="millennium" selected>Millennium Park (Boston)</option>
@@ -121,16 +121,16 @@
     </div>
 
 {% endfor %}
-<form action="/launches/edit/new" method="POST" enctype="multipart/form-data">
+<form action="/launches/edit/new" method="POST" enctype="multipart/form-data" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px 10px;">
     <input type="date" name="date" class=" edit-launch-input" value="{{ today }}"/>
-    <select name="location" class=" edit-launch-input">
+    <select name="location" class="edit-launch-input" style="height: 22.5px;">
         <option value="acton">School St. Fields (Acton)</option>
         <option value="millennium">Millennium Park (Boston)</option>
     </select>
     <input type="file" name="img_file" id="new-launch-img" accept=".jpg, .jpeg, .png" class="edit-launch-input" style="visibility: hidden; position: absolute;"/>
     <label for="new-launch-img" class="edit-launch-input edit-launch-hover needs-csv-data" style="display: inline-block;">Upload Image File</label>
 
-    <button type="submit" name="new-launch" id="new-launch" class=" edit-launch-input edit-launch-hover" style="margin-left: 12px;">Add Launch</button>
+    <button type="submit" name="new-launch" id="new-launch" class="edit-launch-input edit-launch-hover" style="background-color: rgb(210, 230, 250);">Add Launch</button>
 </form>
 {% endblock %}
 {% block scripts %}

@@ -129,8 +129,14 @@ async function changeDebug(input) {
         }
     } else {
         // This is the original logic for all other 'edit-input' elements
-        console.log("Standard input changed:", input.id);
-        console.log(input.value);
+        console.log("Standard input changed:", input.id, '- column name:', input.id.split('-')[3]);
+        if (input.id.split('-')[3] == 'has_demo') {
+            var val = input.checked
+        } else {
+            var val = input.value
+        }
+        console.log("Value:", val);
+
         try {
             const res = await fetch(window.location.origin + "/projects/edit/" + input.id + "/update", {
                 method: "POST",
@@ -138,7 +144,7 @@ async function changeDebug(input) {
                     "Content-Type": "application/json; charset=UTF-8"
                 },
                 body: JSON.stringify({
-                    "value": String(input.value).trim()
+                    "value": String(val).trim()
                 }),
                 credentials: "same-origin"
             });

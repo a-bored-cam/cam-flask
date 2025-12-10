@@ -37,9 +37,9 @@ ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
 ALLOWED_EBOOK_EXTENSIONS = {'.epub', '.mobi'}
 
-BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Library/Books', 'raspberry-pi': '/home/cam/Books/Library/Books'}
-TEMP_BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Temp', 'raspberry-pi': '/home/cam/Books/Temp'}
-METADATA_DIRS = {'camerons-air': '/Users/cam/Books/Metadata', 'raspberry-pi': '/home/cam/Books/Metadata'}
+BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Library/Books', 'Camerons-MacBook-Air': '/Users/cam/Books/Library/Books', 'raspberry-pi': '/home/cam/Books/Library/Books'}
+TEMP_BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Temp', 'Camerons-MacBook-Air': '/Users/cam/Books/Temp', 'raspberry-pi': '/home/cam/Books/Temp'}
+METADATA_DIRS = {'camerons-air': '/Users/cam/Books/Metadata', 'Camerons-MacBook-Air': '/Users/cam/Books/Metadata', 'raspberry-pi': '/home/cam/Books/Metadata'}
 
 host_name = gethostname().split('.')[0]
 
@@ -476,8 +476,10 @@ def serve_projects():
             'project_name': raw_project[3],
             'dir_name': raw_project[2],
             'project_desc': raw_project[4],
-            'date': datetime.strptime(raw_project[5], "%Y-%m-%d").strftime('%b %d, %Y')
+            'date': datetime.strptime(raw_project[5], "%Y-%m-%d").strftime('%b %d, %Y'),
+            'has_demo': raw_project[6]
         })
+
 
     print_public_page_visit('Projects', request.path)
     current_app.logger.info(f'Projects page loaded with {len(projects)} projects')
@@ -1075,7 +1077,8 @@ def serve_edit_projects_list():
                 'has_project_folder': has_project_folder,
                 'download_link': f'/projects/edit/{raw_project[2]}/download',
                 'date': raw_project[5],
-                'status': status
+                'status': status,
+                'has_demo': raw_project[6]
             })
 
         return render_template(os.path.join('projects', 'edit-projects-list.html'), title='Edit Projects', projects=projects)
@@ -1233,7 +1236,7 @@ def update_project(project_info):
             cur = con.cursor()
 
             # Only allow updating known columns to avoid SQL injection
-            allowed_cols = {'display_order', 'project_name', 'project_desc', 'date'}
+            allowed_cols = {'display_order', 'project_name', 'project_desc', 'date', 'has_demo'}
             if column_name not in allowed_cols:
                 # print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
@@ -2719,7 +2722,7 @@ def im_a_teapot():
 def pong():
     if request.headers.get('X-API-Key') != API_KEY and not is_logged_in():
         print_unauth('Ping endpoint access')
-        return jsonify({"error": "Unauthorized"}), 401
+        return abort(404)
     else:
         message = f'{Fore.LIGHTMAGENTA_EX}RECEIVED PING{Fore.RESET} - [{request.remote_addr}]{Fore.RESET}'
         print(message)

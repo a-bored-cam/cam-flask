@@ -30,7 +30,12 @@
                     <p>{{ project['project_desc'] }}</p>
                 </div>
             </div>
-            <a href="{{ project['view_link'] }}" class="view-project-link">View Project</a>
+            <div class="project-links-container">
+                {% if project['has_demo'] == 'true' %}
+                    <a href="{{ project['view_link'] }}/demo" class="view-project-link project-demo-link">View Demo</a>
+                {% endif %}
+                <a href="{{ project['view_link'] }}" class="view-project-link main-view-project-link">View Project Blog</a>
+            </div>
         </div>
         <img src="{{ project['view_link'] }}/thumbnail" class="project-thumbnail" style="width: 450px"/>
     </div>

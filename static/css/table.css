@@ -136,6 +136,8 @@ td input[type="file"]::file-selector-button, td input[type="file"] {
     border-bottom-color: #8F8F9D;
     border-style: solid;
     border-width: 1.4px !important;
+
+    font-weight: 500;
 }
 .edit-launch-hover {
     position: relative;

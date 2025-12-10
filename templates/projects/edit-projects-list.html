@@ -17,6 +17,7 @@
                 <th>Project Name</th>
                 <th>Description</th>
                 <th>Date</th>
+                <th>Demo</th>
                 <th></th>
                 <th></th>
                 <th></th>
@@ -31,8 +32,15 @@
                     <td style="font-size: 12px;">{{  project['project_id']  }}</td>
                     <td><input type="number" value="{{  project['display_order']  }}" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
                     <td><input type="text" value="{{  project['project_name']  }}" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_name" class="edit-launch-input auto-update" style="width: 120px;" pattern="[A-Za-z0-9\-_]*"/></td>
-                    <td><textarea id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_desc" class="edit-launch-input auto-update" rows="2" style="min-width: 500px; text-align: left;">{{  project['project_desc']  }}</textarea></td>
+                    <td><textarea id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_desc" class="edit-launch-input auto-update" rows="2" style="min-width: 450px; text-align: left;">{{  project['project_desc']  }}</textarea></td>
                     <td><input type="date" value="{{ project['date'] }}" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-date" class="edit-launch-input auto-update"></td>
+                    <td>
+                        {% if project.has_demo == 'true' %}
+                            <input type="checkbox" class="edit-launch-input auto-update" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-has_demo" checked>
+                        {% else %}
+                            <input type="checkbox" class="edit-launch-input auto-update" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-has_demo">
+                        {% endif %}
+                    </td>
                     <td>
                         {% if project['has_project_folder'] %}
                             <input type="file" name="project_files" id="p-{{ project['project_id'] }}-{{ project['dir_name'] }}-project_files" class="edit-launch-input auto-update has_img" style="visibility: hidden; position: absolute;" multiple="" directory="" webkitdirectory="" mozdirectory=""/>

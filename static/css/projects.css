@@ -87,22 +87,27 @@
     align-items: center;
     justify-content: center;
 
-    border-top-right-radius: var(--small-border-radius);
-    border-bottom-right-radius: var(--small-border-radius);
-    border-top-left-radius: var(--small-border-radius);
-    border-bottom-left-radius: var(--large-border-radius);
+    border-radius: var(--small-border-radius);
 
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
     background-size: 6px 6px;
 
     transition: background-color 0.1s;
     text-decoration: none;
+    flex-grow: 1;
+    flex-basis: 0px;
 }
 .view-project-link:hover {
     background-color: rgba(255, 255, 255, 0.116) !important;
 }
+.project-links-container {
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+}
 
 @media (min-width: 850px) {
+
 
     .project-container:nth-child(odd) {
         flex-direction: row-reverse;
@@ -117,11 +122,14 @@
         margin-left: var(--main-padding);
         margin-right: 10px;
     }
-    .project-container:nth-child(odd) .view-project-link {
-        border-top-right-radius: var(--small-border-radius);
+    .project-container:nth-child(odd) .main-view-project-link {
         border-bottom-right-radius: var(--large-border-radius);
-        border-top-left-radius: var(--small-border-radius);
-        border-bottom-left-radius: var(--small-border-radius);
+    }
+    .project-container:nth-child(even) .main-view-project-link {
+        border-bottom-left-radius: var(--large-border-radius);
+    }
+    .project-container:nth-child(even) .project-links-container {
+        flex-direction: row-reverse;
     }
 
     .project-container:nth-child(odd) .project-info {
@@ -176,15 +184,26 @@
         width: calc(100% - 10px);
         flex-grow: 1;
     }
+    .project-links-container {
+        flex-direction: column;
+    }
+    .project-container {
+        max-height: 450px;
+    }
+    
     .view-project-link {
+        flex-grow: unset;
+        flex-basis: unset;
+    }
+    .main-view-project-link {
         border-radius: 15px;
         border-top-left-radius: 10px;
         border-top-right-radius: 10px;
         flex-shrink: 0;
     }
     .project-container.projects-not-reviews {
-        border-bottom-left-radius: 30px;
-        border-bottom-right-radius: 30px;
+        border-bottom-left-radius: 35px;
+        border-bottom-right-radius: 35px;
     }
 }
 
