@@ -1641,7 +1641,7 @@ def serve_edit_books_list():
 @app.route('/reading/edit/update/<book_identifier>', methods=['POST'])
 def update_books_list(book_identifier):
     if is_logged_in():
-        con = sqlite3.connect('databases/book-list.db')
+        con = sqlite3.connect('book-list.db')
         cur = con.cursor()
         data = str(book_identifier)
         # print(data)
@@ -1972,7 +1972,7 @@ def get_all_book_data():
     Scans BOOKS_DIR for all book files and enriches them with metadata
     from either METADATA_DIR (KOReader) or the file itself (ebookmeta).
     """
-    con = sqlite3.connect('databases/book-list.db')
+    con = sqlite3.connect('book-list.db')
     cur = con.cursor()
         
     # 1. Build the map of all available KOReader metadata
@@ -2174,7 +2174,7 @@ def delete_book(book_filename):
         except Exception as e:
             print_error('Failed to delete eBook metadata', str(e), f'path={metadata_path}')
 
-        con = sqlite3.connect('databases/book-list.db')
+        con = sqlite3.connect('book-list.db')
         cur = con.cursor()
         try:
             res = cur.execute('DELETE FROM books WHERE identification=?', (book_filename.split('.')[0],))
