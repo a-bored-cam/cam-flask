@@ -148,4 +148,10 @@
         margin-top: 15px;
         border-bottom-left-radius: 15px;
     }
+    .now-reading .info-row:not(.page-progress) {
+        margin-left: 5px;
+    }
+    .now-reading h4 {
+        margin-left: 5px;
+    }
 }

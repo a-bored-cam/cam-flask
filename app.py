@@ -576,7 +576,7 @@ def serve_reading():
     ## print(books_sorted_final)
     print_public_page_visit('Reading', request.path)
     current_app.logger.info(f'Reading page loaded with {len(books_sorted_by_date)} books')
-    return render_template(os.path.join('reading', 'reading.html'), title='Edit eBooks', ebooks=books_sorted_by_date)
+    return render_template(os.path.join('reading', 'reading.html'), title='Library', ebooks=books_sorted_by_date)
 #endregion
 
 #region launches
@@ -1752,8 +1752,12 @@ def upload_book():
             final_save_path = os.path.join(BOOK_DIR, f'{id}.{ext}')
             
             if os.path.exists(final_save_path):
-                print_warning('Duplicate eBook file attempted upload', f'File already exists: {final_save_path}')
-                return jsonify({"error": "Bad Request: Conflicting (duplicate) file already exists"}), 409
+                try:
+                    os.remove(final_save_path)
+                    print_warning('Overwriting existing eBook file', f'Removed existing: {final_save_path}')
+                except Exception as e:
+                    print_error('Failed to remove existing eBook file before overwrite', str(e), final_save_path)
+                    return jsonify({"error": f"Failed to overwrite existing file: {str(e)}"}), 500
 
             os.rename(temp_save_path, final_save_path)
 
@@ -2151,14 +2155,20 @@ def delete_book(book_filename):
         # print('metadata path: ' + metadata_path)
 
         try:
-            os.remove(book_path)
-            print_file_deleted(book_filename, 'eBook File')
+            if os.path.exists(book_path):
+                os.remove(book_path)
+                print_file_deleted(book_filename, 'eBook File')
+            else:
+                print_warning('No eBook file to delete', f'path={book_path}')
         except Exception as e:
             print_error('Failed to delete eBook file', str(e), f'path={book_path}')
 
         try:
-            rmtree(metadata_path)
-            print_file_deleted(f'{book_filename}.sdr', 'eBook Metadata')
+            if os.path.exists(book_path):
+                rmtree(metadata_path)
+                print_file_deleted(f'{book_filename}.sdr', 'eBook Metadata')
+            else:
+                print_warning('No eBook metadata dir to delete', f'path={metadata_path}')
         except NotADirectoryError:
             pass
         except Exception as e:
@@ -2173,11 +2183,11 @@ def delete_book(book_filename):
         except Exception as e:
             print_error('Failed to delete book database entry', str(e), f'filename={book_filename}')
 
-        return redirect('/books/edit')
+        return redirect('/reading/edit')
 
     else:
         print_unauth('Delete book')
-        return redirect('/login?redirect-path=/books/edit')
+        return redirect('/login?redirect-path=/reading/edit')
 
 @app.route('/reading/edit/checkup', methods=['GET'])
 def daily_checkup():
@@ -2712,10 +2722,17 @@ def serve_review_image(review_id):
 
 @app.route('/teapot', methods=['GET'])
 def im_a_teapot():
-    message = f"{Fore.LIGHTMAGENTA_EX}I'M A TEAPOT!!{Fore.RESET}"
+    message = f"{Fore.LIGHTMAGENTA_EX}I'M A TEAPOT{Fore.RESET}"
     print(message)
     current_app.logger.info(message)
     return abort(418)
+
+@app.route('/legal', methods=['GET'])
+def legal():
+    message = f"{Fore.LIGHTMAGENTA_EX}LEGAL REASONS{Fore.RESET}"
+    print(message)
+    current_app.logger.info(message)
+    return abort(451)
 #endregion
 
 @app.route('/ping')
