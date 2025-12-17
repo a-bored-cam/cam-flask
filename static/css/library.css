@@ -86,6 +86,8 @@
 .page-progress {
     text-align: center;
     justify-self: flex-end;
+
+    flex-shrink: 0;
     
     position: relative;
     display: inline;

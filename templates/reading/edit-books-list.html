@@ -125,7 +125,7 @@
     <table>
         <thead>
             <tr class="cramped">
-                <th>Status</th>
+                <th style="width: 60px;">Status</th>
                 <th>Title</th>
                 <th>Author(s)</th>
                 <th>Added</th>
@@ -133,6 +133,8 @@
                 <th>Started</th>
                 <th>Finished</th>
                 <th style="min-width: 100px !important;">Rating</th>
+                <th></th>
+                <th></th>
                 <th></th>
             </tr>
         </thead>
@@ -152,7 +154,12 @@
                             <td>{{  book['status'] }}</td>
                         {% endif %}
 
-                        <td>{{  book['title']  }}</td>
+                        <td>
+                            <textarea   class="edit-launch-input auto-update"
+                                        id="t-{{ book['filename'] }}"
+                                        style="margin-top: 15px; height: 40px; width: 150px; text-align: center;"
+                                        placeholder="Book Title">{{ book.title }}</textarea>
+                        </td>
                         <td>{{  book['authors']  }}</td>
 
                         {% if book['metadata_source'] == 'koreader' %}
@@ -214,6 +221,9 @@
                         <td colspan="5">eBook has no metadata.</td>
                         {% endif %}
                         <td>
+                            <a href="/reading/edit/download/{{ book.filename_formatted_slash }}" style="text-decoration: none;" download><div style="background-color: rgb(210, 211, 250); width: 60px;" class="edit-launch-input edit-launch-hover">Download Book</div></a>
+                        </td>
+                        <td>
                             <form action="/reviews/edit/new-review" method="POST">
                                 <input type="hidden" name="display_order" value="0"/>
                                 <input type="hidden" name="content_title" value="{{ book.title }}"/>
@@ -222,13 +232,13 @@
                                 <input type="hidden" name="image_filename" value="{{ book.filename }}"/>
                                 
                                 
-                                <button type="submit" name="new-review" id="new-review" class="edit-launch-input edit-launch-hover" style="width: 95px; background-color: rgb(210, 230, 250);">Create Review</button>
+                                <button type="submit" name="new-review" id="new-review" class="edit-launch-input edit-launch-hover" style="width: 53px; background-color: rgb(210, 230, 250);">Create Review</button>
                             </form>
                         </td>   
 
                         <td>
                             <form onsubmit="return confirm('Do you really want to delete this ebook?');" action="/reading/edit/delete/{{ book['filename'] }}" method="POST">
-                                <button type="submit" name="delete-review" id="delete-review" class="edit-launch-input edit-launch-hover" style="width: 90px; background-color: rgb(250, 213, 210);">Delete eBook</button>
+                                <button type="submit" name="delete-review" id="delete-review" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 213, 210);">Delete eBook</button>
                             </form>
                         </td>                    
                 {% endif %}

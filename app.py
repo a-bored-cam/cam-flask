@@ -20,8 +20,9 @@ from PIL import Image, ImageOps
 from socket import gethostname
 import hmac
 from colorama import Fore
-# test comment for syncing
-# BUT THERES ANOTHER ONE THSI TIME AHFDAGHIDUJFA
+
+# source "/Users/cam/Documents/Other Stuff/cam-flask/myenv/bin/activate"
+# cam-flask % flask run --debug --host=0.0.0.0 
 
 login_info = {
                 'd81d9885a9e237bf0a1ffe5d67af9bd8a1a359352773edfe4f06b64408420bacea976d22132497ac27654378b0c777dd89748d187ecd0603cfa0efb9fc77922d': '95dafae2ad64548970631e6a1f1e29d0455d9ecc96ad546c78c0615d2dda60e3a6b1fc3a88896ba1b5dddaed9396a24cdb53cd3acb9bea491057092ce86ab9bb',
@@ -1636,7 +1637,7 @@ def serve_edit_books_list():
         return render_template(os.path.join('reading', 'edit-books-list.html'), title='Edit eBooks', ebooks=books_sorted_final)
     else:
         print_unauth('Access edit books')
-        return redirect('/login?redirect-path=books/edit')
+        return redirect('/login?redirect-path=reading/edit')
 
 @app.route('/reading/edit/update/<book_identifier>', methods=['POST'])
 def update_books_list(book_identifier):
@@ -1742,7 +1743,7 @@ def upload_book():
             id = str(meta.identifier).split(':')[-1]
 
             old_title = str(meta.title)
-            new_title = old_title.split('(')[0].strip()
+            new_title = old_title.split('(')[0].strip().strip()
             # print(f'old title: {meta.title}, new title: {new_title}')
 
             meta.title = new_title # type: ignore
@@ -2009,11 +2010,18 @@ def get_all_book_data():
                 metadata_entry = metadata_map.pop(book_filename)
                 data = metadata_entry['parsed_data']
                 
+                """
                 title = data.get('stats', {}).get('title') or \
                         data.get('doc_props', {}).get('title', 'Unknown Title')
                 
                 authors = data.get('stats', {}).get('authors') or \
                           data.get('doc_props', {}).get('authors', 'Unknown Author')
+
+                """
+                fallback_data = _get_fallback_metadata(server_book_path)
+                title = fallback_data['title']
+                authors = fallback_data['authors']
+
                 
                 summary = data.get('summary', {})
 
@@ -2072,11 +2080,11 @@ def get_all_book_data():
 
 
                 book_data = {
-                    'title': title,
-                    'authors': authors,
+                    'title': str(title).strip(),
+                    'authors': str(authors).replace('\\', ','),
                     'status': status,
                     'modified_date': modified_date,
-                    'progress_percent': round(progress_percent, 2),
+                    'progress_percent': round(progress_percent),
                     'progress_page': '{:,}'.format(round(progress_page)),
                     'page_count': '{:,}'.format(page_count),
                     'rating': rating,
@@ -2114,8 +2122,10 @@ def get_all_book_data():
                 book_data = fallback_data
 
             # Add the fields that are true for all cases
+            # print(book_data['title'])
             book_data['doc_path'] = server_book_path
             book_data['filename'] = book_filename
+            book_data['filename_formatted_slash'] = f'{book_filename.replace('.', '&&7&')}'
             # print(book_filename)
             final_book_list.append(book_data)
 
@@ -2733,6 +2743,19 @@ def legal():
     print(message)
     current_app.logger.info(message)
     return abort(451)
+
+@app.route('/reading/edit/download/<filename>', methods=['GET'])
+def download_book(filename):
+    if is_logged_in():
+        path = os.path.join(BOOK_DIR, str(filename).replace('&&7&', '.'))
+        print(path)
+        if os.path.exists(path):
+            return send_file(path)
+        else:
+            return abort(404)
+    else:
+        return abort(403)
+
 #endregion
 
 @app.route('/ping')
