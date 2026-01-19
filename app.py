@@ -307,7 +307,7 @@ def remake_all_project_html_files():
     projects = os.listdir('projects')
 
     for project_name in projects:
-        project_md_path = os.path.join('projects', project_name, 'project.md')
+        project_md_path = os.path.join('portfolio', 'projects', project_name, 'project.md')
         if project_md_path:
             md_to_html(project_name)
 
@@ -321,7 +321,7 @@ def md_to_html(project_name):
         html = markdown(replaced)
         # print(project_path)
         # print(os.path.join('templates', 'projects', 'project-html', f'{project_name}.html'))
-        output_dir = os.path.join('templates', 'projects', 'project-html')
+        output_dir = os.path.join('templates', 'portfolio', 'projects', 'project-html')
         try:
             os.makedirs(output_dir, exist_ok=True)
         except Exception as e:
@@ -1129,7 +1129,7 @@ def serve_edit_projects_list():
         for raw_project in raw_projects:
             # print(raw_project[2])
             has_project_folder = os.path.exists(os.path.join('projects', raw_project[2]))
-            has_md_file = os.path.exists(os.path.join('projects', raw_project[2], 'project.md'))
+            has_md_file = os.path.exists(os.path.join('portfolio', 'projects', raw_project[2], 'project.md'))
             has_content = has_project_folder and has_md_file
 
             is_visible = raw_project[1] != 0
