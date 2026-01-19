@@ -1,0 +1,87 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nav-page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+{% block display_title %}<h1>Rocketry</h1>{% endblock %}
+
+{% block content %}
+
+<div class="tab-container" style="margin-bottom: 60px;">
+    <a href="/launches" class="tab-link"><div class="tab">
+        <h3>Launch Archive</h3>
+        <p>
+            A comprehensive list of launches I've done, including flight data and other stats.
+        </p>
+    </div></a>
+</div>
+
+
+
+<div class="project-container reviews-not-projects"> 
+    <div class="project-info">
+        <div class="project-text">
+            <h3 style="margin-bottom: 5px;">Rocket Design & Simulation</h3>
+            <div class="scrollable-project-text">
+                <p style="margin: 0px;">
+                    To design and simulate my rockets, I primerily use a tool called <a href="https://openrocket.info/" target="_blank">OpenRocket</a>. 
+                    Generally, I create an inital design based on my mental idea of what the rocket should look like, making up most of the dimensions as I go.
+                    Then, I adjust the length, weight distribution, and fin shape/size to get the stability to a good point.
+                    After this, I start to fine-tune the rocket, optimizing for apogee or something else, while keeping stability high and the ground hit velocity low, to ensure a smooth flight.
+                </p>
+            </div>
+        </div>
+    </div>
+    <img src="/other-images/rocket-sim" class="project-thumbnail" style="width: 318px; height: 318px;"/>
+</div>
+
+<div class="project-container reviews-not-projects"> 
+    <div class="project-info">
+        <div class="project-text">
+            <h3 style="margin-bottom: 5px;">3D Modeling & Building</h3>
+            <div class="scrollable-project-text">
+                <p style="margin: 0px;">
+                    Once the rocket is fully planned out in OpenRocket, I can move on to creating a 3D model of any custom components.
+                    Autodesk Fusion is my go-to CAD software, and it is where I do all of my rocketry designs.
+                    For most of my rockets, the nosecone, any couplers/shoulders, and the fins and fin can are all 3D printed.
+                    This allows for a lot of customization in my rockets, allowing for easy iterations and small adjustments.
+                    I use my Bambu Lab P1S to print these parts, generally with PLA (specifically Bambu's PLA Tough+ at the moment).
+                    I assemble printed and non-printed parts (like body tubes) using two-part epoxy most of the time.
+                    I have used both a launch rod and a launch rail (mainly for ARC), and use my custom-built <a href="/projects/launch_controller">launch controller</a> at launches.
+                </p>
+            </div>
+        </div>
+    </div>
+    <img src="/other-images/rocket-build" class="project-thumbnail" style="width: 318px; height: 318px;"/>
+</div>
+
+<div class="project-container reviews-not-projects"> 
+    <div class="project-info">
+        <div class="project-text">
+            <h3 style="margin-bottom: 5px;">Avionics</h3>
+            <div class="scrollable-project-text">
+                <p style="margin: 0px;">
+                    I've only done a little work with launch computers so far, mainly for logging accelerometer and altimiter data. 
+                    My current electronics package uses an Adafruit Feather ESP32 S2, along with a Datalogger Featherwing for use with a SD card. I use the BMP390 altimiter, but am planning to upgrade to the 581 when I get an order in next. 
+                    They run custom C++, which was heavily adapted from some of <a href="https://aurenamster.com/rocketry" target="_blank">Auren's</a> code. 
+                    I have also created a GUI to interface with these electronics using Python, and am planning on adapting it to support telemetry when I have time to do so. 
+                </p>
+            </div>
+        </div>
+    </div>
+    <img src="/other-images/rocket-avionics" class="project-thumbnail" style="width: 318px; height: 318px;"/>
+</div>
+<script>
+    window.onload = function () {
+        elements = document.querySelectorAll('.project-thumbnail')
+        for (i = 0; i < elements.length; i++) {
+            console.log(elements[i])
+            elements[i].style.width = 'unset'
+            elements[i].style.height = 'unset'
+            
+        }
+    }
+</script>
+
+{% endblock %}

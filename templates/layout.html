@@ -20,6 +20,7 @@
         <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
         {% endblock %}
         {% block extrahead %}{% endblock %}
+
     </head>
     
     <body style="background-color: rgb(12, 12, 12)">
@@ -29,7 +30,7 @@
             <div class="nav-bar-container" role="navigation" aria-label="Main navigation">
                 <div class="nav-bar">
                     <div class="nav-left">
-                        <div class="nav-item-container nav-home"><a href="/" class="nav-link active"><div class="nav-item">home</div></a></div>
+                        <div class="nav-item-container nav-home"><a href="/" class="nav-link active"><div class="nav-item">cam ellinor</div></a></div>
                         <a class="back-button" id="back-button" aria-label="Back" style="background-color: transparent;">
                             <span class="material-symbols-outlined back-icon">chevron_backward</span>
                         </a>
@@ -39,18 +40,20 @@
                             <span class="material-symbols-outlined menu-icon" style="transform: rotateY(0deg) scaleX(-1);">sort</span>
                             <span class="material-symbols-outlined close-icon" style="transform: rotateY(180deg);">close</span>
                         </button>
+
                         <div class="nav-items" id="nav-items">
                             <div class="nav-item-container"><a href="/projects" class="nav-link"><div class="nav-item">projects</div></a></div>
-                            <div class="nav-item-container"><a href="/launches" class="nav-link"><div class="nav-item">launch archive</div></a></div>
-                            <div class="nav-item-container"><a href="/reviews" class="nav-link"><div class="nav-item">reviews</div></a></div>
-                            <div class="nav-item-container"><a href="/reading" class="nav-link"><div class="nav-item">reading</div></a></div>
+                            <div class="nav-item-container"><a href="/rocketry" class="nav-link"><div class="nav-item">rocketry</div></a></div>
+                            <div class="nav-item-container"><a href="/photography" class="nav-link"><div class="nav-item">photography</div></a></div>
+                            <div class="nav-item-container"><a href="/other" class="nav-link"><div class="nav-item">other</div></a></div>
                         </div>
+
                         <div class="dropdown-menu" id="dropdown-menu" style="transform: translateX(100%)">
                             <div class="dropdown-item"><a href="/" class="d-nav-link active">home</a></div>
                             <div class="dropdown-item"><a href="/projects" class="d-nav-link">projects</a></div>
-                            <div class="dropdown-item"><a href="/launches" class="d-nav-link">launch archive</a></div>
-                            <div class="dropdown-item"><a href="/reviews" class="d-nav-link">reviews</a></div>
-                            <div class="dropdown-item"><a href="/reading" class="d-nav-link">reading</a></div>
+                            <div class="dropdown-item"><a href="/rocketry" class="d-nav-link">rocketry</a></div>
+                            <div class="dropdown-item"><a href="/photography" class="d-nav-link">photography</a></div>
+                            <div class="dropdown-item"><a href="/other" class="d-nav-link">other</a></div>
                         </div>
                     </div>
                 </div>
@@ -74,7 +77,7 @@
                 <div class="footer" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
                     <div class="footer-main-container">
                         <h3 class="footer-email-link">Email me at <a href="mailto:cameron.ellinor7@gmail.com">cameron.ellinor7@gmail.com</a></h3>
-                        <h4 class="footer-copy-label">&copy; 2025 Cameron Ellinor. All rights reserved.</h4>
+                        <h4 class="footer-copy-label">&copy; 2025-26 Cameron Ellinor. All rights reserved.</h4>
                     </div>
                     <a class="footer-login-link" id="footer-login-link" href="#"><div class="footer-login-container" id="footer-login-container">
                         <h4 class="log-link-text"><span class="log-text-span" id="log-text-span">Log In</span></h4>

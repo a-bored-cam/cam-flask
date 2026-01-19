@@ -1,0 +1,39 @@
+.photography-images .image-info {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: start;
+    justify-content: start;
+    gap: 2px;
+    flex-direction: column;
+}
+
+.photography-images .image-info h5 {
+    margin: 0;
+}
+
+.photography-images .image-info p {
+    margin: 0;
+    font-size: .9em;
+    color: rgb(218, 218, 218);
+}
+
+.photography-images .collection-selector {
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: start;
+    align-items: start;
+    text-align: left;
+}
+
+.photography-images .collection-selector .collection-selection-container {
+    width: 50%;
+    margin: 0;
+    padding: 0;
+}
+
+.id-darker {
+    color:rgb(126, 126, 126);   
+}

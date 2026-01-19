@@ -54,7 +54,8 @@
             if (window.location.pathname == '/launches' || 
                 window.location.pathname == '/projects' || 
                 window.location.pathname == '/reviews'  || 
-                window.location.pathname == '/reading') {
+                window.location.pathname == '/reading'  || 
+                window.location.pathname == '/photography') {
                 footerEditLink.style.visibility = 'visible';
             }
         } else {

@@ -1,0 +1,31 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nav-page.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="tab-container">
+    <a href="/projects" class="tab-link"><div class="tab">
+        <h3>Projects</h3>
+        <p>
+            Development blogs from some of my projects, ranging from coding and electronics to 3D printing and modeling.
+        </p>
+    </div></a>
+
+    <a href="/rocketry" class="tab-link"><div class="tab">
+        <h3>Rocketry</h3>
+        <p>
+            A page that follows my rocketry adventures, from the rockets themselves and avionics to a personal launch archive.
+        </p>
+    </div></a>
+
+    <a href="/photography" class="tab-link"><div class="tab">
+        <h3>Photography</h3>
+        <p>
+            Some of the cooler photos I've taken, including both drone shots and more traditional pictures.
+        </p>
+    </div></a>
+</div>
+
+{% endblock %}

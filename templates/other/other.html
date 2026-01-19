@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nav-page.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="tab-container">
+    <a href="/reading" class="tab-link"><div class="tab">
+        <h3>Reading</h3>
+        <p>
+            A reading log of books I've completed and am actively reading. Progress and page counts are automatically synced to my kindle.
+        </p>
+    </div></a>
+
+    <a href="/reviews" class="tab-link"><div class="tab">
+        <h3>Reviews</h3>
+        <p>
+            Some brief reccomendations of books, movies, and shows that I enjoyed. Mainly sci-fi, although I try to branch out ocasionally.
+        </p>
+    </div></a>
+</div>
+
+{% endblock %}

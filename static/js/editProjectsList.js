@@ -40,7 +40,7 @@ function checkStatus(input) {
                     status_element.innerHTML = 'Okay'
                     status_element.style.color = 'rgb(172, 232, 180)'
                 } else {
-                    status_element.innerHTML = 'Missing Image'
+                    status_element.innerHTML = 'Missing Files'
                     status_element.style.color = 'rgb(232, 201, 172)'
                 }
             } else {

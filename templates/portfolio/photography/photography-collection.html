@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/photography-collection.css') }}">
+{% endblock %}
+
+{% block display_title %}<h1>{{ title }}</h1>{% endblock %}
+
+{% block content %}
+<p style="margin: 0 0 1rem 0;"><i>Click to view a specific photo</i></p>
+
+<div class="photography-image-container">
+    {% for image in images %}
+        <div class="image-container">
+            <img 
+                src="/photography/raw-image/{{ image[0] }}" 
+                data-full-src="/photography/raw-image/{{ image[0] }}/full-qual"
+                alt="Photography collection item"
+                loading="lazy"
+                class="gallery-img"
+            >
+        </div>
+    {% endfor %}
+</div>
+
+<div id="lightbox" class="lightbox">
+    <div class="close-btn">
+        <span class="material-symbols-outlined">close</span>
+    </div>
+    <div class="lightbox-content-wrapper">
+        <img class="lightbox-image" src="" alt="Full quality preview">
+        <div class="loading-indicator"><p>Loading full quality...</p></div>
+    </div>
+</div>
+
+<script>
+    // Simple Vanilla JS for Lightbox
+    document.addEventListener('DOMContentLoaded', () => {
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = lightbox.querySelector('.lightbox-image');
+        const loader = lightbox.querySelector('.loading-indicator');
+        const images = document.querySelectorAll('.gallery-img');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // Open Lightbox
+        images.forEach(img => {
+            img.addEventListener('click', () => {
+                const currentSrc = img.getAttribute('src'); // The 2000px cached version
+                const fullSrc = img.getAttribute('data-full-src'); // The 6k version
+
+                // 1. Show Lightbox
+                lightbox.classList.add('active');
+                loader.style.display = 'block';
+
+                // 2. Immediately show the lower res version (Instant feel)
+                lightboxImg.src = currentSrc;
+
+                // 3. Create a new image object to fetch the 6k version in background
+                const fullResLoader = new Image();
+                fullResLoader.src = fullSrc;
+                
+                fullResLoader.onload = () => {
+                    // 4. Once 6k is ready, swap it in and hide loader
+                    lightboxImg.src = fullSrc;
+                    loader.style.display = 'none';
+                };
+            });
+        });
+
+        // Close Lightbox (Click X or Background)
+        const closeLightbox = (e) => {
+            if (e.target !== lightboxImg) {
+                lightbox.classList.remove('active');
+                lightboxImg.src = ''; // Clear src to prevent old image flashing on next open
+            }
+        };
+
+        closeBtn.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', closeLightbox);
+    });
+</script>
+{% endblock %}

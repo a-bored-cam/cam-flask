@@ -17,6 +17,7 @@ from shutil import rmtree, make_archive
 from slpp import slpp as lua
 import ebookmeta
 from PIL import Image, ImageOps
+from PIL.ExifTags import TAGS
 from socket import gethostname
 import hmac
 from colorama import Fore
@@ -34,19 +35,25 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 * 2 # 200 MB files
 
 # --- File Type and Directory Configuration ---
-ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'}
+ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
 ALLOWED_EBOOK_EXTENSIONS = {'.epub', '.mobi'}
 
-BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Library/Books', 'Camerons-MacBook-Air': '/Users/cam/Books/Library/Books', 'raspberry-pi': '/home/cam/Books/Library/Books'}
-TEMP_BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Temp', 'Camerons-MacBook-Air': '/Users/cam/Books/Temp', 'raspberry-pi': '/home/cam/Books/Temp'}
-METADATA_DIRS = {'camerons-air': '/Users/cam/Books/Metadata', 'Camerons-MacBook-Air': '/Users/cam/Books/Metadata', 'raspberry-pi': '/home/cam/Books/Metadata'}
+BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Library/Books', 'raspberry-pi': '/home/cam/Books/Library/Books'}
+TEMP_BOOK_DIRS = {'camerons-air': '/Users/cam/Books/Temp', 'raspberry-pi': '/home/cam/Books/Temp'}
+METADATA_DIRS = {'camerons-air': '/Users/cam/Books/Metadata', 'raspberry-pi': '/home/cam/Books/Metadata'}
+IMAGE_DIRS = {'camerons-air': '/Users/cam/Documents/Website Images', 'raspberry-pi': '/home/cam/Images'}
+
 
 host_name = gethostname().split('.')[0]
+
+if host_name != 'raspberry-pi':
+    host_name = 'camerons-air'
 
 BOOK_DIR = BOOK_DIRS[host_name]
 TEMP_BOOK_DIR = TEMP_BOOK_DIRS[host_name]
 METADATA_DIR = METADATA_DIRS[host_name]
+IMAGE_DIR = IMAGE_DIRS[host_name]
 
 
 COVER_CACHE_DIR = "cover-cache"
@@ -156,7 +163,43 @@ def print_backup(action, details=""):
     message += f'{Fore.RESET}'
     current_app.logger.info(message)
 
+def format_shutter_speed(speed_val):
+    """
+    Converts a float exposure time (0.004) into a photography string (1/250).
+    Handles fractions, seconds ("), and minutes (').
+    """
+    if not speed_val:
+        return None
 
+    try:
+        val = float(speed_val)
+    except (ValueError, TypeError):
+        # If it's already a string or weird format, return as is
+        return str(speed_val)
+
+    # CASE 1: Sub-second (Standard 1/xxx)
+    if val < 1:
+        # We round the denominator to clean up floating point math 
+        # (e.g. 1/60 might be 0.01666666)
+        denominator = int(round(1.0 / val))
+        return f"1/{denominator}"
+    
+    # CASE 2: 1 to 59 seconds (Standard 5")
+    elif val < 60:
+        # Use is_integer() to drop .0 for whole numbers
+        if val.is_integer():
+            return f"{int(val)}\""
+        # Keep one decimal place for things like 1.6" or 2.5"
+        return f"{round(val, 1)}\""
+        
+    # CASE 3: Minutes (Standard 2' 5")
+    else:
+        m = int(val // 60)
+        s = int(val % 60)
+        # If exactly on the minute mark (e.g. 5 mins)
+        if s == 0:
+            return f"{m}'"
+        return f"{m}' {s}\""
 
 def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), quality=85):
     """
@@ -193,7 +236,8 @@ def optimize_and_save_image(image_input, target_path, max_size=(2000, 2000), qua
         img = img.convert('RGBA')
 
     # 4. Resize (Thumbnail respects aspect ratio, only shrinks)
-    img.thumbnail(max_size, Image.Resampling.LANCZOS)
+    if not max_size == False:
+        img.thumbnail(max_size, Image.Resampling.LANCZOS)
 
     # 5. Construct the new file path with .webp extension
     # Remove any existing extension from the target path
@@ -334,6 +378,35 @@ def serve_index():
     print_public_page_visit('Home', request.path)
     return render_template('index.html', title='Home', show_gradient=True, is_logged_in=is_logged_in())
 
+
+@app.route('/rocketry', methods=['GET'])
+def serve_rocketry():
+    return render_template(os.path.join('portfolio', 'rocketry', 'rocketry.html'), title='Rocketry')
+
+
+@app.route('/other', methods=['GET'])
+def serve_other():
+    return render_template(os.path.join('other', 'other.html'), title='Other')
+
+@app.route('/portfolio', methods=['GET'])
+def serve_portfolio():
+    return render_template(os.path.join('portfolio', 'portfolio.html'), title='Portfolio')
+
+
+@app.route('/projects/<project_disp_name>/demo', methods=['GET'])
+def serve_project_demo(project_disp_name):
+    con = sqlite3.connect('databases/project-list.db')
+    cur = con.cursor()
+
+    res = cur.execute('SELECT project_name FROM projects WHERE dir_name=?', (project_disp_name,))
+
+    title = res.fetchall()[0][0]
+
+
+    return render_template(os.path.join('portfolio', 'projects', 'demos', f'{project_disp_name}.html'), title=f'{title} Demo')
+
+
+
 @app.route('/launches', methods=['GET'])
 def serve_launches():
     con = sqlite3.connect('databases/launch-archive.db')
@@ -381,7 +454,7 @@ def serve_launches():
         for launch in launches:
             del launch['date_obj']
         print_public_page_visit('Launch Archive (Launches)', request.path)
-        return render_template(os.path.join('launch-archive', 'launches.html'), title='Launch Archive', launches=launches)
+        return render_template(os.path.join('portfolio', 'launch-archive', 'launches.html'), title='Launch Archive', launches=launches)
     
 
     else:
@@ -426,7 +499,7 @@ def serve_launches():
             # print(raw_flights)
         print_public_page_visit(f'Viewing Launch (id: {launch_id})', request.path)
         if not raw_flights:
-            return render_template(os.path.join('launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
+            return render_template(os.path.join('portfolio', 'launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
         
         flights = []
         for raw_flight in raw_flights:
@@ -453,7 +526,7 @@ def serve_launches():
         for flight in flights:
             del flight['time_obj']
 
-        return render_template(os.path.join('launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
+        return render_template(os.path.join('portfolio', 'launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
 
 @app.route('/projects', methods=['GET'])
 def serve_projects():
@@ -484,7 +557,7 @@ def serve_projects():
 
     print_public_page_visit('Projects', request.path)
     current_app.logger.info(f'Projects page loaded with {len(projects)} projects')
-    return render_template(os.path.join('projects', 'projects.html'), title='Projects', projects=projects)
+    return render_template(os.path.join('portfolio', 'projects', 'projects.html'), title='Projects', projects=projects)
 
 @app.route('/projects/<dir_name>', methods=['GET'])
 def serve_project(dir_name):
@@ -513,7 +586,7 @@ def serve_project(dir_name):
         print_info('Generating project HTML on first visit', f'Project: {project["project_name"]}')
         md_to_html(dir_name)
     print_public_page_visit(f'Project ({project["project_name"]})', request.path)
-    return render_template(os.path.join('projects', 'project.html'), dir_name=dir_name, title=project['project_name'], project=project)
+    return render_template(os.path.join('portfolio', 'projects', 'project.html'), dir_name=dir_name, title=project['project_name'], project=project)
 
 @app.route('/reviews', methods=['GET'])
 def serve_reviews():
@@ -539,7 +612,7 @@ def serve_reviews():
         })
     print_public_page_visit('Reviews', request.path)
     current_app.logger.info(f'Reviews page loaded with {len(reviews)} reviews')
-    return render_template(os.path.join('reviews', 'reviews.html'), title='Reviews', reviews=reviews)
+    return render_template(os.path.join('other', 'reviews', 'reviews.html'), title='Reviews', reviews=reviews)
 
 @app.route('/reading', methods=['GET'])
 def serve_reading():
@@ -577,7 +650,7 @@ def serve_reading():
     ## print(books_sorted_final)
     print_public_page_visit('Reading', request.path)
     current_app.logger.info(f'Reading page loaded with {len(books_sorted_by_date)} books')
-    return render_template(os.path.join('reading', 'reading.html'), title='Library', ebooks=books_sorted_by_date)
+    return render_template(os.path.join('other', 'reading', 'reading.html'), title='Library', ebooks=books_sorted_by_date)
 #endregion
 
 #region launches
@@ -1082,7 +1155,7 @@ def serve_edit_projects_list():
                 'has_demo': raw_project[6]
             })
 
-        return render_template(os.path.join('projects', 'edit-projects-list.html'), title='Edit Projects', projects=projects)
+        return render_template(os.path.join('portfolio', 'projects', 'edit-projects-list.html'), title='Edit Projects', projects=projects)
     else:
         print_unauth('Access edit projects')
         return redirect('/login?redirect-path=projects/edit')
@@ -1329,6 +1402,502 @@ def add_project():
     return redirect('/login?redirect-path=/projects/edit')
 #endregion
 
+#region photography
+@app.route('/photography', methods=['GET'])
+def serve_photography():
+    con = sqlite3.connect('databases/photography.db')
+    cur = con.cursor()
+
+    res = cur.execute('SELECT * FROM collections')
+
+    raw_collections = res.fetchall()
+
+    collections = []
+
+    for collection in raw_collections:
+        if collection[1] != 0:
+            collections.append([
+                collection[0],
+                collection[1],
+                collection[2],
+                collection[3],
+                collection[4]])
+    print(collections)
+
+    return render_template(os.path.join('portfolio', 'photography', 'photography.html'), collections=collections, title='Photography')
+
+
+@app.route('/photography/<collection_id>', methods=['GET'])
+def serve_photography_collection(collection_id):
+    con = sqlite3.connect('databases/photography.db')
+    cur = con.cursor()
+
+    res = cur.execute('SELECT * FROM collections WHERE collection_id=?', (collection_id,))
+
+    raw_collection = res.fetchall()[0]
+
+    print(raw_collection)
+
+    collection_title = raw_collection[3]
+    print(collection_title)
+
+    res = cur.execute('SELECT image_id FROM collection_images WHERE collection_id=?', (collection_id,))
+
+    images = res.fetchall()
+
+    print(images)
+
+
+    return render_template(os.path.join('portfolio', 'photography', 'photography-collection.html'), images=images, title=collection_title)
+
+
+
+@app.route('/photography/edit', methods=['GET'])
+def serve_edit_photography():
+    if is_logged_in:
+        con = sqlite3.connect('databases/photography.db')
+        cur = con.cursor()
+
+        res = cur.execute('SELECT * FROM collections')
+
+        raw_collections = res.fetchall()
+
+        collections = []
+
+        for collection in raw_collections:
+            collections.append([
+                collection[0],
+                collection[1],
+                collection[2],
+                collection[3],
+                collection[4],
+                0
+                ])
+        print(collections)
+
+        res = cur.execute('SELECT * FROM images')
+
+        raw_images = res.fetchall()
+        images = []
+
+        for i, image in enumerate(raw_images):
+            res = cur.execute('SELECT collection_id FROM collection_images WHERE image_id=?', (image[0],))
+            raw_collection_images = res.fetchall()
+
+            current_collections = []
+            for collection in raw_collection_images:
+                current_collections.append(collection[0])
+                print(f'image {image[0]} has collection {collection[0]}')
+                for actual_collection in collections:
+                    print(f'ac {actual_collection}     c imgs {collection}')
+                    if actual_collection[0] == collection[0]:
+                        print('hit')
+                        actual_collection[5] += 1
+
+            
+            print(current_collections)
+
+            images.append({
+                'id': image[0],
+                'datetime': datetime.strptime(image[1], '%Y-%m-%d %H:%M:%S').strftime('%b %d, %Y %I:%M:%S %p'),
+                'res': f'{image[2]}x{image[3]}',
+                'size': format_bytes(image[4], 1),
+                'has_cam_info': True if image[5] else False,
+                'camera_model': image[5],
+                'focal_length': image[6],
+                'aperture': round(image[7], 1) if image[7] else None,
+                'shutter_speed': format_shutter_speed(image[8]),
+                'ISO': image[9],
+                'lens': image[10],
+                'current_collections': current_collections
+            })
+            
+
+        
+        print(raw_images)
+
+        return render_template(os.path.join('portfolio', 'photography', 'edit-photography.html'), images=images, collections=collections, title='Edit Photography')
+        
+    else:
+        return redirect('/login?redirect-path=/photography/edit')
+
+
+@app.route('/photography/edit/update/<collection_info>', methods=['POST'])
+def update_collections(collection_info):
+    """
+    Handles file uploads for a specific project based on the project_info string.
+    """
+    if is_logged_in():
+        
+        try:
+            # 1. Parse the project_info string
+            # Expected format: p-{project_id}-{project_dir_name}-{column_name}
+            info = str(collection_info).split('-')
+            
+            # Ensure the ID format is correct before unpacking
+            if len(info) != 3:
+                # print(info)
+                # print(len(info))
+                return jsonify({
+                    "error": "Invalid review_info format",
+                    "info_received": collection_info
+                }), 400
+
+            mode = info[0]
+            id = info[1]
+
+            column_name = info[2]
+
+
+            # print(f"Mode: {mode}, ID: {review_id}, Column: {column_name}")
+
+        except Exception as e:
+            return jsonify({
+                "error": "Failed to parse project_info",
+                "details": str(e)
+            }), 400
+        
+        try:
+            value = request.get_json(force=True)
+        except Exception:
+            raw = request.get_data(as_text=True)
+            try:
+                value = json.loads(raw) if raw else {}
+            except Exception:
+                return 'Invalid JSON data', 400
+        
+        try:
+            new_value = value.get('value', None)
+        except Exception:
+            return 'Invalid JSON data', 400
+
+
+        if mode == 'c':
+            # 2. Check if this request is for project_files
+
+            con = sqlite3.connect('databases/photography.db')
+            cur = con.cursor()
+
+            print(value)
+
+            # Only allow updating known columns to avoid SQL injection
+            allowed_cols = {'display_order', 'collection_title', 'collection_type', 'thumbnail_image_id'}
+            if column_name not in allowed_cols:
+                # print(f'Attempt to update invalid column: {column_name}')
+                return jsonify({"error": "Invalid column"}), 400
+
+
+            try:
+                print(f'{id} is id,  {column_name} is column name, {new_value} is val')
+                res = cur.execute(f'UPDATE collections SET {column_name} = ? WHERE collection_id = ?', (new_value, id))
+                con.commit()
+                print_update_db('Photography (Collections)', column_name)
+                # print(res)
+                # Optional: check if any row was actually updated
+                if res.rowcount == 0:
+                    # print(f'No flight with review_id={review_id} found to update')
+                    return jsonify({"error": "Collection ID not found"}), 404
+                return jsonify({
+                    "message": f"Column '{column_name}' uploaded successfully!",
+                    "column_name": column_name.replace('_', ' ').capitalize()
+                }), 200
+            except Exception as e:
+                # print('DB update error:', e)
+                return jsonify({"error": f"Database update error: {e}"}), 500
+            finally:
+                con.close()
+        elif mode == 'ic':
+            con = sqlite3.connect('databases/photography.db')
+            cur = con.cursor()
+
+            image_id = id
+            collection_id = column_name
+
+            print(f'{image_id} is image id,  {collection_id} is collection id, {new_value} is val')
+            if new_value == 'true':
+                try:
+                    res = cur.execute('INSERT INTO collection_images (image_id, collection_id) VALUES (?, ?)', (image_id, collection_id))
+                    con.commit()
+                    print_update_db('Photography (Collections)', column_name)
+                    # print(res)
+                    # Optional: check if any row was actually updated
+                    return jsonify({
+                        "message": f"Connection added successfully!",
+                        "column_name": 'Connections'
+                    }), 200
+                except Exception as e:
+                    # print('DB update error:', e)
+                    return jsonify({"error": f"Database update error: {e}"}), 500
+                finally:
+                    con.close()
+            elif new_value == 'false':
+                try:
+                    res = cur.execute('DELETE FROM collection_images WHERE collection_id=? AND image_id=?', (collection_id, image_id))
+                    con.commit()
+                    print_update_db('Photography (Collections)', column_name)
+                    # print(res)
+                    # Optional: check if any row was actually updated
+                    return jsonify({
+                        "message": f"Connection deleted successfully!",
+                        "column_name": 'Connections'
+                    }), 200
+                except Exception as e:
+                    # print('DB update error:', e)
+                    return jsonify({"error": f"Database update error: {e}"}), 500
+                finally:
+                    con.close()
+            else:
+                return jsonify({"error": f"Not a valid checkbox value ({new_value})"}), 400
+
+        else:
+            return jsonify({"error": f"Not a valid mode ({mode})"}), 400
+
+
+    else:
+        return jsonify({"error": "Unauthorized"}), 401
+
+@app.route('/photography/edit/new/collections', methods=['POST'])
+def add_collection():
+    if is_logged_in():
+        form = request.form
+        try:
+            display_order = form.get('display_order')
+            collection_title = form.get('collection_title')
+            thumbnail_image_id = form.get('thumbnail_image_id')
+
+        except Exception as e:
+            return redirect('/photography/edit')
+        
+        # print('User wants to create review')
+
+        # print(f'book img path: {book_img_path}')
+
+        con = sqlite3.connect('databases/photography.db')
+        cur = con.cursor()
+        try:
+            res = cur.execute('INSERT INTO collections (display_order, collection_title, thumbnail_image_id) VALUES (?, ?, ?)', (display_order, collection_title, thumbnail_image_id))
+            con.commit()
+            print_update_db('Photography', 'Created collection')
+        except Exception as e:
+            print(f'DB update error: {e}')
+            return redirect('/photography/edit')
+        
+        review_id = res.lastrowid
+
+        return redirect('/photography/edit')
+    print_unauth('Add collection')
+    return redirect('/login?redirect-path=/photography/edit')
+
+@app.route('/photography/edit/delete/collections/<collection_id>', methods=['POST'])
+def delete_collection(collection_id):
+    if is_logged_in():
+        # print('User wants to delete review: ', review_id)
+        con = sqlite3.connect('databases/photography.db')
+        cur = con.cursor()
+        try:
+            res = cur.execute('DELETE FROM collections WHERE collection_id=?', (collection_id,))
+            con.commit()
+            print_update_db('Photography (Collections)', f'Collection {collection_id} deleted')
+        except Exception as e:
+            # print('exception: ' + str(e))
+            return redirect('/photography/edit')
+        
+        try:
+            os.remove(os.path.join(IMAGE_DIR, f'{collection_id}.webp'))
+            os.remove(os.path.join(IMAGE_DIR, f'{collection_id}_full-qual.webp'))
+        except Exception as e:
+            print('')
+            return redirect('/photography/edit')
+
+        return redirect('/photography/edit')
+    print_unauth('Delete collection')
+    return redirect('/login?redirect-path=/photography/edit')
+
+@app.route('/photography/edit/delete/images/<image_id>', methods=['POST'])
+def delete_image(image_id):
+    if is_logged_in():
+        # print('User wants to delete review: ', review_id)
+        con = sqlite3.connect('databases/photography.db')
+        cur = con.cursor()
+        try:
+            res = cur.execute('DELETE FROM images WHERE image_id=?', (image_id,))
+            con.commit()
+            print_update_db('Photography (Collections)', f'Collection {image_id} deleted')
+        except Exception as e:
+            # print('exception: ' + str(e))
+            return redirect('/photography/edit')
+        
+        try:
+            os.remove(os.path.join(IMAGE_DIR, f'{image_id}.webp'))
+            os.remove(os.path.join(IMAGE_DIR, f'{image_id}_full-qual.webp'))
+        except Exception as e:
+            print('')
+            return redirect('/photography/edit')
+
+        return redirect('/photography/edit')
+    print_unauth('Delete photo')
+    return redirect('/login?redirect-path=/photography/edit')
+
+# Standard EXIF Tag IDs
+TAG_MODEL = 272 
+TAG_DATETIME = 306
+TAG_EXIF_OFFSET = 34665 # Pointer to the SubIFD where ISO/Aperture live
+
+# SubIFD Tag IDs
+TAG_EXPTIME = 33434     # Shutter Speed
+TAG_FNUMBER = 33437     # Aperture
+TAG_ISO = 34855         # ISO
+TAG_DATETIME_ORIG = 36867
+TAG_FOCAL_LENGTH = 37386
+TAG_LENS_MODEL = 42036
+
+@app.route('/photography/edit/upload', methods=['POST'])
+def upload_img():
+    if is_logged_in():
+        files = request.files
+
+        if not files:
+            return jsonify({'error': 'No files in request'}), 400
+        
+        saved_images = []
+        errors = []
+        
+        conn = None
+        
+        try:
+            conn = sqlite3.connect('databases/photography.db')
+            cursor = conn.cursor()
+            
+            for key in files.keys():
+                for file in files.getlist(key):
+                    
+                    # 1. Validation
+                    if not file or file.filename == '' or not file.filename:
+                        continue
+                        
+                    ext = file.filename.split('.')[-1].lower()
+                    if f'.{ext}' not in ALLOWED_IMG_EXTENSIONS:
+                        errors.append(f"Skipped {file.filename}: Invalid extension")
+                        continue
+
+                    # Variables for DB (Initialize with Defaults)
+                    # This ensures the DB insert works even if metadata fails
+                    db_datetime = None
+                    res_h = 0
+                    res_w = 0
+                    file_size = 0
+                    camera = None
+                    lens = None
+                    focal_length = None
+                    aperture = None
+                    shutter_speed = None
+                    iso = None
+
+                    try:
+                        # 2. Extract Metadata
+                        # Calculate file size
+                        file.stream.seek(0, os.SEEK_END)
+                        file_size = file.stream.tell()
+                        file.stream.seek(0) # Reset pointer to start
+
+                        image = Image.open(file.stream)
+                        
+                        # Dimensions
+                        res_w, res_h = image.size
+
+                        # EXIF Extraction
+                        exif = image.getexif()
+                        
+                        if exif:
+                            # Base Tags
+                            camera = exif.get(TAG_MODEL)
+                            date_str = exif.get(TAG_DATETIME)
+
+                            # Get SubIFD (Where the camera settings actually live)
+                            # safely get the nested dictionary
+                            sub_ifd = exif.get_ifd(TAG_EXIF_OFFSET)
+                            
+                            if sub_ifd:
+                                # Overwrite generic date with 'Original' date if available
+                                if sub_ifd.get(TAG_DATETIME_ORIG):
+                                    date_str = sub_ifd.get(TAG_DATETIME_ORIG)
+
+                                
+                                focal_length = float(str(sub_ifd.get(TAG_FOCAL_LENGTH)))
+                                aperture = float(str(sub_ifd.get(TAG_FNUMBER)))
+                                iso = int(str(sub_ifd.get(TAG_ISO)))
+                                lens = str(sub_ifd.get(TAG_LENS_MODEL))
+                                
+                                # Shutter speed often comes as float (0.004). 
+                                # We convert to string per your schema.
+                                shutter_speed = float(str(sub_ifd.get(TAG_EXPTIME)))
+
+                            # Format Date for DB
+                            if date_str:
+                                try:
+                                    # Standard EXIF format: 'YYYY:MM:DD HH:MM:SS'
+                                    db_datetime = datetime.strptime(date_str, '%Y:%m:%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
+                                except ValueError:
+                                    # Keep raw string if parse fails
+                                    db_datetime = str(date_str)
+
+                    except Exception as e:
+                        print(f'Metadata warning for {file.filename}: {str(e)}')
+                        # We continue processing even if metadata extraction fails
+
+                    # Reset stream position before passing to save function
+                    file.stream.seek(0)
+
+                    try:
+                        # 3. Create DB entry matching the SCHEMA
+                        query = '''
+                            INSERT INTO images 
+                            (datetime, res_h, res_w, size, camera, focal_length, aperture, shutter_speed, iso, lens) 
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        '''
+                        
+                        cursor.execute(query, (
+                            db_datetime, res_h, res_w, file_size, camera, focal_length, aperture, shutter_speed, iso, lens
+                        ))
+                        
+                        image_id = cursor.lastrowid
+                        
+                        # 4. Save and Optimize
+                        target_filename = str(image_id)
+                        target_path = os.path.join(IMAGE_DIR, target_filename)
+                        
+                        # Standard web optimization
+                        optimize_and_save_image(file, target_path, max_size=(1200, 1200))
+
+                        # High Res version
+                        target_filename_hr = f'{str(image_id)}_high-res'
+                        target_path_hr = os.path.join(IMAGE_DIR, target_filename_hr)
+                        optimize_and_save_image(file, target_path_hr, max_size=False, quality=100)
+                        
+                        conn.commit()
+                        saved_images.append({'id': image_id, 'original_name': file.filename})
+
+                    except Exception as e:
+                        print(f"Error saving {file.filename}: {str(e)}")
+                        errors.append(f"Error processing {file.filename}: {str(e)}")
+
+        except sqlite3.Error as db_err:
+            return jsonify({'error': f"Database connection error: {str(db_err)}"}), 500
+        finally:
+            if conn:
+                conn.close()
+        
+        return jsonify({
+            'message': 'Upload process finished.',
+            'uploaded': saved_images,
+            'errors': errors
+        }), 200
+        
+    else:
+        return jsonify({"error": "Unauthorized"}), 401       
+
+#endregion
+
 #region reviews
 @app.route('/reviews/edit', methods=['GET'])
 def serve_edit_reviews_list():
@@ -1363,7 +1932,7 @@ def serve_edit_reviews_list():
                 'has_image': has_image
             })
 
-        return render_template(os.path.join('reviews', 'edit-reviews-list.html'), title='Edit Projects', reviews=reviews)
+        return render_template(os.path.join('other', 'reviews', 'edit-reviews-list.html'), title='Edit Projects', reviews=reviews)
     else:
         print_unauth('Access edit reviews')
         return redirect('/login?redirect-path=reviews/edit')
@@ -1474,7 +2043,7 @@ def update_reviews(review_info) -> Any:
                 # Optional: check if any row was actually updated
                 if res.rowcount == 0:
                     # print(f'No flight with review_id={review_id} found to update')
-                    return jsonify({"error": "Flight ID not found"}), 404
+                    return jsonify({"error": "Review ID not found"}), 404
                 return jsonify({
                     "message": f"Column '{column_name}' uploaded successfully!",
                     "column_name": column_name.replace('_', ' ').capitalize()
@@ -1634,7 +2203,7 @@ def serve_edit_books_list():
 
         ## print(books_sorted_final)
 
-        return render_template(os.path.join('reading', 'edit-books-list.html'), title='Edit eBooks', ebooks=books_sorted_final)
+        return render_template(os.path.join('other', 'reading', 'edit-books-list.html'), title='Edit eBooks', ebooks=books_sorted_final)
     else:
         print_unauth('Access edit books')
         return redirect('/login?redirect-path=reading/edit')
@@ -1647,7 +2216,8 @@ def update_books_list(book_identifier):
         data = str(book_identifier)
         # print(data)
         mode = data[:2]
-        id = data[2:].split('.')[0]
+        filename = data[2:]
+        id = filename.split('.')[0]
         # print(mode, id)
         try:
             value = request.get_json(force=True)
@@ -1666,6 +2236,28 @@ def update_books_list(book_identifier):
         elif mode == 'f-':
             # print('setting finish')
             column_name = 'date_finished'
+        elif mode == 'o-':
+            column_name = 'finished_override'
+        elif mode == 't-':
+            path = os.path.join(BOOK_DIR, filename)
+            if not os.path.exists(path):
+                return jsonify({
+                    "error": f"eBook file not found. Path: '{path}'!"
+                }), 404
+            meta = ebookmeta.get_metadata(path)
+            title = new_value
+            if title:
+                meta.title = title
+                ebookmeta.set_metadata(os.path.join(BOOK_DIR, filename), meta)
+                
+                return jsonify({
+                    "message": f"Book title changed to '{title}'!",
+                    "column_name": 'Title'
+                }), 200
+            else:
+                return jsonify({
+                    "error": f"No new book title in request!"
+                }), 400
         else:
             return jsonify({"error": "Bad Request: Mode (1st 2 letters of id) not accepted"}), 400
 
@@ -2063,7 +2655,13 @@ def get_all_book_data():
                     if not date_finished and status == 'complete':
                         date_finished = add_finished_date_to_book(con, cur, identifier)
 
-                else:
+                    finished_override = response[0][4]
+
+                    if finished_override:
+                        status = 'complete'
+                    
+
+                else: # NO DB ENTRY
                     # print('no db entry file found')
                     if status == 'reading': # create a db entry for the newly started book, which includes a date started
                         # print('making new file now')
@@ -2353,7 +2951,7 @@ def serve_backups_page():
             }
             backups.append(backup)
 
-        return render_template('edit-backups.html', backups=backups, title='Edit Backups')
+        return render_template(os.path.join('admin', 'edit-backups.html'), backups=backups, title='Edit Backups')
     else:
         print_unauth('Access edit backups')
         return redirect('/login?redirect-path=/backups')
@@ -2545,7 +3143,7 @@ def login():
             print_info('User already logged in', f'redirecting to {redirect_path}')
             return redirect(redirect_path)
         print_info('Login page accessed', f'from {request.remote_addr}')
-        return render_template('login.html', title='Login', redirect_source=redirect_path)
+        return render_template(os.path.join('admin', 'login.html'), title='Login', redirect_source=redirect_path)
     else:
         # print(f'Login POST request!!')
         form_dict = req.form.to_dict()
@@ -2730,6 +3328,93 @@ def serve_review_image(review_id):
         # print(f"No thumbnail image found in: {directory}, sending error image.")
         return serve_error_image()
 
+@app.route('/other-images/<image_name>', methods=['GET'])
+def serve_other_image(image_name):
+    """
+    Searches the specified directory for any file named 'thumbnail' followed 
+    by a common image extension, and serves the first one found.
+    """
+    # Construct the full absolute path to the target directory.
+    # app.root_path points to the directory where this script resides.
+
+    # print('Looking for image: ' + review_id)
+    directory = os.path.join(app.root_path, 'other-images')
+
+    # 1. Check if the directory exists
+    if not os.path.isdir(directory):
+        # print(f"Directory not found: {directory}, sending error image")
+        return serve_error_image()
+
+    found_filename = None
+
+    # 2. Iterate through recognized image extensions to find a match.
+    for ext in ALLOWED_IMG_EXTENSIONS:
+        # Create a search pattern: e.g., '/path/to/project/thumbnail.jpg'
+        search_pattern = os.path.join(directory, f'{image_name}{ext}')
+
+        # glob.glob performs the search and returns a list of matching file paths.
+        matches = glob.glob(search_pattern)
+
+        # print('Searching for: ' + search_pattern)
+
+        if matches:
+            # We found a file (e.g., matches[0] is the full path).
+            # We need os.path.basename to extract just the filename
+            # (e.g., 'thumbnail.jpg') for send_from_directory.
+            found_filename = os.path.basename(matches[0])
+            # print(os.path.basename(matches[0]))
+            break  # Stop searching after finding the first match
+
+    # 3. Serve the file using the original directory and the discovered filename.
+    if found_filename:
+        # send_from_directory is secure because it ensures the file being sent 
+        # is only within the specified 'directory'.
+        return send_from_directory(directory, found_filename)
+    else:
+        # If the loop completes without finding a matching file.
+        # print(f"No thumbnail image found in: {directory}, sending error image.")
+        return serve_error_image()
+    
+
+@app.route('/photography/raw-image/<image_id>')
+def serve_photography_image(image_id):
+    directory = IMAGE_DIR
+    if not os.path.isdir(directory):
+        # print(f"Directory not found: {directory}, sending error image")
+        return serve_error_image()
+
+    found_filename = f'{image_id}.webp'
+
+    # 3. Serve the file using the original directory and the discovered filename.
+    if os.path.exists(os.path.join(directory, found_filename)):
+        # send_from_directory is secure because it ensures the file being sent 
+        # is only within the specified 'directory'.
+        return send_from_directory(directory, found_filename)
+    else:
+        # If the loop completes without finding a matching file.
+        # print(f"No thumbnail image found in: {directory}, sending error image.")
+        return serve_error_image()
+
+
+@app.route('/photography/raw-image/<image_id>/full-qual')
+def serve_photography_image_full_qual(image_id):
+    directory = IMAGE_DIR
+    if not os.path.isdir(directory):
+        # print(f"Directory not found: {directory}, sending error image")
+        return serve_error_image()
+
+    found_filename = f'{image_id}_high-res.webp'
+
+    # Serve the file using the original directory and the discovered filename.
+    if os.path.exists(os.path.join(directory, found_filename)):
+        # send_from_directory is secure because it ensures the file being sent 
+        # is only within the specified 'directory'.
+        return send_from_directory(directory, found_filename)
+    else:
+        # If the loop completes without finding a matching file.
+        # print(f"No thumbnail image found in: {directory}, sending error image.")
+        return serve_error_image()
+
 @app.route('/teapot', methods=['GET'])
 def im_a_teapot():
     message = f"{Fore.LIGHTMAGENTA_EX}I'M A TEAPOT{Fore.RESET}"
@@ -2755,6 +3440,8 @@ def download_book(filename):
             return abort(404)
     else:
         return abort(403)
+
+
 
 #endregion
 

@@ -1,0 +1,231 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nav-page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/edit-photography.css') }}">
+{% endblock %}
+
+{% block content %}
+<style>
+    #upload_book_label.drag-over {
+        /* You can style this however you like */
+        background-color: rgb(180, 210, 240) !important;
+        border: 2px dashed rgb(70, 130, 180);
+    }
+</style>
+
+<form action="/photography/edit/upload" method="POST" style="display: flex; justify-content: center; align-items: center; text-align: center; gap: 5px; overflow-y: visible;">
+    <input type="file" name="book" id="upload_book" class="edit-launch-input" style="visibility: hidden; position: absolute;" accept=".png, .jpg, .jpeg, .webp" multiple/>
+    <label id="upload_book_label" for="upload_book" class="edit-launch-input edit-launch-hover" style="display: flex; justify-content: center; align-items: center; flex-direction: column; width: 350px; height: 100px; border-radius: 10px; background-color: rgb(210, 230, 250);">
+        <p style="padding: 0; margin: 0 0 10px 0; font-size: large;">Drop photo(s) or click to select files</p>
+        <p style="padding: 0; margin: 0; font-size: x-small; color: rgb(71, 71, 71); font-weight: 400; width: 155px;">Accepts .png, .jpg, or .webp</p>
+    </label>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var fileElement = document.getElementById('upload_book');
+            var labelElement = document.getElementById('upload_book_label'); // Get the label element
+
+            // --- This is your existing 'change' event listener, unchanged ---
+            fileElement.addEventListener('change', async function () {
+                // 2. Create FormData
+                const formData = new FormData();
+
+                // Only proceed if there's at least one file
+                if (fileElement.files.length === 0) {
+                    console.log("No file selected.");
+                    return;
+                }
+
+            
+                for (i = 0; i < fileElement.files.length; i++) {
+                    let file = fileElement.files[i];
+                    console.log(file.name)
+
+
+                    let ext = String(file.name.split('.').pop()).toLowerCase()
+                    console.log("Ext: " + ext)
+
+                    if (['jpg', 'jpeg', 'png', 'webp'].indexOf(ext) === -1) {
+                        console.log('nope')
+                        return
+                    }
+                    formData.append('book', file, file.name);
+                    console.log(`Appending file: ${file.name}`);
+                }
+
+                try {
+                    // 4. Send the FormData
+                    const res = await fetch(window.location.origin + "/photography/edit/upload", {
+                        method: "POST",
+                        body: formData,
+                        credentials: "same-origin"
+                        // As you correctly noted, do NOT set Content-Type
+                    });
+
+                    if (!res.ok) {
+                        console.error("Request failed:", res.status, res.statusText);
+                        alert('Request failed: ' + res.status + ' ' + res.statusText); // Fixed alert
+                        return;
+                    }
+
+                    const data = await res.json().catch(() => null);
+                    console.log("Response JSON:", data);
+                    alert('Files uploaded successfully! Reloading page...');
+                    location.reload();
+
+                } catch (err) {
+                    console.error("Fetch error:", err);
+                    alert('Error when uploading files:\n' + err); // Fixed alert
+                }
+            });
+
+            // --- NEW: Drag-and-Drop Event Listeners ---
+
+            // Helper function to prevent default browser behavior
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            // Prevent default behavior for all drag events on the whole page
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            // Add highlight class when dragging over the label
+            ['dragenter', 'dragover'].forEach(eventName => {
+                labelElement.addEventListener(eventName, () => {
+                    labelElement.classList.add('drag-over');
+                }, false);
+            });
+
+            // Remove highlight class when leaving or dropping
+            ['dragleave', 'drop'].forEach(eventName => {
+                labelElement.addEventListener(eventName, () => {
+                    labelElement.classList.remove('drag-over');
+                }, false);
+            });
+
+            // Handle the actual file drop
+            labelElement.addEventListener('drop', function (e) {
+                // Get the dropped files from the event
+                let dt = e.dataTransfer;
+                let files = dt.files;
+
+                console.log(files)
+
+                // Assign the dropped files to our hidden file input
+                fileElement.files = files;
+
+                // Manually trigger the 'change' event on the file input
+                // This makes your existing listener fire!
+                const changeEvent = new Event('change', { 'bubbles': true });
+                fileElement.dispatchEvent(changeEvent);
+                
+            }, false);
+
+        });
+    </script>
+</form>
+
+<div class="table-responsive" style="margin-bottom: 50px;">
+<table style="margin-top: 40px;">
+    <thead>
+        <tr>
+            <th style="min-width: 40px;">CID</th>
+            <th style="min-width: 100px;">Order</th>
+            <th>Title</th>
+            <th style="min-width: 80px;">Thumbnail</th>
+            <th>Photo Count</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for collection in collections %}
+            <tr>
+                <td>{{  collection[0]  }}</td>
+                <td><input type="number" value="{{  collection[1]  }}" id="c-{{ collection[0] }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
+                <td><input type="text" value="{{  collection[3]  }}" id="c-{{ collection[0] }}-collection_title" class="edit-launch-input auto-update" style="width: 200px;"/></td>
+                <td><input type="number" value="{{  collection[4]  }}" id="c-{{ collection[0] }}-thumbnail_image_id" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
+                <td id="photo-count_{{ collection[0] }}">{{ collection[5] }}</td>
+                <td>
+                    <form onsubmit="return confirm('Do you really want to delete this collection?');" action="/photography/edit/delete/collections/{{  collection[0]  }}" method="POST">
+                        <button type="submit" name="delete-collection" id="delete-collection" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(250, 213, 210);">Delete Collection</button>
+                    </form>
+                </td>
+            </tr>
+        {%  endfor %}
+        <tr>
+            <form action="/photography/edit/new/collections" method="POST">
+                <td>New</td>
+                <td><input name="display_order" type="number" value="0" class="edit-launch-input" style="width: 45px; text-align: center;"/></td>
+                <td><input name="collection_title" type="text" placeholder="Collection Title" class="edit-launch-input" style="width: 200px;"/></td>
+                <td><input name="thumbnail_image_id" type="number" value="0" class="edit-launch-input" style="width: 45px; text-align: center;"/></td>
+                <td></td>
+                <td>
+                    <button type="submit" name="new-collection" id="new-collection" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(210, 230, 250);">New Collection</button>
+                </td>
+            </form>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<div class="table-responsive" style="margin-bottom: 50px;">
+<table class="photography-images">
+    <thead>
+        <tr>
+            <th></th>
+            <th></th>
+        </tr>
+    </thead>
+    {% for image in images %}
+        <tr>
+            <td style="width: 250px; padding-right: 0;"><div style="width: 100%; height: 100%; display: flex; justify-content: start; align-items: center;"><div style="width: 100%; height: 150px; display: flex; align-items: center; justify-content: center;"><img src="/photography/raw-image/{{  image.id  }}" style="max-height: 100%; max-width: 100%; border-radius: 4px;"></div></div></td>
+            <td style="width: 340px; padding-left: 5px;"><div class="image-info">
+                <div class="image-info-row"><h5>[{{ image.id }}] {{ image.datetime }}</h5></div>
+                <div class="image-info-row">
+                    <p style="color:rgb(189, 189, 189)">
+                        {{ image.res }}
+                        &nbsp;•&nbsp;
+                        {{ image.size }}
+                    </p>
+                </div>
+                {% if image.has_cam_info %}
+                    <div class="image-info-row" style="margin-top: 5px;">
+                        <p>{{ image.camera_model }} &nbsp;•&nbsp; {{ image.lens }}</p>
+                    </div>
+                    <div class="image-info-row">
+                        <p>{{ image.focal_length }}mm &nbsp;•&nbsp; f/{{ image.aperture }} &nbsp;•&nbsp; {{ image.shutter_speed }} s &nbsp;•&nbsp; ISO {{ image.ISO }}</p>
+                    </div>
+                {% else %}
+                    <div class="image-info-row" style="margin-top: 5px;">
+                        <p>No camera info</p>
+                    </div>
+                {% endif %}
+            </div></td>
+            <td style="width: 400px;">
+                <div class="collection-selector">
+                    {% for collection in collections %}
+                        {% if collection[0] in image.current_collections %}
+                            <span class="collection-selection-container"><input type="checkbox" class="edit-launch-input auto-update" id="ic-{{ image.id }}-{{ collection[0] }}" checked><label for="ic-{{ image.id }}-{{ collection[0] }}" > &nbsp;{{ collection[3] }}&nbsp;&nbsp;     <span class="id-darker">({{ collection[0] }})</span></label></span>
+                        {% else %}
+                            <span class="collection-selection-container"><input type="checkbox" class="edit-launch-input auto-update" id="ic-{{ image.id }}-{{ collection[0] }}"><label for="ic-{{ image.id }}-{{ collection[0] }}" >         &nbsp;{{ collection[3] }}&nbsp;&nbsp;     <span class="id-darker">({{ collection[0] }})</span></label></span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </td>
+            <td>
+                <form onsubmit="return confirm('Do you really want to delete this image?');" action="/photography/edit/delete/images/{{  image.id  }}" method="POST">
+                    <button type="submit" name="delete-collection" id="delete-collection" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(250, 213, 210);">Delete Image</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+</div>
+
+<script src="{{ url_for('static', filename='js/editPhotography.js') }}" async defer></script>
+<script src="{{ url_for('static', filename='js/dragAndDrop.js') }}"></script>
+{% endblock %}

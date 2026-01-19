@@ -43,11 +43,29 @@ window.addEventListener('load', hideBlackout);
 async function hideBlackout() {
     const pathname = location.pathname
     const href = location.href
-    if ((pathname.split('/')[1] == 'projects' && pathname.split('/')[2]) || 
+    if (
+        (pathname == '/reading') ||
+        (pathname == '/reviews')
+    ) {
+        document.querySelector('.back-button').style.setProperty('display', 'flex')
+        document.querySelector('.back-button').href = '/other'
+    } 
+    
+    else if (
+        (pathname.startsWith('/projects/')) && (pathname.endsWith('/demo'))
+    ) {
+        document.querySelector('.back-button').style.setProperty('display', 'flex')
+        document.querySelector('.back-button').href = '/projects'
+    }
+    
+    else if (
+        (pathname.split('/')[1] == 'projects' && pathname.split('/')[2]) || 
         (pathname.split('/')[1] == 'launches' && href.split('?launch-id=')[1]) ||
         (pathname == '/launches/edit') ||
         (pathname == '/reading/edit') ||
-        (pathname == '/reviews/edit')) {
+        (pathname == '/reviews/edit') ||
+        (pathname == '/photography/edit')
+    ) {
         console.log('/' + location.pathname.split('/')[1])
         document.querySelector('.back-button').style.setProperty('display', 'flex')
         document.querySelector('.back-button').href = '/' + location.pathname.split('/')[1]

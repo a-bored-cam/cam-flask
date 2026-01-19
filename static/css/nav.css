@@ -31,17 +31,6 @@
 
 }
 
-
-.nav-bar .separator {
-    position: absolute;
-    bottom: -5%;
-    width: 100vw;
-    height: 5%;
-    background-size: 100vw;
-    z-index: -2;
-    opacity: 0;
-}
-
 .nav-right {
     position: absolute;
     right: 0;
@@ -134,6 +123,79 @@
 .nav-bar .nav-link:hover {
     background-color: rgba(255, 255, 255, 0.052);
 }
+
+
+
+.lower-nav-links-container {
+    position: absolute;
+    top: 12px;
+    left: 0;
+    width: 100%;
+    transition: filter .1s, opacity 1s, top .1s;
+    opacity: 0;
+    filter: blur(8px);
+    pointer-events: none;
+}
+
+.lower-nav-links {
+    backdrop-filter: blur(8px);
+    padding-top: calc(var(--nav-size) + 6px);
+    padding-bottom: 10px;
+    height: 100%;
+    margin: 0 0.8em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    border-radius: .8em;
+    border: 1px solid gray;
+}
+.lower-nav-links::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    border-radius: calc(.8em);
+
+    height: 100%;
+    width: 100%;
+    background-image: var(--gradient);
+    background-attachment: fixed;
+    background-position: top left;
+    z-index: -1;
+    opacity: 0.17;
+}
+
+.lower-nav-links a {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px;
+}
+
+.lower-nav-shadow {
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: var(--nav-size);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.41);
+    border-radius: .8em;
+}
+
+.nav-bar .nav-link:hover ~ .lower-nav-links-container, .nav-bar .lower-nav-links-container:has(.lower-nav-links:hover) {
+    opacity: 1;
+    filter: blur(0);
+    pointer-events: all;
+    top: 0;
+}
+
+
+
+
 
 .hamburger-menu, .back-button {
     display: none;

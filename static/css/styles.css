@@ -178,9 +178,9 @@ label {
 
 #save-status-container {
     position: fixed;
-    bottom: 30px;
-    left: 20px;
-    border-radius: 6px;
+    bottom: 15px;
+    left: 15px;
+    border-radius: 8px;
     width: 200px;
     height: 45px;
     background-size: 6px 6px;
