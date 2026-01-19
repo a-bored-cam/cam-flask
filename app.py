@@ -581,7 +581,7 @@ def serve_project(dir_name):
 
 
     # print(project['project_name'])
-    if not os.path.exists(os.path.join('templates', 'projects', 'project-html', f'{dir_name}.html')):
+    if not os.path.exists(os.path.join('templates', 'portfolio', 'projects', 'project-html', f'{dir_name}.html')):
         # print('no project found for ' + dir_name + ', creating html file now')
         print_info('Generating project HTML on first visit', f'Project: {project["project_name"]}')
         md_to_html(dir_name)
@@ -3492,11 +3492,27 @@ def deploy_webhook():
     else:
         # print("Webhook signature failed verification.")
         print_error('Webhook signature verification failed', 'Invalid HMAC signature')
-        abort(403) # Forbidden  
+        abort(403) # Forbidden
 
 @app.route('/refresh-site') 
 def refresh_site():
     if is_logged_in():
+        # Convert other-images to WebP format
+        other_images_dir = os.path.join(app.root_path, 'other-images')
+        if os.path.isdir(other_images_dir):
+            for filename in os.listdir(other_images_dir):
+                file_path = os.path.join(other_images_dir, filename)
+                if os.path.isfile(file_path):
+                    ext = get_file_extension(filename)
+                    if ext in ALLOWED_IMG_EXTENSIONS:
+                        try:
+                            optimize_and_save_image(file_path, file_path, max_size=(2000, 2000))
+                            # Delete original if it's not already a WebP
+                            if ext != '.webp':
+                                os.remove(file_path)
+                            print_file_saved('Other Image (WebP Conversion)', filename)
+                        except Exception as e:
+                            print_error('Failed to convert other-image to WebP', str(e), filename)
         print_info('Site refresh triggered by user')
         os.system("/home/cam/website/deploy.sh &")
         message = f'{Fore.GREEN}MANUAL RESTART INITIATED{Fore.RESET}'
