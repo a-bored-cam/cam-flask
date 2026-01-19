@@ -35,7 +35,7 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 * 2 # 200 MB files
 
 # --- File Type and Directory Configuration ---
-ALLOWED_IMG_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp'}
+ALLOWED_IMG_EXTENSIONS = {'.webp', '.png', '.jpg', '.jpeg'}
 ALLOWED_MD_EXTENSIONS = {'.md'}
 ALLOWED_EBOOK_EXTENSIONS = {'.epub', '.mobi'}
 
@@ -3504,7 +3504,7 @@ def refresh_site():
                 file_path = os.path.join(other_images_dir, filename)
                 if os.path.isfile(file_path):
                     ext = get_file_extension(filename)
-                    if ext in ALLOWED_IMG_EXTENSIONS:
+                    if ext in ALLOWED_IMG_EXTENSIONS and ext != '.webp':
                         try:
                             optimize_and_save_image(file_path, file_path, max_size=(2000, 2000))
                             # Delete original if it's not already a WebP
