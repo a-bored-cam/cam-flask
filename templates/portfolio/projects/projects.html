@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block display_title %}<h1>Projects</h1>{% endblock %}
+{% block display_subheading %}<h4>Development blogs from some of my cooler projects</h4>{% endblock %}
+{% block content %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            elements = document.querySelectorAll('.project-thumbnail')
+            for (i = 0; i < elements.length; i++) {
+                console.log(elements[i])
+                elements[i].addEventListener('load', function () {
+                    event.target.style.width = 'unset'
+                    console.log(event.target)
+                })
+                
+            }
+        })
+    </script>
+    {% for project in projects %}
+    <div class="project-container projects-not-reviews"> 
+        <div class="project-info">
+            <div class="project-text">
+                <h3 style="margin-bottom: 3px;">{{ project['project_name'] }}</h3>
+                <h5 style="margin-bottom: 10px; margin-top: 0px; margin-left: 0px; font-weight: 300; color: rgb(210, 210, 210);">{{ project['date'] }}</h5>
+                <div class="scrollable-project-text">
+                    <p>{{ project['project_desc'] }}</p>
+                </div>
+            </div>
+            <div class="project-links-container">
+                {% if project['has_demo'] == 'true' %}
+                    <a href="{{ project['view_link'] }}/demo" class="view-project-link project-demo-link">View Project Demo</a>
+                {% endif %}
+                <a href="{{ project['view_link'] }}" class="view-project-link main-view-project-link">View Project Blog</a>
+            </div>
+        </div>
+        <img src="{{ project['view_link'] }}/thumbnail" class="project-thumbnail" style="width: 450px"/>
+    </div>
+    {%  endfor %}
+{% endblock %}

@@ -1,13 +1,4 @@
-.DS_Store
-cloudflared.deb
-deploy.sh
-__pycache__/
-archive-data/
-backups/
-cover-cache/
-databases/
-error-images/
-myenv/
-venv/
-review-images/
-projects/
+/backups
+/myenv
+/venv
+/projects

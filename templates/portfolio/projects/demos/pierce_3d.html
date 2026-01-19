@@ -1,0 +1,87 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.113/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.113/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+
+    <style>
+        /* Ensures the 3D container fills the content area of your layout */
+        #cesiumContainer {
+            width: 100%;
+            height: 70vh; /* Adjust height to fit your layout's look */
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #000;
+        }
+        .view-blog-link {
+            height: 40px;
+            padding: 4px 16px;
+            border: 1px dashed rgb(110, 110, 110);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
+            background-size: 6px 6px;
+
+            transition: background-color 0.1s;
+            text-decoration: none;
+        }
+        .view-blog-link:hover {
+            background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+    </style>
+{% endblock %}
+
+{% block display_title %}<h1>Pierce3D Demo</h1>{% endblock %}
+{% block display_subheading %}<div class="view-blog-link"><a href="/projects/pierce_3d" style="text-decoration: none;">View Project Blog</a></div>{% endblock %}
+
+
+
+{% block content %}
+    <p><i>This model only renders the highest quality version when zoomed in, due to browser limitations and Cesium's quota.</i></p>
+    <div id="cesiumContainer"></div>
+
+    <script type="module">
+        // 1. Setup Token and ID
+        const YOUR_ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkZjdmYmM5MS0wMTIwLTQyMjYtYTNmYS1kYzRjNDU5NWZmZWYiLCJpZCI6MzgwNDQ0LCJpYXQiOjE3Njg3ODE5MTF9.jdDN58f75eKXGbaDFfBxU0v_I4kJnGOCBlEZ0Yc9Ygk'; 
+        const YOUR_ASSET_ID = 4359384; // Replace with your numeric Asset ID
+        
+        Cesium.Ion.defaultAccessToken = YOUR_ACCESS_TOKEN;
+
+        // 2. Initialize Viewer
+        const viewer = new Cesium.Viewer('cesiumContainer', {
+            terrain: Cesium.Terrain.fromWorldTerrain(),
+            animation: false,
+            timeline: false,
+            infoBox: false,
+            selectionIndicator: false,
+            baseLayerPicker: false
+        });
+
+        // 3. Load Model with Quota Optimization
+        try {
+            const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(YOUR_ASSET_ID, {
+                // HIGHER number = LESS data used (lower detail from far away)
+                // 16 is default, 32 is a great balance for 3.7GB models
+                maximumScreenSpaceError: 32, 
+                
+                // Optional: limits RAM usage to 512MB
+                maximumMemoryUsage: 512 
+            });
+
+            viewer.scene.primitives.add(tileset);
+
+            // 4. Zoom to model
+            await viewer.zoomTo(tileset);
+
+        } catch (error) {
+            console.error(`Error loading 3D Tileset: ${error}`);
+        }
+    </script>
+{% endblock %}
