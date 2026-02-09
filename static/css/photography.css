@@ -3,7 +3,7 @@
     display: grid;
     /* The Magic Line: Creates as many columns as will fit, 
         but never makes them smaller than 300px */
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
     gap: 1.5rem; /* Consistent white space is key for 'modern' looks */    margin-top: 20px;
     margin-bottom: 30px;
 }
@@ -40,7 +40,7 @@
     z-index: -1;
 }
 
-.collection-container h4 {
+.collection-container h3 {
     position: absolute;
     bottom: 4cqw;
     left: 6cqw;
@@ -49,6 +49,7 @@
     text-shadow: 0 0 10px rgba(0, 0, 0, 0.626);
     font-size: 8cqw;
     width: 80%;
+    min-width: 250px;
 }
 
 .collection-container a {

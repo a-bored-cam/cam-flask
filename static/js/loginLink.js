@@ -49,13 +49,14 @@
         if (window.login_status) {
             logTextSpan.textContent = 'Log Out';
             footerLoginLink.href = '/logout' + redirect_path;
-            footerEditLink.href = window.location.origin + window.location.pathname + '/edit';
+            console.log(window.location.pathname.split('/')[1])
+            footerEditLink.href = window.location.origin + '/' + window.location.pathname.split('/')[1] + '/edit';
             footerLoginLink.style.visibility = 'visible';
             if (window.location.pathname == '/launches' || 
                 window.location.pathname == '/projects' || 
                 window.location.pathname == '/reviews'  || 
-                window.location.pathname == '/reading'  || 
-                window.location.pathname == '/photography') {
+                window.location.pathname == '/reading' || 
+                window.location.pathname.startsWith('/photography')) {
                 footerEditLink.style.visibility = 'visible';
             }
         } else {

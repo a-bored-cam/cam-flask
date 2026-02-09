@@ -135,6 +135,7 @@
         <tr>
             <th style="min-width: 40px;">CID</th>
             <th style="min-width: 100px;">Order</th>
+            <th>Display Title</th>
             <th>Title</th>
             <th style="min-width: 80px;">Thumbnail</th>
             <th>Photo Count</th>
@@ -146,6 +147,7 @@
             <tr>
                 <td>{{  collection[0]  }}</td>
                 <td><input type="number" value="{{  collection[1]  }}" id="c-{{ collection[0] }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
+                <td><input type="text" value="{{  collection[2]  }}" id="c-{{ collection[0] }}-url_title" class="edit-launch-input auto-update" style="width: 200px;" pattern="[A-Za-z0-9\-_]*"/></td>
                 <td><input type="text" value="{{  collection[3]  }}" id="c-{{ collection[0] }}-collection_title" class="edit-launch-input auto-update" style="width: 200px;"/></td>
                 <td><input type="number" value="{{  collection[4]  }}" id="c-{{ collection[0] }}-thumbnail_image_id" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
                 <td id="photo-count_{{ collection[0] }}">{{ collection[5] }}</td>
@@ -160,6 +162,7 @@
             <form action="/photography/edit/new/collections" method="POST">
                 <td>New</td>
                 <td><input name="display_order" type="number" value="0" class="edit-launch-input" style="width: 45px; text-align: center;"/></td>
+                <td></td>
                 <td><input name="collection_title" type="text" placeholder="Collection Title" class="edit-launch-input" style="width: 200px;"/></td>
                 <td><input name="thumbnail_image_id" type="number" value="0" class="edit-launch-input" style="width: 45px; text-align: center;"/></td>
                 <td></td>

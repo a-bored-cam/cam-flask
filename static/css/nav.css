@@ -8,6 +8,14 @@
     justify-content: center;
     align-items: stretch;
     z-index: 1000;
+
+    --bar-item-bg: rgba(81, 81, 81, 0.093);
+    --bar-item-hover-bg: rgba(80, 80, 80, 0.208);
+
+    --bar-after-opac: .23;
+    --bar-after-hover-opac: .4;
+
+    --bar-stripe-opac: .14;
 }
 
 .nav-bar {
@@ -64,10 +72,9 @@
 .nav-item {
     width: 100%;
     height: 100%;
-    font-family: Lexend, sans-serif;
+    font-family: var(--title-font-fam);
     font-size: 1em;
     color: var(--text-primary);
-    transition: transform 0.4s;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -88,12 +95,12 @@
     position: relative; /* Ensure .nav-hover-glow is positioned relative to .nav-link */
     border: 1px dashed rgb(110, 110, 110);
     border-radius: .8em;
-    background-color: rgba(255, 255, 255, 0.021);
+    background-color: var(--bar-item-bg);
     backdrop-filter: blur(8px);
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, var(--bar-stripe-opac)) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 75%, transparent 75%, transparent);
     background-size: 6px 6px; /* Adjust the size of the stripes */
     transition: background-color .1s;
-    background-clip: border-box;
+    background-clip: padding-box;
     text-decoration: none;
     user-select: none;
     z-index: 12;
@@ -103,6 +110,7 @@
     content: '';
     position: absolute;
 
+
     border-radius: calc(.8em);
 
     height: 100%;
@@ -111,17 +119,17 @@
     background-attachment: fixed;
     background-position: top left;
     z-index: -1;
-    opacity: 0.17;
+    opacity: var(--bar-after-opac);
     transition: opacity .1s;
     padding: 1px;
 }
 
 .nav-bar .nav-link:hover::after {
-    opacity: 0.35;
+    opacity: var(--bar-after-hover-opac);
 }
 
 .nav-bar .nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.052);
+    background-color: var(--bar-item-hover-bg);
 }
 
 
@@ -165,7 +173,7 @@
     background-attachment: fixed;
     background-position: top left;
     z-index: -1;
-    opacity: 0.17;
+    opacity: var(--bar-after-opac);
 }
 
 .lower-nav-links a {
@@ -209,12 +217,14 @@
     z-index: 2001;
     position: relative;
 
+    background-clip: padding-box;
+
     border: 1px dashed rgb(110, 110, 110);
     border-radius: calc(.8em);
-    background-color: rgba(255, 255, 255, 0.021) !important;
+    background-color: var(--bar-item-bg);
     -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
-    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, var(--bar-stripe-opac)) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 75%, transparent 75%, transparent);
     background-size: 6px 6px; /* Adjust the size of the stripes */
     transition: background-color .1s;
     border-radius: .8em;
@@ -232,12 +242,12 @@
     background-attachment: fixed;
     background-position: top left;
     z-index: -1;
-    opacity: 0.17;
+    opacity: var(--bar-after-opac);
     transition: opacity .1s;
 }
 
 .hamburger-menu:hover::after, .back-button:hover::after {
-    opacity: 0.35;
+    opacity: var(--bar-after-hover-opac);
 }
 
 
@@ -247,7 +257,7 @@
 }
 
 .hamburger-menu:hover, .back-button:hover {
-    background-color: rgba(255, 255, 255, 0.052);
+    background-color: var(--bar-item-hover-bg) !important;
 }
 .hamburger-menu .material-symbols-outlined, .back-button .material-symbols-outlined {
     font-size: 1.8rem !important;
@@ -267,7 +277,7 @@
     right: 0;
     height: 120vh;
     width: 100vw;
-    background-color: rgba(24, 24, 24, 0.329);
+    background-color: var(--bar-item-bg);
     -webkit-backdrop-filter: blur(24px);
             backdrop-filter: blur(24px);
     z-index: 2000;
@@ -277,6 +287,7 @@
     transition: transform .2s, background-position .2s;
     transform: translateX(100%) !important;
     background-position: 0 0;
+
 }
 
 

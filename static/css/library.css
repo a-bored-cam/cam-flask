@@ -42,7 +42,7 @@
 
 .now-reading-info {
     flex-grow: 1;
-    font-family: Lexend, sans-serif;
+    font-family: var(--title-font-fam);
     position: relative;
     display: flex;
     justify-content: start;
@@ -117,7 +117,7 @@
 .page-progress-container p {
     font-size: 18px;
     font-weight: 300;
-    font-family: Lexend, sans-serif;
+    font-family: var(--title-font-fam);
     opacity: 0.5;
     color: white;
 }

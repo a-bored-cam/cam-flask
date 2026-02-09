@@ -10,9 +10,18 @@ function checkStatus(input) {
 
     let status_element = document.getElementById('p-status-' + project_id)
     let display_order = document.getElementById('p-' + project_id + '-' + dir_name + '-display_order').value
+
+
+    let primary_link = document.getElementById('p-' + project_id + '-' + dir_name + '-primary_link').value
+    let primary_link_label = document.getElementById('p-' + project_id + '-' + dir_name + '-primary_link_label').value
+    
+    let secondary_link = document.getElementById('p-' + project_id + '-' + dir_name + '-secondary_link').value
+    let secondary_link_label = document.getElementById('p-' + project_id + '-' + dir_name + '-secondary_link_label').value
+
+
     let okay_columns = ['display_order', 'project_name', 'project_desc']
     console.log(input_column)
-    if (okay_columns.includes(input_column)) {
+    if ((okay_columns.includes(input_column) || (input_column.split('_')[1] == 'link'))) {
         console.log('running')
         let has_img = false
         let file_inputs = document.getElementsByClassName('has_img')
@@ -36,12 +45,27 @@ function checkStatus(input) {
             vals[1] = String(document.getElementById('p-' + project_id + '-' + dir_name + '-project_desc').value).trim()
             if (vals[0] && vals[1]) {
                 if (has_img) {
-                    console.log('OK!')
-                    status_element.innerHTML = 'Okay'
-                    status_element.style.color = 'rgb(172, 232, 180)'
+                    if ((primary_link && !primary_link_label) || (secondary_link && !secondary_link_label)) {
+                        status_element.innerHTML = 'Missing Link Label'
+                        status_element.style.color = 'rgb(232, 172, 183)'
+                    } else {
+                        console.log('OK!')
+                        status_element.innerHTML = 'Okay'
+                        status_element.style.color = 'rgb(172, 232, 180)'
+                    }
                 } else {
-                    status_element.innerHTML = 'Missing Files'
-                    status_element.style.color = 'rgb(232, 201, 172)'
+                    if (document.getElementById('pl-' + project_id).innerHTML.startsWith("Change")) {
+                        if ((primary_link && !primary_link_label) || (secondary_link && !secondary_link_label)) {
+                            status_element.innerHTML = 'Missing Link Label'
+                            status_element.style.color = 'rgb(232, 172, 183)'
+                        } else {
+                            status_element.innerHTML = 'No Files (has thumbnail)'
+                            status_element.style.color = 'rgba(172, 216, 232, 1)'
+                        }
+                    } else {
+                        status_element.innerHTML = 'Missing Files (& thumbnail)'
+                        status_element.style.color = 'rgb(232, 201, 172)'
+                    }
                 }
             } else {
                 status_element.innerHTML = 'Missing Content'
@@ -73,8 +97,8 @@ async function changeDebug(input) {
     // Check if it's the specific file input
     console.log('Input changed! ID: ' + input.id)
 
-    if (input.type === 'file') {
-        console.log("File input changed:", input.id);
+    if (input.type === 'file' && input.id.endsWith('project_files')) {
+        console.log("project File input changed:", input.id);
 
         // 1. Check if any files are selected
         if (!input.files || input.files.length === 0) {
@@ -127,6 +151,43 @@ async function changeDebug(input) {
             console.error("Fetch error:", err);
             alert('Error when uploading files:\n' + string(err))
         }
+    } else if (input.type === 'file' && input.id.endsWith('fallback_img')) {
+        console.log("File input changed:", input.id);
+        
+        const file = input.files[0]; // Get the first file selected
+        if (!file) {
+            console.log("No file selected.");
+            return;
+        }
+
+        // 1. Create FormData to send the file
+        const formData = new FormData();
+        // The first argument 'file' is the key the server will use to find the file
+        formData.append('file', file, file.name); 
+
+        try {
+            // 2. Send the FormData
+            const res = await fetch(window.location.origin + "/projects/edit/" + input.id + "/update", {
+                method: "POST",
+                // 3. DO NOT set the 'Content-Type' header. 
+                // The browser will automatically set it to 'multipart/form-data' 
+                // with the correct 'boundary' when you use FormData.
+                body: formData, 
+                credentials: "same-origin"
+            });
+
+            if (!res.ok) {
+                console.error("Request failed:", res.status, res.statusText);
+                return;
+            }
+
+            const data = await res.json().catch(() => null);
+            console.log("Response JSON:", data);
+            location.reload()
+
+        } catch (err) {
+            console.error("Fetch error:", err);
+        }
     } else {
         // This is the original logic for all other 'edit-input' elements
         console.log("Standard input changed:", input.id, '- column name:', input.id.split('-')[3]);
@@ -176,7 +237,107 @@ async function initChangeListeners() {
             checkStatus(input)
         }
     }
+    
+    var primary_checkbox = document.getElementById('primary_checkbox')
+    var secondary_checkbox = document.getElementById('secondary_checkbox')
+    
+    primary_checkbox.addEventListener('change', onDefaultCheckPrimary)
+    secondary_checkbox.addEventListener('change', onDefaultCheckSecondary)
+
+    onDefaultCheckPrimary()
+    onDefaultCheckSecondary()
+
+    let dir_name = document.getElementById('dir_name')
+    dir_name.addEventListener('change', async function () {
+        console.log('dn change')
+        if (primary_checkbox.checked) {
+            primary_link.value = dir_name.value
+        }
+        if (secondary_checkbox.checked) {
+            secondary_link.value = dir_name.value + '/demo'
+        }
+    })
+    
 }
 
 // Attach listeners after the window loads.
 window.addEventListener('load', initChangeListeners);
+
+
+async function onDefaultCheckPrimary() {
+    console.log('chedek')
+
+    let dir_name = document.getElementById('dir_name')
+
+    let primary_link = document.getElementById('primary_link')
+    let primary_link_label = document.getElementById('primary_link_label')
+
+    let primary_checkbox = document.getElementById('primary_checkbox')
+
+    if (primary_checkbox.checked) {
+        var past_primary_link_val = primary_link.innerHTML
+        var past_primary_link_label_val = primary_link_label.innerHTML
+
+        console.log(past_primary_link_val, past_primary_link_label_val)
+
+        primary_link.disabled = true
+        primary_link_label.disabled = true
+
+        primary_link.value = dir_name.value
+        primary_link_label.value = 'View Project Blog'
+    } else {
+        if (past_primary_link_val == undefined) {
+            primary_link.value = ""
+        } else {
+            primary_link.value = past_primary_link_val
+        }
+        if (past_primary_link_label_val == undefined) {
+            primary_link_label.value = ""
+        } else {
+            primary_link_label.value = past_primary_link_label_val
+        }
+
+        primary_link.disabled = false
+        primary_link_label.disabled = false
+    }
+}
+
+
+
+async function onDefaultCheckSecondary() {
+    console.log('chedek 2ndry')
+
+    let dir_name = document.getElementById('dir_name')
+
+    let secondary_link = document.getElementById('secondary_link')
+    let secondary_link_label = document.getElementById('secondary_link_label')
+
+    let secondary_checkbox = document.getElementById('secondary_checkbox')
+
+    if (secondary_checkbox.checked) {
+        var past_secondary_link_val = secondary_link.innerHTML
+        var past_secondary_link_label_val = secondary_link_label.innerHTML
+
+        console.log(past_secondary_link_val, past_secondary_link_label_val)
+
+        secondary_link.disabled = true
+        secondary_link_label.disabled = true
+
+        secondary_link.value = dir_name.value + '/demo'
+        secondary_link_label.value = 'View Project Demo'
+    } else {
+        if (past_secondary_link_val == undefined) {
+            secondary_link.value = ""
+        } else {
+            secondary_link.value = past_secondary_link_val
+        }
+        if (past_secondary_link_label_val == undefined) {
+            secondary_link_label.value = ""
+        } else {
+            secondary_link_label.value = past_secondary_link_label_val
+        }
+
+        secondary_link.disabled = false
+        secondary_link_label.disabled = false
+    }
+}

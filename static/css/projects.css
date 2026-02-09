@@ -99,6 +99,7 @@
 
 .view-project-link {
     height: 40px;
+    min-width: 180px;
     border: 1px dashed rgb(110, 110, 110);
     display: flex;
     align-items: center;
@@ -108,6 +109,9 @@
 
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
     background-size: 6px 6px;
+
+    font-family: var(--title-font-fam);
+    font-weight: 350;
 
     transition: background-color 0.1s;
     text-decoration: none;
@@ -164,6 +168,23 @@
         margin-bottom: 15px;
     }
     
+}
+
+@media (max-width: 1110px) {
+    .project-links-container {
+        flex-direction: column !important;
+    }
+    
+    .view-project-link {
+        flex-grow: unset;
+        flex-basis: unset;
+        border-radius: 10px;
+    }
+    .main-view-project-link {
+        border-bottom-left-radius: 15px;
+        flex-shrink: 0;
+    }
+
 }
 
 @media (max-width: 850px) {

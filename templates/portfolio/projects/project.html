@@ -3,7 +3,7 @@
 <div class="project-content">
     <h1>{{ project['project_name'] }}</h1>
     {% if project['date'] %}
-        <h4 style="text-align: center; width: 100%; margin-bottom: 30px;">{{ project['date'] }}</h4>
+        <h4 style="text-align: center; width: 100%; margin-bottom: 30px; margin-top: 6px; color: #c5c5c5;">{{ project['date'] }}</h4>
     {% endif %}
     <blockquote><p>{{ project['project_desc'] }}</p></blockquote>
     {% include 'portfolio/projects/project-html/' ~ dir_name ~ '.html' %}
@@ -40,8 +40,9 @@
     h1 {
         text-align: center;
         margin: 0;
-        font-size: 72px;
+        font-size: 88px;
         align-self: center;
+        
     }
     h2 {
         text-align: center;
@@ -65,7 +66,7 @@
     p {
         margin: 12px 0;
         font-weight: 200;
-        font-family: 'Red Hat Text', 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+        font-family: var(--p-font-fam);
     }
     ul, ol {
         margin: 0;
@@ -151,7 +152,7 @@
         }
         h1 {
             margin: 0;
-            font-size: 40px;
+            font-size: 60px;
             align-self: center;
         }
         h2 {
@@ -171,7 +172,7 @@
         p {
             margin: 12px 0;
             font-weight: 200;
-            font-family: 'Red Hat Text', 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            font-family: var(--p-font-fam);
         }
         ul, ol {
             margin: 0;
@@ -190,6 +191,7 @@
         h5 {
             font-size: 18px;
         }
+        
     
     }
 </style>

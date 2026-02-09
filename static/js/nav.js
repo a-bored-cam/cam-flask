@@ -57,6 +57,13 @@ async function hideBlackout() {
         document.querySelector('.back-button').style.setProperty('display', 'flex')
         document.querySelector('.back-button').href = '/projects'
     }
+
+    else if (
+        pathname.startsWith('/photography/')
+    ) {
+        document.querySelector('.back-button').style.setProperty('display', 'flex')
+        document.querySelector('.back-button').href = '/photography'
+    }
     
     else if (
         (pathname.split('/')[1] == 'projects' && pathname.split('/')[2]) || 

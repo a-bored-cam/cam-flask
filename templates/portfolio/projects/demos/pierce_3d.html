@@ -69,10 +69,10 @@
             const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(YOUR_ASSET_ID, {
                 // HIGHER number = LESS data used (lower detail from far away)
                 // 16 is default, 32 is a great balance for 3.7GB models
-                maximumScreenSpaceError: 32, 
+                maximumScreenSpaceError: 18, 
                 
                 // Optional: limits RAM usage to 512MB
-                maximumMemoryUsage: 512 
+                maximumMemoryUsage: 1024 
             });
 
             viewer.scene.primitives.add(tileset);

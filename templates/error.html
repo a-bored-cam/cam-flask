@@ -1,10 +1,22 @@
 {% extends 'layout.html' %}
 {% block display_title %}<h1>Error {{  code  }}</h1>{% endblock %}
-{% block display_subheading %}<h3>{{  desc  }}</h3>{% endblock %}
+{% block display_subheading %}
+    {% if request.url.endswith('/reading') and code == 500 %}
+        <h3>If this is an Error 500 code on the Reading page, try reloading.</h3>
+    {% else %}
+        <h3>{{  desc  }}</h3>
+    {% endif %}
+{% endblock %}
 {% block content %}
+{% if request.url.endswith('/reading') and code == 500 %}
+    <a class="unsorted-flights-link" href="/reading" style="margin-top: 40px;">
+        <div class="unsorted-flights-container">Reload</div>
+    </a>
+{% endif %}
 <a class="unsorted-flights-link" href="javascript:history.back()" style="margin-top: 40px;">
     <div class="unsorted-flights-container">Back</div>
 </a>
+
 <style>
     .unsorted-flights-container {
         font-family: inherit;

@@ -17,7 +17,6 @@ from shutil import rmtree, make_archive
 from slpp import slpp as lua
 import ebookmeta
 from PIL import Image, ImageOps
-from PIL.ExifTags import TAGS
 from socket import gethostname
 import hmac
 from colorama import Fore
@@ -378,11 +377,9 @@ def serve_index():
     print_public_page_visit('Home', request.path)
     return render_template('index.html', title='Home', show_gradient=True, is_logged_in=is_logged_in())
 
-
 @app.route('/rocketry', methods=['GET'])
 def serve_rocketry():
     return render_template(os.path.join('portfolio', 'rocketry', 'rocketry.html'), title='Rocketry')
-
 
 @app.route('/other', methods=['GET'])
 def serve_other():
@@ -529,7 +526,7 @@ def serve_launches():
         return render_template(os.path.join('portfolio', 'launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
 
 @app.route('/projects', methods=['GET'])
-def serve_projects():
+def serve_projects(): 
     con = sqlite3.connect('databases/project-list.db')
     cur = con.cursor()
 
@@ -542,6 +539,9 @@ def serve_projects():
     for raw_project in raw_projects:
         # print('RAW PROJECT: ', raw_project)
         
+        date = ''
+        if raw_project[5]:
+            date = datetime.strptime(raw_project[5], "%Y-%m-%d").strftime('%b %Y')
 
 
         projects.append({
@@ -550,8 +550,12 @@ def serve_projects():
             'project_name': raw_project[3],
             'dir_name': raw_project[2],
             'project_desc': raw_project[4],
-            'date': datetime.strptime(raw_project[5], "%Y-%m-%d").strftime('%b %d, %Y'),
-            'has_demo': raw_project[6]
+            'date': date,
+            'primary_link': raw_project[6],
+            'secondary_link': raw_project[7],
+            'primary_link_label': raw_project[8],
+            'secondary_link_label': raw_project[9],
+            'has_files': os.path.exists(os.path.join('templates', 'portfolio', 'projects', 'project-html', f'{raw_project[2]}.html'))
         })
 
 
@@ -577,7 +581,9 @@ def serve_project(dir_name):
 
     project['project_name'] = raw_project_info[3]
     project['project_desc'] = raw_project_info[4]
-    project['date'] = datetime.strptime(raw_project_info[5], "%Y-%m-%d").strftime('%b %d, %Y')
+    project['date'] = ''
+    if raw_project_info[5]:
+        project['date'] = datetime.strptime(raw_project_info[5], "%Y-%m-%d").strftime('%b %Y')
 
 
     # print(project['project_name'])
@@ -786,7 +792,7 @@ def serve_edit_launches():
         ## print(datetime.now().strftime('%Y-%m-%d'))
 
 
-        return render_template(os.path.join('launch-archive', 'edit-flights.html'), title='Edit Launches', launches_metadata=launches_metadata, flights_by_launch=flights_by_launch_sorted, today=datetime.now().strftime('%Y-%m-%d'), now=datetime.now().strftime('%H:%M'))
+        return render_template(os.path.join('portfolio', 'launch-archive', 'edit-flights.html'), title='Edit Launches', launches_metadata=launches_metadata, flights_by_launch=flights_by_launch_sorted, today=datetime.now().strftime('%Y-%m-%d'), now=datetime.now().strftime('%H:%M'))
     print_unauth('Access edit launches')
     return redirect(f'/login?redirect-path={request.path}')
 
@@ -1152,7 +1158,11 @@ def serve_edit_projects_list():
                 'download_link': f'/projects/edit/{raw_project[2]}/download',
                 'date': raw_project[5],
                 'status': status,
-                'has_demo': raw_project[6]
+                'primary_link': raw_project[6],
+                'secondary_link': raw_project[7],
+                'primary_link_label': raw_project[8],
+                'secondary_link_label': raw_project[9],
+                'has_fallback_img': os.path.exists(os.path.join('project-fallback-images', f'{raw_project[2]}.webp'))
             })
 
         return render_template(os.path.join('portfolio', 'projects', 'edit-projects-list.html'), title='Edit Projects', projects=projects)
@@ -1170,6 +1180,8 @@ def reload_html_files_post():
     else:
         print_unauth('Reload all html files')
         return redirect('/login?redirect-path=/projects/edit')
+
+
 
 @app.route('/projects/edit/<project_info>/update', methods=['POST'])
 def update_project(project_info):
@@ -1204,23 +1216,23 @@ def update_project(project_info):
                 "details": str(e)
             }), 400
 
-        # 2. Check if this request is for project_files
+        # if this updates project files
         if column_name == 'project_files':
 
             
             if 'files' not in request.files:
                 return jsonify({"error": "No 'files' part in the request"}), 400
                 
-            files = request.files.getlist('files')
+            files = request.files.getlist('files') # files uploaded in a dir come as a big list, so must parse all
 
             if not files:
                 return jsonify({"error": "No files selected"}), 400
 
             saved_files = []
             errors = {}
-            md_saved = False # Flag to ensure we only save one project.md
+            md_saved = False
 
-            # 3. Define and create target directories
+            # create target dirs
             try:
                 base_project_path = os.path.join('projects', project_dir_name)
                 img_save_dir = os.path.join(base_project_path, 'img')
@@ -1232,7 +1244,7 @@ def update_project(project_info):
                     except Exception as e:
                         print(f'Error removing project directory. DIR: {base_project_path}  ERR: {e}')
                 
-                # Create directories recursively
+                # crate img dirs
                 os.makedirs(img_save_dir, exist_ok=True)
                 
             except Exception as e:
@@ -1295,8 +1307,38 @@ def update_project(project_info):
                 "saved": saved_files,
                 "errors": errors
             }), 200
+        elif column_name == 'fallback_img':
+            if 'file' not in request.files:
+                return jsonify({"error": "No file part in request"}), 400
+            
+            file = request.files['file']
 
-        else:
+            # 2. Check if a file was actually selected
+            if file.filename == '' or file.filename == None:
+                return jsonify({"error": "No file selected"}), 400
+            
+            # print(file.filename)
+
+            # 3. Save the file
+            if file:
+                # Use secure_filename to prevent directory traversal attacks
+                file_extension = file.filename.split('.')[-1]
+                filename = secure_filename(f'{project_dir_name}.{file_extension}')
+                save_path = os.path.join('project-fallback-images', filename)
+                
+                try:
+                    optimize_and_save_image(file, save_path)
+                    # print(f"File saved to: {save_path}")
+                    # Send a success response
+                    print_file_upload(filename, 'Project Fallback Image', 'project-fallback-images')
+                    return jsonify({"message": f"File '{filename}' uploaded successfully!"}), 200
+                except Exception as e:
+                    print_error('Failed to save launch image', str(e), f'proj id={project_id}')
+                    return jsonify({"error": f"Failed to save file: {str(e)}"}), 500
+                
+            return jsonify({"error": "idk something went wrong"}), 500
+            
+        else: # IF NORMAL UPDATE (DB)
             try:
                 value = request.get_json(force=True)
             except Exception:
@@ -1310,7 +1352,7 @@ def update_project(project_info):
             cur = con.cursor()
 
             # Only allow updating known columns to avoid SQL injection
-            allowed_cols = {'display_order', 'project_name', 'project_desc', 'date', 'has_demo'}
+            allowed_cols = {'display_order', 'project_name', 'project_desc', 'date', 'primary_link', 'secondary_link', 'primary_link_label', 'secondary_link_label'}
             if column_name not in allowed_cols:
                 # print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
@@ -1371,6 +1413,8 @@ def add_project():
             project_desc = form.get('project_desc')
             dir_name = form.get('dir_name')
             date = form.get('date')
+            primary_link = form.get('primary_link')
+            secondary_link = form.get('secondary_link')
 
             if project_name == '' or project_name == None:
                 project_name = f'Untitled Project {datetime.now().strftime('%d-%m-%Y, %H:%M:%D')}'
@@ -1388,7 +1432,7 @@ def add_project():
         con = sqlite3.connect('databases/project-list.db')
         cur = con.cursor()
         try:
-            res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date) VALUES (?, ?, ?, ?, ?)', (display_order, dir_name, project_name_url, project_desc, date))
+            res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date, primary_link, secondary_link) VALUES (?, ?, ?, ?, ?, ?, ?)', (display_order, dir_name, project_name, project_desc, date, primary_link, secondary_link))
             con.commit()
             print_update_db('Projects', f'Project created - {project_name_url}')
         except Exception as e:
@@ -1427,17 +1471,19 @@ def serve_photography():
     return render_template(os.path.join('portfolio', 'photography', 'photography.html'), collections=collections, title='Photography')
 
 
-@app.route('/photography/<collection_id>', methods=['GET'])
-def serve_photography_collection(collection_id):
+@app.route('/photography/<url_title>', methods=['GET'])
+def serve_photography_collection(url_title):
     con = sqlite3.connect('databases/photography.db')
     cur = con.cursor()
 
-    res = cur.execute('SELECT * FROM collections WHERE collection_id=?', (collection_id,))
+    res = cur.execute('SELECT * FROM collections WHERE url_title=?', (url_title,))
 
     raw_collection = res.fetchall()[0]
 
+
     print(raw_collection)
 
+    collection_id = raw_collection[0]
     collection_title = raw_collection[3]
     print(collection_title)
 
@@ -1581,7 +1627,7 @@ def update_collections(collection_info):
             print(value)
 
             # Only allow updating known columns to avoid SQL injection
-            allowed_cols = {'display_order', 'collection_title', 'collection_type', 'thumbnail_image_id'}
+            allowed_cols = {'display_order', 'url_title', 'collection_title', 'collection_type', 'thumbnail_image_id'}
             if column_name not in allowed_cols:
                 # print(f'Attempt to update invalid column: {column_name}')
                 return jsonify({"error": "Invalid column"}), 400
@@ -1662,7 +1708,8 @@ def add_collection():
         form = request.form
         try:
             display_order = form.get('display_order')
-            collection_title = form.get('collection_title')
+            collection_title = str(form.get('collection_title')).strip()
+            url_title = str(collection_title).replace(' ', '_').lower()
             thumbnail_image_id = form.get('thumbnail_image_id')
 
         except Exception as e:
@@ -1675,7 +1722,7 @@ def add_collection():
         con = sqlite3.connect('databases/photography.db')
         cur = con.cursor()
         try:
-            res = cur.execute('INSERT INTO collections (display_order, collection_title, thumbnail_image_id) VALUES (?, ?, ?)', (display_order, collection_title, thumbnail_image_id))
+            res = cur.execute('INSERT INTO collections (display_order, url_title, collection_title, thumbnail_image_id) VALUES (?, ?, ?, ?)', (display_order, url_title, collection_title, thumbnail_image_id))
             con.commit()
             print_update_db('Photography', 'Created collection')
         except Exception as e:
@@ -1932,7 +1979,7 @@ def serve_edit_reviews_list():
                 'has_image': has_image
             })
 
-        return render_template(os.path.join('other', 'reviews', 'edit-reviews-list.html'), title='Edit Projects', reviews=reviews)
+        return render_template(os.path.join('other', 'reviews', 'edit-reviews-list.html'), title='Edit Reviews', reviews=reviews)
     else:
         print_unauth('Access edit reviews')
         return redirect('/login?redirect-path=reviews/edit')
@@ -2170,9 +2217,9 @@ def serve_edit_books_list():
         #    Lower numbers will be sorted first.
         STATUS_PRIORITY = {
             'reading': 1,
-            'on hold': 2,
-            'new': 3,
-            'finished': 4
+            'abandoned': 2,
+            'finished': 3,
+            'new': 4
             # Any other status (like 'archived') will get priority 5
         }
 
@@ -3173,7 +3220,7 @@ def login():
             else:
                 return redirect(f'/login')
 
-
+        session.permanent = True
         session['username'] = username
         # print(f'Logged in, cookie created and sending user to [{redirect_path}]')
         return redirect(redirect_path)
@@ -3231,9 +3278,15 @@ def serve_thubmnail_image(dir_name):
     # print('Looking for thumbnail in ' + dir_name)
     directory = os.path.join(app.root_path, 'projects', dir_name)
 
+    fallback_path = os.path.join(app.root_path, 'project-fallback-images', f'{dir_name}.webp')
+    print(fallback_path)
+    print(os.path.exists(fallback_path))
     # 1. Check if the directory exists
     if not os.path.isdir(directory):
         # print(f"Directory not found: {directory}, sending error image")
+        if os.path.exists(fallback_path):
+
+            return send_file(path_or_file=fallback_path)
         return serve_error_image()
 
     path = os.path.join(directory, 'thumbnail.webp')
@@ -3246,6 +3299,8 @@ def serve_thubmnail_image(dir_name):
     else:
         # If the loop completes without finding a matching file.
         # print(f"No thumbnail image found in: {directory}, sending error image.")
+        if os.path.exists(fallback_path):
+            return send_file(path_or_file=fallback_path)
         return serve_error_image()
 
 @app.route('/projects/edit/<dir_name>/download', methods=['GET'])

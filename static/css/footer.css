@@ -37,7 +37,7 @@
 }
 
 .footer h3 {
-    font-family: Lexend, sans-serif;
+    font-family: var(--title-font-fam);
     color: var(--text-primary);
     font-weight: 300;
     font-size: 1em;
@@ -49,7 +49,7 @@
 }
 
 .footer h4 {
-    font-family: Lexend, sans-serif;
+    font-family: var(--title-font-fam);
     color: var(--text-secondary);
     font-weight: 300;
     font-size: 0.8em;

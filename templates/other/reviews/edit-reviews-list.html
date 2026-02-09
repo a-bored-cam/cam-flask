@@ -26,7 +26,7 @@
 
                     <td style="font-size: 12px;">{{ review['review_id'] }}</td>
                     <td><input type="number" value="{{  review['display_order']  }}" id="r-{{ review['review_id'] }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;" /></td>
-                    <td><input type="text" value="{{  review['content_title']  }}" id="r-{{ review['review_id'] }}-content_title" class="edit-launch-input auto-update" style="width: 120px;" pattern="[A-Za-z0-9\-_]*"/></td>
+                    <td><input type="text" value="{{  review['content_title']  }}" id="r-{{ review['review_id'] }}-content_title" class="edit-launch-input auto-update" style="width: 120px;"/></td>
                     <td><textarea id="r-{{ review['review_id'] }}-content_desc" class="edit-launch-input auto-update" rows="2" style="min-width: 250px; text-align: left;">{{  review['content_desc']  }}</textarea></td>
                     <td><textarea id="r-{{ review['review_id'] }}-review_text" class="edit-launch-input auto-update" rows="3" style="min-width: 450px; text-align: left;">{{  review['review_text']  }}</textarea></td>
                     <td>
@@ -50,16 +50,18 @@
     </table>
 </div>
 <h4>New Review</h4>
-<form action="/reviews/edit/new-review" method="POST" style="display: flex; justify-content: center; align-items: center; text-align: center; gap: 5px; overflow-y: visible;">
+<div style="overflow-x: scroll; width: 100%; display: flex; align-items: center; justify-content: center;">
+<form action="/reviews/edit/new-review" method="POST" style="display: flex; justify-content: center; align-items: center; text-align: center; gap: 5px; overflow-y: visible; width: fit-content;">
         <td><input type="number" value="0" id="display_order" name="display_order" class="edit-launch-input" style="width: 45px; text-align: center;" placeholder=""/></td>
         <td><input type="text" value="" id="content_title" name="content_title" class="edit-launch-input" style="width: 120px;" placeholder="Content Title"/></td>
         <td><textarea id="content_desc" name="content_desc" class="edit-launch-input" rows="2" style="min-width: 200px; text-align: left;" placeholder="Content Description"></textarea></td>
-        <td><textarea id="review_text" name="review_text" class="edit-launch-input" rows="2" style="min-width: 700px; text-align: left;" placeholder="Review"></textarea></td>
+        <td><textarea id="review_text" name="review_text" class="edit-launch-input" rows="2" style="width: 400px; text-align: left;" placeholder="Review"></textarea></td>
         <td></td>
         <td>
             <button type="submit" name="new-review" id="new-review" class="edit-launch-input edit-launch-hover" style="width: 60px; background-color: rgb(210, 230, 250);">Add Review</button>
         </td>
 </form>
+</div>
 <script src="{{ url_for('static', filename='js/editReviewsList.js') }}" async defer></script>
 <script src="{{ url_for('static', filename='js/dragAndDrop.js') }}"></script>
 <script>

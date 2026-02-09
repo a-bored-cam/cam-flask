@@ -41,7 +41,7 @@ tbody tr:last-child .view-launch {
     border-radius: .8em;
 }
 input, button, textarea {
-    font-family: Lexend, sans-serif;
+    font-family: var(--title-font-fam);
 }
 
 p input, td input, td textarea {
@@ -60,10 +60,8 @@ p button {
 }
 option {
     font-family: inherit;
-    font-family: inherit;
 }
 select {
-    font-family: inherit;
     font-family: inherit;
     background-color: rgb(230, 230, 230);
     border-radius: 4px;
@@ -110,7 +108,6 @@ select {
 .unsorted-flights-link {
     color: white;
     font-family: inherit;
-    font-family: inherit;
     text-decoration: none;
 }
 td input[type="file"]::file-selector-button, td input[type="file"] {
@@ -123,7 +120,7 @@ td input[type="file"]::file-selector-button, td input[type="file"] {
     border-color: rgb(210, 250, 224);
     color: black;
     border-radius: 4px;
-    font-family: 'Red Hat Text', 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-family: var(--p-font-fam);
     align-items: center;
     justify-content: center;
     text-align: center;

@@ -5,7 +5,6 @@
 {% endblock %}
 
 {% block display_title %}<h1>Projects</h1>{% endblock %}
-{% block display_subheading %}<h4>Development blogs from some of my cooler projects</h4>{% endblock %}
 {% block content %}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -20,24 +19,42 @@
             }
         })
     </script>
+
+
     {% for project in projects %}
-    <div class="project-container projects-not-reviews"> 
+    <div class="project-container projects-not-reviews">
         <div class="project-info">
             <div class="project-text">
                 <h3 style="margin-bottom: 3px;">{{ project['project_name'] }}</h3>
-                <h5 style="margin-bottom: 10px; margin-top: 0px; margin-left: 0px; font-weight: 300; color: rgb(210, 210, 210);">{{ project['date'] }}</h5>
+                {% if project.date %}
+                    <h5 style="margin-bottom: 10px; margin-top: 0px; margin-left: 0px; font-weight: 300; color: rgb(210, 210, 210);">{{ project['date'] }}</h5>
+                {% endif %}
                 <div class="scrollable-project-text">
                     <p>{{ project['project_desc'] }}</p>
                 </div>
             </div>
-            <div class="project-links-container">
-                {% if project['has_demo'] == 'true' %}
-                    <a href="{{ project['view_link'] }}/demo" class="view-project-link project-demo-link">View Project Demo</a>
-                {% endif %}
-                <a href="{{ project['view_link'] }}" class="view-project-link main-view-project-link">View Project Blog</a>
-            </div>
+            {% if project.primary_link %}
+                <div class="project-links-container">
+                        {% if project.secondary_link.startswith('http') %}
+                            <a href="{{ project.secondary_link }}" target="_blank" class="view-project-link project-demo-link">{{ project.secondary_link_label }}</a>
+                        {% elif project.secondary_link.startswith('/') %}
+                            <a href="{{ project.secondary_link }}" class="view-project-link project-demo-link">{{ project.secondary_link_label }}</a>
+                        {% elif project.secondary_link %}
+                            <a href="/projects/{{ project.secondary_link }}" class="view-project-link project-demo-link">{{ project.secondary_link_label }}</a>
+                        {% endif %}
+
+                        {% if project.primary_link.startswith('http') %}
+                            <a href="{{ project.primary_link }}" target="_blank" class="view-project-link main-view-project-link">{{ project.primary_link_label }}</a>
+                        {% elif project.primary_link.startswith('/') %}
+                            <a href="{{ project.primary_link }}" class="view-project-link main-view-project-link">{{ project.primary_link_label }}</a>
+                        {% elif project.primary_link %}
+                            <a href="/projects/{{ project.primary_link }}" class="view-project-link main-view-project-link">{{ project.primary_link_label }}</a>
+                        {% endif %}
+                </div>
+            {% endif %}
         </div>
         <img src="{{ project['view_link'] }}/thumbnail" class="project-thumbnail" style="width: 450px"/>
     </div>
     {%  endfor %}
+    
 {% endblock %}
