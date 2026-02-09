@@ -1542,10 +1542,12 @@ def serve_edit_photography():
 
             
             print(current_collections)
+            
+
 
             images.append({
                 'id': image[0],
-                'datetime': datetime.strptime(image[1], '%Y-%m-%d %H:%M:%S').strftime('%b %d, %Y %I:%M:%S %p'),
+                'datetime': datetime.strptime(image[1], '%Y-%m-%d %H:%M:%S').strftime('%b %d, %Y %I:%M:%S %p') if image[1] else '',
                 'res': f'{image[2]}x{image[3]}',
                 'size': format_bytes(image[4], 1),
                 'has_cam_info': True if image[5] else False,
