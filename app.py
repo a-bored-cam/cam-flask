@@ -3595,6 +3595,10 @@ def refresh_site():
 def discord_connect():
     return 'dh=75fc45a80dba4463503918f2e7c3ad274c476042'
 
+@app.route('/resume')
+def serve_resume_pdf():
+    return send_file('static/Resume.pdf')
+
 @app.errorhandler(HTTPException)
 def handle_exception(e):
     error_code = e.code if hasattr(e, 'code') else 500
