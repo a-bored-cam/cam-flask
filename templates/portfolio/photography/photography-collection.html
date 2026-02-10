@@ -18,6 +18,7 @@
                 alt="Photography collection item"
                 loading="lazy"
                 class="gallery-img"
+                imgid="{{ image[0] }}"
             >
         </div>
     {% endfor %}
@@ -28,7 +29,7 @@
         <span class="material-symbols-outlined">close</span>
     </div>
     <div class="lightbox-content-wrapper">
-        <img class="lightbox-image" src="" alt="Full quality preview">
+        <img class="lightbox-image" src="" alt="Full quality preview" currimgid="">
         <div class="loading-indicator"><p>Loading full quality...</p></div>
     </div>
 </div>
@@ -47,6 +48,9 @@
             img.addEventListener('click', () => {
                 const currentSrc = img.getAttribute('src'); // The 2000px cached version
                 const fullSrc = img.getAttribute('data-full-src'); // The 6k version
+                const oldId = img.getAttribute('imgid')
+
+                // console.log(oldId)
 
                 // 1. Show Lightbox
                 lightbox.classList.add('active');
@@ -54,15 +58,22 @@
 
                 // 2. Immediately show the lower res version (Instant feel)
                 lightboxImg.src = currentSrc;
+                lightboxImg.setAttribute('currimgid', oldId);
+
+
 
                 // 3. Create a new image object to fetch the 6k version in background
                 const fullResLoader = new Image();
                 fullResLoader.src = fullSrc;
                 
                 fullResLoader.onload = () => {
-                    // 4. Once 6k is ready, swap it in and hide loader
-                    lightboxImg.src = fullSrc;
-                    loader.style.display = 'none';
+                    if (!lightboxImg.src.endsWith('full-qual') && (lightboxImg.getAttribute('currimgid') == oldId)) {
+                        // 4. Once 6k is ready, swap it in and hide loader
+                        lightboxImg.src = fullSrc;
+                        loader.style.display = 'none';
+                    } else {
+                        console.log('eyy would have broken')
+                    }
                 };
             });
         });

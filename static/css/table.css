@@ -38,7 +38,7 @@ tbody tr:last-child .view-launch {
     max-width: 80%;
     max-height: 300px;
     margin-bottom: 60px;
-    border-radius: .8em;
+    border-radius: 12px;
 }
 input, button, textarea {
     font-family: var(--title-font-fam);

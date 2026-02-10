@@ -80,12 +80,12 @@
 }
 .tab p {
     margin: 5px;
-    font-size: 1.1em;
+    font-size: 16px;
 }
 
 @media (max-width: 850px) {
     .tab p {
-        font-size: .96em;
+        font-size: 15px;
     }
 }
 

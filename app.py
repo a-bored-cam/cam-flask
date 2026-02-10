@@ -4,6 +4,7 @@ import sqlite3
 from werkzeug.exceptions import HTTPException
 from werkzeug.utils import secure_filename
 from datetime import datetime, timedelta
+import time
 import os
 import io
 from hashlib import sha512, sha256
@@ -623,6 +624,8 @@ def serve_reviews():
 @app.route('/reading', methods=['GET'])
 def serve_reading():
     all_books = get_all_book_data()
+
+    time.sleep(0.1)
 
     for book in all_books:
         if book['modified_date']:
@@ -1771,7 +1774,15 @@ def delete_image(image_id):
         try:
             res = cur.execute('DELETE FROM images WHERE image_id=?', (image_id,))
             con.commit()
-            print_update_db('Photography (Collections)', f'Collection {image_id} deleted')
+            print_update_db('Photography (Image)', f'Image {image_id} deleted from images table')
+        except Exception as e:
+            # print('exception: ' + str(e))
+            return redirect('/photography/edit')
+        
+        try:
+            res = cur.execute('DELETE FROM collection_images WHERE image_id=?', (image_id,))
+            con.commit()
+            print_update_db('Photography (Collections)', f'Image {image_id} deleted from collection_images table')
         except Exception as e:
             # print('exception: ' + str(e))
             return redirect('/photography/edit')

@@ -40,7 +40,7 @@
     font-family: var(--title-font-fam);
     color: var(--text-primary);
     font-weight: 300;
-    font-size: 1em;
+    font-size: 16px;
     text-align: center;
     margin: 0;
     margin-bottom: 8px;
@@ -52,7 +52,7 @@
     font-family: var(--title-font-fam);
     color: var(--text-secondary);
     font-weight: 300;
-    font-size: 0.8em;
+    font-size: 12px;
     text-align: center;
     margin: 0;
     text-shadow: 0 0 4px black;
@@ -102,13 +102,13 @@
 @media (max-width: 850px) {
     .footer h3 {
         font-weight: 300;
-        font-size: 0.6em;
+        font-size: 10px;
         margin-bottom: 4px;
     }
 
     .footer h4 {
         font-weight: 300;
-        font-size: 0.5em;
+        font-size: 8px;
     }
 
     .footer-login-container {
