@@ -3591,6 +3591,10 @@ def refresh_site():
         print_unauth('Refresh site')
         return redirect('/login?redirect-path=/')
 
+@app.route('/.well-known/discord')
+def discord_connect():
+    return 'dh=75fc45a80dba4463503918f2e7c3ad274c476042'
+
 @app.errorhandler(HTTPException)
 def handle_exception(e):
     error_code = e.code if hasattr(e, 'code') else 500
