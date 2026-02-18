@@ -14,8 +14,8 @@
     --bar-item-bg: rgba(81, 81, 81, 0.093);
     --bar-item-hover-bg: rgba(80, 80, 80, 0.208);
 
-    --bar-after-opac: .23;
-    --bar-after-hover-opac: .4;
+    --bar-after-opac: .22;
+    --bar-after-hover-opac: .36;
 
     --bar-stripe-opac: .14;
 }
@@ -98,7 +98,8 @@
     border: 1px dashed rgb(110, 110, 110);
     border-radius: 12.8px;
     background-color: var(--bar-item-bg);
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
     background-image: linear-gradient(135deg, rgba(255, 255, 255, var(--bar-stripe-opac)) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 75%, transparent 75%, transparent);
     background-size: 6px 6px; /* Adjust the size of the stripes */
     transition: background-color .1s;
@@ -148,7 +149,8 @@
 }
 
 .lower-nav-links {
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
     padding-top: calc(var(--nav-size) + 6px);
     padding-bottom: 10px;
     height: 100%;

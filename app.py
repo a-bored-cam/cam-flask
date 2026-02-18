@@ -3001,8 +3001,13 @@ def serve_backups_page():
         raw_backups = res.fetchall()
         con.close() # Close immediately after fetching
 
+        total_size = 0
+
         backups = []
         for raw_backup in raw_backups:
+            print(raw_backup['backup_size'])
+            total_size += int(raw_backup['backup_size'])
+            print(total_size)
             backup = {
                 'id': raw_backup['id'], # Using name access
                 'timestamp': datetime.strptime(raw_backup['timestamp'], '%Y-%m-%d %H-%M-%S').strftime('%m/%d/%y %I:%M:%S %p'),
@@ -3011,7 +3016,7 @@ def serve_backups_page():
             }
             backups.append(backup)
 
-        return render_template(os.path.join('admin', 'edit-backups.html'), backups=backups, title='Edit Backups')
+        return render_template(os.path.join('admin', 'edit-backups.html'), backups=backups, title='Edit Backups', total=format_bytes(total_size, 1))
     else:
         print_unauth('Access edit backups')
         return redirect('/login?redirect-path=/backups')

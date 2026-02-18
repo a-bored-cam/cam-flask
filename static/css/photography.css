@@ -61,7 +61,8 @@
 .collection-container a::before {
     content: '';
     background-color: black;
-    mask-image: linear-gradient(25deg, rgba(0, 0, 0, 0.379) 20%, rgba(0,0,0,0) 50%);
+    -webkit-mask-image: linear-gradient(25deg, rgba(0, 0, 0, 0.379) 20%, rgba(0,0,0,0) 50%);
+            mask-image: linear-gradient(25deg, rgba(0, 0, 0, 0.379) 20%, rgba(0,0,0,0) 50%);
     position: absolute;
     top: 0;
     left: 0;

@@ -1,0 +1,2129 @@
+{
+    "Kepler-62": {
+        "star": {
+            "name": "Kepler-62",
+            "num_planets": 5,
+            "radius_tju": 1.28,
+            "temperature_k": 4925.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-62 c",
+                "radius_tju": 0.054000000000000006,
+                "mass_earth": 4.0,
+                "orbit": {
+                    "semi_major_axis_tju": 1.8579999999999999,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5655603390389137,
+                    "period_days": 12.4417
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-62 b",
+                "radius_tju": 0.131,
+                "mass_earth": 9.0,
+                "orbit": {
+                    "semi_major_axis_tju": 1.106,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.556833692778942,
+                    "period_days": 5.714932
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-62 e",
+                "radius_tju": 0.16100000000000003,
+                "mass_earth": 36.0,
+                "orbit": {
+                    "semi_major_axis_tju": 8.54,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5704472609444977,
+                    "period_days": 122.3874
+                },
+                "esi": 0.8274275395032329
+            },
+            {
+                "name": "Kepler-62 f",
+                "radius_tju": 0.141,
+                "mass_earth": 35.0,
+                "orbit": {
+                    "semi_major_axis_tju": 14.36,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5690509975429023,
+                    "period_days": 267.291
+                },
+                "esi": 0.6787140844078122
+            },
+            {
+                "name": "Kepler-62 d",
+                "radius_tju": 0.195,
+                "mass_earth": 14.0,
+                "orbit": {
+                    "semi_major_axis_tju": 2.4,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5655603390389137,
+                    "period_days": 18.16406
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "GJ 667 C": {
+        "star": {
+            "name": "GJ 667 C",
+            "num_planets": 5,
+            "radius_tju": 2.0,
+            "temperature_k": 3350.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 667 C b",
+                "radius_tju": 0.225,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.0086199999999999,
+                    "eccentricity": 0.2,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 7.203
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 667 C c",
+                "radius_tju": 0.17700000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.5,
+                    "eccentricity": 0.02,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 28.14
+                },
+                "esi": 0.7981014007944902
+            },
+            {
+                "name": "GJ 667 C f",
+                "radius_tju": 0.145,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.12,
+                    "eccentricity": 0.03,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 39.026
+                },
+                "esi": 0.763729929492645
+            },
+            {
+                "name": "GJ 667 C e",
+                "radius_tju": 0.145,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.26,
+                    "eccentricity": 0.02,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 62.24
+                },
+                "esi": 0.5994658440247006
+            },
+            {
+                "name": "GJ 667 C g",
+                "radius_tju": 0.199,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 10.98,
+                    "eccentricity": 0.08,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 256.2
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-186": {
+        "star": {
+            "name": "Kepler-186",
+            "num_planets": 5,
+            "radius_tju": 0.944,
+            "temperature_k": 3788.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-186 b",
+                "radius_tju": 0.10700000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.6859999999999999,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5638150097869192,
+                    "period_days": 3.8867907
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-186 d",
+                "radius_tju": 0.13999999999999999,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.562,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5550883635269475,
+                    "period_days": 13.342996
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-186 f",
+                "radius_tju": 0.11699999999999999,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 8.64,
+                    "eccentricity": 0.04,
+                    "inclination_rad": 1.5700981950940986,
+                    "period_days": 129.9441
+                },
+                "esi": 0.6108342013890882
+            },
+            {
+                "name": "Kepler-186 e",
+                "radius_tju": 0.127,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.2,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5680037999917058,
+                    "period_days": 22.407704
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-186 c",
+                "radius_tju": 0.125,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.902,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5690509975429023,
+                    "period_days": 7.267302
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "GJ 163": {
+        "star": {
+            "name": "GJ 163",
+            "num_planets": 3,
+            "radius_tju": 0.819476,
+            "temperature_k": 3500.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 163 b",
+                "radius_tju": 0.325,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.214,
+                    "eccentricity": 0.073,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 8.63182
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 163 c",
+                "radius_tju": 0.25,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.508,
+                    "eccentricity": 0.099,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 25.63058
+                },
+                "esi": 0.6868069550849005
+            },
+            {
+                "name": "GJ 163 d",
+                "radius_tju": 0.592,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 20.608,
+                    "eccentricity": 0.373,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 603.95116
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-174": {
+        "star": {
+            "name": "Kepler-174",
+            "num_planets": 3,
+            "radius_tju": 1.244,
+            "temperature_k": 4880.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-174 d",
+                "radius_tju": 0.219,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 13.540000000000001,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5706217938696971,
+                    "period_days": 247.35373
+                },
+                "esi": 0.6784561501442405
+            },
+            {
+                "name": "Kepler-174 c",
+                "radius_tju": 0.149,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.28,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5702727280192983,
+                    "period_days": 44.000529
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-174 b",
+                "radius_tju": 0.196,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.0,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5575318244797396,
+                    "period_days": 13.98179
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "GJ 367": {
+        "star": {
+            "name": "GJ 367",
+            "num_planets": 3,
+            "radius_tju": 0.916,
+            "temperature_k": 3522.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 367 d",
+                "radius_tju": 0.233,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.137593078089063,
+                    "eccentricity": 0.14,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 34.369
+                },
+                "esi": 0.7135547188279516
+            },
+            {
+                "name": "GJ 367 b",
+                "radius_tju": 0.0699,
+                "mass_earth": 0.633,
+                "orbit": {
+                    "semi_major_axis_tju": 0.1418,
+                    "eccentricity": 0.06,
+                    "inclination_rad": 1.39434353941827,
+                    "period_days": 0.3219225
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 367 c",
+                "radius_tju": 0.18600000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.9976768118539325,
+                    "eccentricity": 0.09,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 11.5301
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-440": {
+        "star": {
+            "name": "Kepler-440",
+            "num_planets": 1,
+            "radius_tju": 1.118,
+            "temperature_k": 4134.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-440 b",
+                "radius_tju": 0.18600000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.84,
+                    "eccentricity": 0.34,
+                    "inclination_rad": 1.5695745963185006,
+                    "period_days": 101.11141
+                },
+                "esi": 0.7526026313450855
+            }
+        ]
+    },
+    "GJ 357": {
+        "star": {
+            "name": "GJ 357",
+            "num_planets": 3,
+            "radius_tju": 0.674,
+            "temperature_k": 3505.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 357 c",
+                "radius_tju": 0.166,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.22,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 9.1247
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 357 d",
+                "radius_tju": 0.23399999999999999,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.08,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 55.661
+                },
+                "esi": 0.5755175196683111
+            },
+            {
+                "name": "GJ 357 b",
+                "radius_tju": 0.12,
+                "mass_earth": 1.84,
+                "orbit": {
+                    "semi_major_axis_tju": 0.72,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5573223849695004,
+                    "period_days": 3.9306
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-442": {
+        "star": {
+            "name": "Kepler-442",
+            "num_planets": 1,
+            "radius_tju": 1.196,
+            "temperature_k": 4402.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-442 b",
+                "radius_tju": 0.134,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 8.18,
+                    "eccentricity": 0.04,
+                    "inclination_rad": 1.5697491292437,
+                    "period_days": 112.3053
+                },
+                "esi": 0.8382420225025671
+            }
+        ]
+    },
+    "Kepler-296": {
+        "star": {
+            "name": "Kepler-296",
+            "num_planets": 5,
+            "radius_tju": 0.96,
+            "temperature_k": 3740.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-296 c",
+                "radius_tju": 0.2,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.042,
+                    "eccentricity": 0.33,
+                    "inclination_rad": 1.5697491292437,
+                    "period_days": 5.8416366
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-296 d",
+                "radius_tju": 0.209,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.36,
+                    "eccentricity": 0.33,
+                    "inclination_rad": 1.5667820695153096,
+                    "period_days": 19.850291
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-296 e",
+                "radius_tju": 0.15300000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.3800000000000003,
+                    "eccentricity": 0.33,
+                    "inclination_rad": 1.568876464617703,
+                    "period_days": 34.14211
+                },
+                "esi": 0.8518707588189728
+            },
+            {
+                "name": "Kepler-296 f",
+                "radius_tju": 0.18000000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 5.1,
+                    "eccentricity": 0.33,
+                    "inclination_rad": 1.5699236621688994,
+                    "period_days": 63.33627
+                },
+                "esi": 0.6584999747490459
+            },
+            {
+                "name": "Kepler-296 b",
+                "radius_tju": 0.16100000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.58,
+                    "eccentricity": 0.33,
+                    "inclination_rad": 1.546012651416577,
+                    "period_days": 10.864384
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "HD 40307": {
+        "star": {
+            "name": "HD 40307",
+            "num_planets": 5,
+            "radius_tju": 1.433368,
+            "temperature_k": 4956.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "HD 40307 d",
+                "radius_tju": 0.1,
+                "mass_earth": 1775.389481502,
+                "orbit": {
+                    "semi_major_axis_tju": 2.642,
+                    "eccentricity": 0.07,
+                    "inclination_rad": 0.004982915014443811,
+                    "period_days": 20.432
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "HD 40307 f",
+                "radius_tju": 0.213,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.9399999999999995,
+                    "eccentricity": 0.02,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 51.76
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "HD 40307 c",
+                "radius_tju": 0.1,
+                "mass_earth": 1868.513204753,
+                "orbit": {
+                    "semi_major_axis_tju": 1.5979999999999999,
+                    "eccentricity": 0.06,
+                    "inclination_rad": 0.0036808993924560413,
+                    "period_days": 9.6184
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "HD 40307 g",
+                "radius_tju": 0.256,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 12.0,
+                    "eccentricity": 0.29,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 197.8
+                },
+                "esi": 0.6593528035498593
+            },
+            {
+                "name": "HD 40307 b",
+                "radius_tju": 0.1,
+                "mass_earth": 1188.996070587,
+                "orbit": {
+                    "semi_major_axis_tju": 0.936,
+                    "eccentricity": 0.2,
+                    "inclination_rad": 0.0035290557475325343,
+                    "period_days": 4.3123
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "HIP 38594": {
+        "star": {
+            "name": "HIP 38594",
+            "num_planets": 2,
+            "radius_tju": 1.253292,
+            "temperature_k": 4086.3,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "HIP 38594 c",
+                "radius_tju": 0.794,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 76.10000000000001,
+                    "eccentricity": 0.16,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 3477.768
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "HIP 38594 b",
+                "radius_tju": 0.277,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 5.12,
+                    "eccentricity": 0.17,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 60.722
+                },
+                "esi": 0.6522963749465374
+            }
+        ]
+    },
+    "TOI-700": {
+        "star": {
+            "name": "TOI-700",
+            "num_planets": 4,
+            "radius_tju": 0.842,
+            "temperature_k": 3459.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "TOI-700 c",
+                "radius_tju": 0.26,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.8579999999999999,
+                    "eccentricity": 0.068,
+                    "inclination_rad": 1.551650064900519,
+                    "period_days": 16.051137
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "TOI-700 b",
+                "radius_tju": 0.09140000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.3539999999999999,
+                    "eccentricity": 0.075,
+                    "inclination_rad": 1.5638150097869192,
+                    "period_days": 9.977219
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "TOI-700 e",
+                "radius_tju": 0.0953,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.68,
+                    "eccentricity": 0.059,
+                    "inclination_rad": 1.5638150097869192,
+                    "period_days": 27.80978
+                },
+                "esi": 0.9120318593055377
+            },
+            {
+                "name": "TOI-700 d",
+                "radius_tju": 0.1073,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.266,
+                    "eccentricity": 0.042,
+                    "inclination_rad": 1.567305668290908,
+                    "period_days": 37.42396
+                },
+                "esi": 0.941175919741845
+            }
+        ]
+    },
+    "LP 890-9": {
+        "star": {
+            "name": "LP 890-9",
+            "num_planets": 2,
+            "radius_tju": 0.3112,
+            "temperature_k": 2850.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "LP 890-9 b",
+                "radius_tju": 0.132,
+                "mass_earth": 13.2,
+                "orbit": {
+                    "semi_major_axis_tju": 0.375,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5650367402633154,
+                    "period_days": 2.7299025
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "LP 890-9 c",
+                "radius_tju": 0.13670000000000002,
+                "mass_earth": 25.3,
+                "orbit": {
+                    "semi_major_axis_tju": 0.7968,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5583521292281772,
+                    "period_days": 8.457463
+                },
+                "esi": 0.8852510892201346
+            }
+        ]
+    },
+    "TRAPPIST-1": {
+        "star": {
+            "name": "TRAPPIST-1",
+            "num_planets": 7,
+            "radius_tju": 0.2384,
+            "temperature_k": 2566.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "TRAPPIST-1 d",
+                "radius_tju": 0.07880000000000001,
+                "mass_earth": 0.388,
+                "orbit": {
+                    "semi_major_axis_tju": 0.4454,
+                    "eccentricity": 0.00837,
+                    "inclination_rad": 1.5689811843728225,
+                    "period_days": 4.049219
+                },
+                "esi": 0.9076624106772956
+            },
+            {
+                "name": "TRAPPIST-1 c",
+                "radius_tju": 0.1097,
+                "mass_earth": 1.308,
+                "orbit": {
+                    "semi_major_axis_tju": 0.31600000000000006,
+                    "eccentricity": 0.00654,
+                    "inclination_rad": 1.5669216958554693,
+                    "period_days": 2.421937
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "TRAPPIST-1 f",
+                "radius_tju": 0.1045,
+                "mass_earth": 1.039,
+                "orbit": {
+                    "semi_major_axis_tju": 0.7698,
+                    "eccentricity": 0.01007,
+                    "inclination_rad": 1.5662584707397111,
+                    "period_days": 9.20754
+                },
+                "esi": 0.677112405586451
+            },
+            {
+                "name": "TRAPPIST-1 e",
+                "radius_tju": 0.09200000000000001,
+                "mass_earth": 0.692,
+                "orbit": {
+                    "semi_major_axis_tju": 0.5850000000000001,
+                    "eccentricity": 0.0051,
+                    "inclination_rad": 1.5671834952432684,
+                    "period_days": 6.101013
+                },
+                "esi": 0.8454945115261311
+            },
+            {
+                "name": "TRAPPIST-1 g",
+                "radius_tju": 0.1129,
+                "mass_earth": 1.321,
+                "orbit": {
+                    "semi_major_axis_tju": 0.9365999999999999,
+                    "eccentricity": 0.00208,
+                    "inclination_rad": 1.5662933773247514,
+                    "period_days": 12.352446
+                },
+                "esi": 0.5756638207235474
+            },
+            {
+                "name": "TRAPPIST-1 h",
+                "radius_tju": 0.07550000000000001,
+                "mass_earth": 0.326,
+                "orbit": {
+                    "semi_major_axis_tju": 1.2378,
+                    "eccentricity": 0.00567,
+                    "inclination_rad": 1.5673929347535078,
+                    "period_days": 18.772866
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "TRAPPIST-1 b",
+                "radius_tju": 0.11160000000000002,
+                "mass_earth": 1.374,
+                "orbit": {
+                    "semi_major_axis_tju": 0.2308,
+                    "eccentricity": 0.00622,
+                    "inclination_rad": 1.566049031229472,
+                    "period_days": 1.510826
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Proxima Cen": {
+        "star": {
+            "name": "Proxima Cen",
+            "num_planets": 2,
+            "radius_tju": 0.282,
+            "temperature_k": 2900.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Proxima Cen b",
+                "radius_tju": 0.10200000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.9696,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 11.18465
+                },
+                "esi": 0.86414229331664
+            },
+            {
+                "name": "Proxima Cen d",
+                "radius_tju": 0.0692,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.5761999999999999,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 5.12338
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-1544": {
+        "star": {
+            "name": "Kepler-1544",
+            "num_planets": 1,
+            "radius_tju": 1.48,
+            "temperature_k": 4886.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1544 b",
+                "radius_tju": 0.17800000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 10.892999999999999,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.567253308413348,
+                    "period_days": 168.811174
+                },
+                "esi": 0.7926635120647971
+            }
+        ]
+    },
+    "K2-18": {
+        "star": {
+            "name": "K2-18",
+            "num_planets": 2,
+            "radius_tju": 0.822,
+            "temperature_k": 3457.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "K2-18 b",
+                "radius_tju": 0.23700000000000002,
+                "mass_earth": 8.92,
+                "orbit": {
+                    "semi_major_axis_tju": 2.858,
+                    "eccentricity": 0.2,
+                    "inclination_rad": 1.5634397639977407,
+                    "period_days": 32.939623
+                },
+                "esi": 0.7009376843765194
+            },
+            {
+                "name": "K2-18 c",
+                "radius_tju": 0.265,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.2,
+                    "eccentricity": 0.47,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 8.962
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "GJ 180": {
+        "star": {
+            "name": "GJ 180",
+            "num_planets": 3,
+            "radius_tju": 0.826098,
+            "temperature_k": 3371.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 180 c",
+                "radius_tju": 0.24100000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.58,
+                    "eccentricity": 0.09,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 24.329
+                },
+                "esi": 0.695402745630364
+            },
+            {
+                "name": "GJ 180 d",
+                "radius_tju": 0.266,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 6.18,
+                    "eccentricity": 0.14,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 106.3
+                },
+                "esi": 0.475466399218914
+            },
+            {
+                "name": "GJ 180 b",
+                "radius_tju": 0.24300000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.8399999999999999,
+                    "eccentricity": 0.07,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 17.133
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-283": {
+        "star": {
+            "name": "Kepler-283",
+            "num_planets": 2,
+            "radius_tju": 1.132,
+            "temperature_k": 4351.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-283 c",
+                "radius_tju": 0.18200000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 6.82,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5706217938696971,
+                    "period_days": 92.743711
+                },
+                "esi": 0.7906371718935887
+            },
+            {
+                "name": "Kepler-283 b",
+                "radius_tju": 0.213,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.6400000000000001,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5702727280192983,
+                    "period_days": 11.008151
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-1540": {
+        "star": {
+            "name": "Kepler-1540",
+            "num_planets": 1,
+            "radius_tju": 1.38,
+            "temperature_k": 4540.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1540 b",
+                "radius_tju": 0.24900000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 8.852,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5676547341413067,
+                    "period_days": 125.4131177
+                },
+                "esi": 0.6852401430455627
+            }
+        ]
+    },
+    "GJ 514": {
+        "star": {
+            "name": "GJ 514",
+            "num_planets": 1,
+            "radius_tju": 1.0,
+            "temperature_k": 3728.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "GJ 514 b",
+                "radius_tju": 0.213,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 8.44,
+                    "eccentricity": 0.45,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 140.43
+                },
+                "esi": 0.5201008375321021
+            }
+        ]
+    },
+    "GJ 433": {
+        "star": {
+            "name": "GJ 433",
+            "num_planets": 3,
+            "radius_tju": 1.0,
+            "temperature_k": 3461.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 433 d",
+                "radius_tju": 0.21400000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.5599999999999996,
+                    "eccentricity": 0.07,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 36.059
+                },
+                "esi": 0.742460049806399
+            },
+            {
+                "name": "GJ 433 c",
+                "radius_tju": 0.627,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 96.38,
+                    "eccentricity": 0.12,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 5094.105
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 433 b",
+                "radius_tju": 0.233,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.24,
+                    "eccentricity": 0.04,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 7.3705
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "TOI-2257": {
+        "star": {
+            "name": "TOI-2257",
+            "num_planets": 1,
+            "radius_tju": 0.626,
+            "temperature_k": 3430.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "TOI-2257 b",
+                "radius_tju": 0.2194,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.9,
+                    "eccentricity": 0.496,
+                    "inclination_rad": 1.5670613221956287,
+                    "period_days": 35.189346
+                },
+                "esi": 0.716019791068774
+            }
+        ]
+    },
+    "Kepler-155": {
+        "star": {
+            "name": "Kepler-155",
+            "num_planets": 2,
+            "radius_tju": 1.24,
+            "temperature_k": 4508.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-155 c",
+                "radius_tju": 0.22400000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.84,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5619824140723253,
+                    "period_days": 52.661793
+                },
+                "esi": 0.728767145506394
+            },
+            {
+                "name": "Kepler-155 b",
+                "radius_tju": 0.209,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.12,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5687019316925033,
+                    "period_days": 5.931194
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "HD 216520": {
+        "star": {
+            "name": "HD 216520",
+            "num_planets": 2,
+            "radius_tju": 1.52,
+            "temperature_k": 5103.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "HD 216520 b",
+                "radius_tju": 0.31800000000000006,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.96,
+                    "eccentricity": 0.09,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 35.45
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "HD 216520 c",
+                "radius_tju": 0.303,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 10.56,
+                    "eccentricity": 0.12,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 154.43
+                },
+                "esi": 0.6336328430066284
+            }
+        ]
+    },
+    "K2-72": {
+        "star": {
+            "name": "K2-72",
+            "num_planets": 4,
+            "radius_tju": 0.661978,
+            "temperature_k": 3360.47,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "K2-72 e",
+                "radius_tju": 0.129,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.12,
+                    "eccentricity": 0.11,
+                    "inclination_rad": 1.5652112731885148,
+                    "period_days": 24.158868
+                },
+                "esi": 0.8708235731580869
+            },
+            {
+                "name": "K2-72 c",
+                "radius_tju": 0.11599999999999999,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.56,
+                    "eccentricity": 0.11,
+                    "inclination_rad": 1.5627678122357227,
+                    "period_days": 15.189034
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "K2-72 b",
+                "radius_tju": 0.10800000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.8,
+                    "eccentricity": 0.11,
+                    "inclination_rad": 1.5559610281529448,
+                    "period_days": 5.577212
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "K2-72 d",
+                "radius_tju": 0.101,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.0,
+                    "eccentricity": 0.11,
+                    "inclination_rad": 1.5578808903301387,
+                    "period_days": 7.760178
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "GJ 1061": {
+        "star": {
+            "name": "GJ 1061",
+            "num_planets": 3,
+            "radius_tju": 0.312,
+            "temperature_k": 2953.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 1061 b",
+                "radius_tju": 0.11000000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.42000000000000004,
+                    "eccentricity": 0.31,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 3.204
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 1061 d",
+                "radius_tju": 0.11599999999999999,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.08,
+                    "eccentricity": 0.53,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 13.031
+                },
+                "esi": 0.8586351119602917
+            },
+            {
+                "name": "GJ 1061 c",
+                "radius_tju": 0.118,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.7000000000000001,
+                    "eccentricity": 0.29,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 6.689
+                },
+                "esi": 0.8579105793021902
+            }
+        ]
+    },
+    "TOI-715": {
+        "star": {
+            "name": "TOI-715",
+            "num_planets": 1,
+            "radius_tju": 0.48,
+            "temperature_k": 3075.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "TOI-715 b",
+                "radius_tju": 0.15500000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.6600000000000001,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5682830526720246,
+                    "period_days": 19.288004
+                },
+                "esi": 0.8067602540204043
+            }
+        ]
+    },
+    "Kepler-452": {
+        "star": {
+            "name": "Kepler-452",
+            "num_planets": 1,
+            "radius_tju": 2.22,
+            "temperature_k": 5757.0,
+            "color_hex": "#fff4ea"
+        },
+        "planets": [
+            {
+                "name": "Kepler-452 b",
+                "radius_tju": 0.163,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 20.92,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5674103880460275,
+                    "period_days": 384.843
+                },
+                "esi": 0.826718498030897
+            }
+        ]
+    },
+    "K2-3": {
+        "star": {
+            "name": "K2-3",
+            "num_planets": 3,
+            "radius_tju": 1.092,
+            "temperature_k": 3844.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "K2-3 c",
+                "radius_tju": 0.1582,
+                "mass_earth": 2.68,
+                "orbit": {
+                    "semi_major_axis_tju": 2.7139999999999995,
+                    "eccentricity": 0.048,
+                    "inclination_rad": 1.5680037999917058,
+                    "period_days": 24.646729
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "K2-3 d",
+                "radius_tju": 0.1458,
+                "mass_earth": 2.2,
+                "orbit": {
+                    "semi_major_axis_tju": 4.028,
+                    "eccentricity": 0.091,
+                    "inclination_rad": 1.5676547341413067,
+                    "period_days": 44.55603
+                },
+                "esi": 0.8142638226173193
+            },
+            {
+                "name": "K2-3 b",
+                "radius_tju": 0.20779999999999998,
+                "mass_earth": 5.11,
+                "orbit": {
+                    "semi_major_axis_tju": 1.494,
+                    "eccentricity": 0.107,
+                    "inclination_rad": 1.5603243512829308,
+                    "period_days": 10.0546535
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-1606": {
+        "star": {
+            "name": "Kepler-1606",
+            "num_planets": 1,
+            "radius_tju": 1.72,
+            "temperature_k": 5422.0,
+            "color_hex": "#fff4ea"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1606 b",
+                "radius_tju": 0.207,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 12.842,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.567550014386187,
+                    "period_days": 196.435224
+                },
+                "esi": 0.7002538666326197
+            }
+        ]
+    },
+    "GJ 273": {
+        "star": {
+            "name": "GJ 273",
+            "num_planets": 2,
+            "radius_tju": 0.586,
+            "temperature_k": 3382.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 273 c",
+                "radius_tju": 0.10600000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.72934,
+                    "eccentricity": 0.17,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 4.7234
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 273 b",
+                "radius_tju": 0.15100000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.82202,
+                    "eccentricity": 0.1,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 18.6498
+                },
+                "esi": 0.8546375895745704
+            }
+        ]
+    },
+    "TOI-904": {
+        "star": {
+            "name": "TOI-904",
+            "num_planets": 2,
+            "radius_tju": 1.054,
+            "temperature_k": 3770.2,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "TOI-904 b",
+                "radius_tju": 0.24260000000000004,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.12,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5392058673337992,
+                    "period_days": 10.8772
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "TOI-904 c",
+                "radius_tju": 0.2167,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 6.24,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5678292670665062,
+                    "period_days": 83.9997
+                },
+                "esi": 0.6586031849107203
+            }
+        ]
+    },
+    "LHS 1140": {
+        "star": {
+            "name": "LHS 1140",
+            "num_planets": 2,
+            "radius_tju": 0.4318,
+            "temperature_k": 3096.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "LHS 1140 b",
+                "radius_tju": 0.17300000000000001,
+                "mass_earth": 5.6,
+                "orbit": {
+                    "semi_major_axis_tju": 1.8920000000000001,
+                    "eccentricity": 0.043,
+                    "inclination_rad": 1.5683528658421044,
+                    "period_days": 24.73723
+                },
+                "esi": 0.6578433889794666
+            },
+            {
+                "name": "LHS 1140 c",
+                "radius_tju": 0.1272,
+                "mass_earth": 1.91,
+                "orbit": {
+                    "semi_major_axis_tju": 0.54,
+                    "eccentricity": 0.05,
+                    "inclination_rad": 1.567305668290908,
+                    "period_days": 3.77794
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-705": {
+        "star": {
+            "name": "Kepler-705",
+            "num_planets": 1,
+            "radius_tju": 1.02,
+            "temperature_k": 3722.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-705 b",
+                "radius_tju": 0.211,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 4.640000000000001,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5706217938696971,
+                    "period_days": 56.0560538
+                },
+                "esi": 0.7307367120077792
+            }
+        ]
+    },
+    "Kepler-1638": {
+        "star": {
+            "name": "Kepler-1638",
+            "num_planets": 1,
+            "radius_tju": 1.9,
+            "temperature_k": 5710.0,
+            "color_hex": "#fff4ea"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1638 b",
+                "radius_tju": 0.18700000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 14.9,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.570716041649305,
+                    "period_days": 259.33683
+                },
+                "esi": 0.7570641135411034
+            }
+        ]
+    },
+    "Wolf 1061": {
+        "star": {
+            "name": "Wolf 1061",
+            "num_planets": 3,
+            "radius_tju": 0.614,
+            "temperature_k": 3342.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Wolf 1061 c",
+                "radius_tju": 0.166,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.7799999999999998,
+                    "eccentricity": 0.11,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 17.8719
+                },
+                "esi": 0.8021875230716463
+            },
+            {
+                "name": "Wolf 1061 d",
+                "radius_tju": 0.269,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 9.399999999999999,
+                    "eccentricity": 0.55,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 217.21
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Wolf 1061 b",
+                "radius_tju": 0.121,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.75,
+                    "eccentricity": 0.15,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 4.8869
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "GJ 3293": {
+        "star": {
+            "name": "GJ 3293",
+            "num_planets": 4,
+            "radius_tju": 0.808,
+            "temperature_k": 3466.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 3293 b",
+                "radius_tju": 0.519,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.8678,
+                    "eccentricity": 0.06,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 30.5987
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 3293 c",
+                "radius_tju": 0.48700000000000004,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 7.235,
+                    "eccentricity": 0.11,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 122.6196
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 3293 e",
+                "radius_tju": 0.163,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.6416,
+                    "eccentricity": 0.21,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 13.2543
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "GJ 3293 d",
+                "radius_tju": 0.267,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.8788,
+                    "eccentricity": 0.12,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 48.1345
+                },
+                "esi": 0.6297766025524363
+            }
+        ]
+    },
+    "Kepler-1652": {
+        "star": {
+            "name": "Kepler-1652",
+            "num_planets": 1,
+            "radius_tju": 0.764,
+            "temperature_k": 3638.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1652 b",
+                "radius_tju": 0.16000000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.308,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.570668917759501,
+                    "period_days": 38.09722
+                },
+                "esi": 0.8258056945095709
+            }
+        ]
+    },
+    "Ross 128": {
+        "star": {
+            "name": "Ross 128",
+            "num_planets": 1,
+            "radius_tju": 0.3934,
+            "temperature_k": 3192.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Ross 128 b",
+                "radius_tju": 0.11100000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.992,
+                    "eccentricity": 0.116,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 9.8658
+                },
+                "esi": 0.8577206656471901
+            }
+        ]
+    },
+    "GJ 682": {
+        "star": {
+            "name": "GJ 682",
+            "num_planets": 2,
+            "radius_tju": 0.59651,
+            "temperature_k": 3028.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 682 b",
+                "radius_tju": 0.193,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.6,
+                    "eccentricity": 0.08,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 17.478
+                },
+                "esi": 0.5676058263379796
+            },
+            {
+                "name": "GJ 682 c",
+                "radius_tju": 0.28900000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.5199999999999996,
+                    "eccentricity": 0.1,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 57.32
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "Kepler-1649": {
+        "star": {
+            "name": "Kepler-1649",
+            "num_planets": 2,
+            "radius_tju": 0.4634,
+            "temperature_k": 3240.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1649 b",
+                "radius_tju": 0.1017,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.028,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5559610281529448,
+                    "period_days": 8.689099
+                },
+                "esi": 0.0
+            },
+            {
+                "name": "Kepler-1649 c",
+                "radius_tju": 0.10600000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.298,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5592597004392141,
+                    "period_days": 19.53527
+                },
+                "esi": 0.9252978951868612
+            }
+        ]
+    },
+    "Kepler-1701": {
+        "star": {
+            "name": "Kepler-1701",
+            "num_planets": 1,
+            "radius_tju": 1.680434,
+            "temperature_k": 5146.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1701 b",
+                "radius_tju": 0.222186207,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 11.475999999999999,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.563291411011321,
+                    "period_days": 169.134
+                },
+                "esi": 0.7053687104422459
+            }
+        ]
+    },
+    "K2-332": {
+        "star": {
+            "name": "K2-332",
+            "num_planets": 1,
+            "radius_tju": 0.56,
+            "temperature_k": 3315.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "K2-332 b",
+                "radius_tju": 0.22000000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.6590227421768335,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 17.70632
+                },
+                "esi": 0.7293212064959401
+            }
+        ]
+    },
+    "Ross 508": {
+        "star": {
+            "name": "Ross 508",
+            "num_planets": 1,
+            "radius_tju": 0.4226,
+            "temperature_k": 3071.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Ross 508 b",
+                "radius_tju": 0.18300000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.0732,
+                    "eccentricity": 0.33,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 10.77
+                },
+                "esi": 0.7707707213264158
+            }
+        ]
+    },
+    "Wolf 1069": {
+        "star": {
+            "name": "Wolf 1069",
+            "num_planets": 1,
+            "radius_tju": 0.3626,
+            "temperature_k": 3158.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Wolf 1069 b",
+                "radius_tju": 0.10800000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.3439999999999999,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 15.564
+                },
+                "esi": 0.8485934799055707
+            }
+        ]
+    },
+    "GJ 1002": {
+        "star": {
+            "name": "GJ 1002",
+            "num_planets": 2,
+            "radius_tju": 0.274,
+            "temperature_k": 3024.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "GJ 1002 c",
+                "radius_tju": 0.11000000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.476,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 21.202
+                },
+                "esi": 0.5817152529716992
+            },
+            {
+                "name": "GJ 1002 b",
+                "radius_tju": 0.10300000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.9139999999999999,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 10.3465
+                },
+                "esi": 0.8615154553633029
+            }
+        ]
+    },
+    "HN Lib": {
+        "star": {
+            "name": "HN Lib",
+            "num_planets": 1,
+            "radius_tju": 0.598,
+            "temperature_k": 3347.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "HN Lib b",
+                "radius_tju": 0.22000000000000003,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 2.8339999999999996,
+                    "eccentricity": 0.079,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 36.116
+                },
+                "esi": 0.6474514925735746
+            }
+        ]
+    },
+    "Kepler-22": {
+        "star": {
+            "name": "Kepler-22",
+            "num_planets": 1,
+            "radius_tju": 1.738,
+            "temperature_k": 5596.0,
+            "color_hex": "#fff4ea"
+        },
+        "planets": [
+            {
+                "name": "Kepler-22 b",
+                "radius_tju": 0.21000000000000002,
+                "mass_earth": 9.1,
+                "orbit": {
+                    "semi_major_axis_tju": 16.240000000000002,
+                    "eccentricity": 0.72,
+                    "inclination_rad": 1.5666773497601898,
+                    "period_days": 289.863876
+                },
+                "esi": 0.72163259984665
+            }
+        ]
+    },
+    "Teegarden's Star": {
+        "star": {
+            "name": "Teegarden's Star",
+            "num_planets": 3,
+            "radius_tju": 0.24,
+            "temperature_k": 3034.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "Teegarden's Star b",
+                "radius_tju": 0.10500000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.518,
+                    "eccentricity": 0.03,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 4.90634
+                },
+                "esi": 0.9683623820823887
+            },
+            {
+                "name": "Teegarden's Star c",
+                "radius_tju": 0.10200000000000001,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 0.9099999999999999,
+                    "eccentricity": 0.04,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 11.416
+                },
+                "esi": 0.6590047778475818
+            },
+            {
+                "name": "Teegarden's Star d",
+                "radius_tju": 0.0954,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.582,
+                    "eccentricity": 0.07,
+                    "inclination_rad": 1.5707963267948966,
+                    "period_days": 26.13
+                },
+                "esi": 0.0
+            }
+        ]
+    },
+    "K2-9": {
+        "star": {
+            "name": "K2-9",
+            "num_planets": 1,
+            "radius_tju": 0.62,
+            "temperature_k": 3390.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "K2-9 b",
+                "radius_tju": 0.225,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 1.8199999999999998,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.535593035782171,
+                    "period_days": 18.4498
+                },
+                "esi": 0.6987684043607543
+            }
+        ]
+    },
+    "K2-288 B": {
+        "star": {
+            "name": "K2-288 B",
+            "num_planets": 1,
+            "radius_tju": 0.64,
+            "temperature_k": 3341.0,
+            "color_hex": "#ffcc6f"
+        },
+        "planets": [
+            {
+                "name": "K2-288 B b",
+                "radius_tju": 0.19,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 3.2800000000000002,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5674802012161073,
+                    "period_days": 31.393463
+                },
+                "esi": 0.6464881419295536
+            }
+        ]
+    },
+    "Kepler-1229": {
+        "star": {
+            "name": "Kepler-1229",
+            "num_planets": 1,
+            "radius_tju": 1.02,
+            "temperature_k": 3784.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1229 b",
+                "radius_tju": 0.13999999999999999,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 6.012,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5707457122465889,
+                    "period_days": 86.828989
+                },
+                "esi": 0.62049438782617
+            }
+        ]
+    },
+    "Kepler-443": {
+        "star": {
+            "name": "Kepler-443",
+            "num_planets": 1,
+            "radius_tju": 1.412,
+            "temperature_k": 4723.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-443 b",
+                "radius_tju": 0.233,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 9.9,
+                    "eccentricity": 0.11,
+                    "inclination_rad": 1.5697491292437,
+                    "period_days": 177.6693
+                },
+                "esi": 0.7146042366211369
+            }
+        ]
+    },
+    "Kepler-1410": {
+        "star": {
+            "name": "Kepler-1410",
+            "num_planets": 1,
+            "radius_tju": 1.2,
+            "temperature_k": 4092.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1410 b",
+                "radius_tju": 0.17800000000000002,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 5.086,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5664330036649108,
+                    "period_days": 60.866168
+                },
+                "esi": 0.7999741710157133
+            }
+        ]
+    },
+    "Kepler-1653": {
+        "star": {
+            "name": "Kepler-1653",
+            "num_planets": 1,
+            "radius_tju": 1.386,
+            "temperature_k": 4807.0,
+            "color_hex": "#ffd2a1"
+        },
+        "planets": [
+            {
+                "name": "Kepler-1653 b",
+                "radius_tju": 0.217,
+                "mass_earth": null,
+                "orbit": {
+                    "semi_major_axis_tju": 9.412,
+                    "eccentricity": 0.0,
+                    "inclination_rad": 1.5670962287806685,
+                    "period_days": 140.2524
+                },
+                "esi": 0.7385740715642647
+            }
+        ]
+    }
+}
