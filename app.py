@@ -631,6 +631,12 @@ def serve_reading():
     all_books = get_all_book_data()
 
     time.sleep(0.1)
+    
+    books_sorted_by_date = sorted(
+        all_books, 
+        key=lambda b: b.get('date_finished') or '1970-01-01', 
+        reverse=True
+    )
 
     for book in all_books:
         if book['modified_date']:
@@ -653,11 +659,6 @@ def serve_reading():
             elif book['modified_date'] == (datetime.now() - timedelta(days=1)).strftime('%b %d, %Y'):
                 book['modified_date'] = 'Yesterday'
 
-    books_sorted_by_date = sorted(
-        all_books, 
-        key=lambda b: b.get('date_started') or '1970-01-01', 
-        reverse=True
-    )
 
     # print(books_sorted_by_date)
 
