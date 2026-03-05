@@ -378,6 +378,11 @@ def serve_index():
     print_public_page_visit('Home', request.path)
     return render_template('index.html', title='Home', show_gradient=True, is_logged_in=is_logged_in())
 
+@app.route('/stars', methods=['GET'])
+def serve_stars():
+    print_public_page_visit('Home', request.path)
+    return render_template('portfolio/projects/demos/stars.html', is_logged_in=is_logged_in())
+
 @app.route('/rocketry', methods=['GET'])
 def serve_rocketry():
     return render_template(os.path.join('portfolio', 'rocketry', 'rocketry.html'), title='Rocketry')
@@ -2244,7 +2249,7 @@ def serve_edit_books_list():
         # books never opened sort to the very end.
         books_sorted_by_date = sorted(
             all_books, 
-            key=lambda b: b.get('modified_date') or '1970-01-01', 
+            key=lambda b: b.get('date_finished') or '1970-01-01', 
             reverse=True
         )
 
@@ -3513,6 +3518,15 @@ def download_book(filename):
             return abort(404)
     else:
         return abort(403)
+
+@app.route('/fonts/<filename>', methods=['GET'])
+def serve_font(filename):
+    path = os.path.join('stars', 'fonts', filename)
+    print(path)
+    if os.path.exists(path):
+        return send_file(path)
+    else:
+        return abort(404)
 
 
 

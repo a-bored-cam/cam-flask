@@ -1,24 +1,239 @@
 <!DOCTYPE html>
-    <head>
-        {% block head %}
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title>Exoplanets - Cam Ellinor</title>
-        <meta name="description" content="A portfolio for my coding, engineering, rocketry, and other adventures.">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Kepler-62 System Viewer</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #050505; }
+        canvas { display: block; }
+    </style>
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+<script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { Lensflare, LensflareElement } from 'three/addons/objects/Lensflare.js';
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Lexend:wght@100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Red+Hat+Text:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/nav.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+    // --- 1. DATA INJECTION ---
+    const systemData = {
+        "star": { "name": "Kepler-62", "num_planets": 5, "radius_tju": 1.28, "temperature_k": 4925.0, "color_hex": "#ffd2a1" },
+        "planets": [
+            { "name": "Kepler-62 c", "radius_tju": 0.054, "mass_earth": 4.0, "orbit": { "semi_major_axis_tju": 1.858, "eccentricity": 0.0, "inclination_rad": 1.565, "period_days": 12.4417 }, "esi": 0.0 },
+            { "name": "Kepler-62 b", "radius_tju": 0.131, "mass_earth": 9.0, "orbit": { "semi_major_axis_tju": 1.106, "eccentricity": 0.0, "inclination_rad": 1.556, "period_days": 5.7149 }, "esi": 0.0 },
+            { "name": "Kepler-62 e", "radius_tju": 0.161, "mass_earth": 36.0, "orbit": { "semi_major_axis_tju": 8.54, "eccentricity": 0.0, "inclination_rad": 1.570, "period_days": 122.387 }, "esi": 0.827 },
+            { "name": "Kepler-62 f", "radius_tju": 0.141, "mass_earth": 35.0, "orbit": { "semi_major_axis_tju": 14.36, "eccentricity": 0.0, "inclination_rad": 1.569, "period_days": 267.291 }, "esi": 0.678 },
+            { "name": "Kepler-62 d", "radius_tju": 0.195, "mass_earth": 14.0, "orbit": { "semi_major_axis_tju": 2.4, "eccentricity": 0.0, "inclination_rad": 1.565, "period_days": 18.164 }, "esi": 0.0 }
+        ]
+    };
 
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    // --- 2. BOILERPLATE & FOG ---
+    const scene = new THREE.Scene();
+    // FOG: This perfectly solves the "harsh cutoff" by fading objects into the background color
+    scene.fog = new THREE.FogExp2(0x050505, 0.02); 
+    
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ReinhardToneMapping;
+    document.body.appendChild(renderer.domElement);
 
-        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
-        {% endblock %}
-        {% block extrahead %}{% endblock %}
+    // --- 3. THE GRID ---
+    // Axes are now the same color (0x333333)
+    const gridHelper = new THREE.GridHelper(200, 40, 0x333333, 0x333333);
+    scene.add(gridHelper);
 
-    </head>
+    // --- 4. THE STAR & LENS FLARE ---
+    const starGeo = new THREE.SphereGeometry(systemData.star.radius_tju, 32, 32);
+    const starMat = new THREE.MeshBasicMaterial({ color: systemData.star.color_hex }); 
+    const star = new THREE.Mesh(starGeo, starMat);
+    scene.add(star);
+
+    // Generate a procedural texture for the lens flare (no external image needed)
+    const flareCanvas = document.createElement('canvas');
+    flareCanvas.width = 256; flareCanvas.height = 256;
+    const ctx = flareCanvas.getContext('2d');
+    const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 256, 256);
+    const flareTexture = new THREE.CanvasTexture(flareCanvas);
+
+    // Add Light & Flare
+    const pointLight = new THREE.PointLight(systemData.star.color_hex, 2, 100);
+    const lensflare = new Lensflare();
+    lensflare.addElement(new LensflareElement(flareTexture, 400, 0.0, new THREE.Color(systemData.star.color_hex))); // Core glare
+    lensflare.addElement(new LensflareElement(flareTexture, 60, 0.6)); // Colinear dot 1
+    lensflare.addElement(new LensflareElement(flareTexture, 40, 0.7)); // Colinear dot 2
+    lensflare.addElement(new LensflareElement(flareTexture, 100, 0.9)); // Colinear dot 3
+    pointLight.add(lensflare);
+    scene.add(pointLight);
+
+    // Add an ambient light so we can see the planets
+    scene.add(new THREE.AmbientLight(0x222222));
+
+    // --- 5. PLANET PROCEDURAL COLORS ---
+    function getPlanetColor(esi) {
+        // If not habitable, assign random low ESI (0.0 to 0.3)
+        let actualEsi = esi === 0 ? Math.random() * 0.3 : esi;
+        
+        // Define our gradient stops
+        const colors = [
+            { stop: 0.0, color: new THREE.Color(0x888888) }, // Gray
+            { stop: 0.1, color: new THREE.Color(0x5c4033) }, // Sad Brown
+            { stop: 0.2, color: new THREE.Color(0x662222) }, // Sad Maroon
+            { stop: 0.4, color: new THREE.Color(0x4a235a) }, // Sad Purple
+            { stop: 0.6, color: new THREE.Color(0x9b59b6) }, // Lighter Purple
+            { stop: 0.8, color: new THREE.Color(0x2980b9) }, // Medium Blue
+            { stop: 1.0, color: new THREE.Color(0x27ae60) }  // Medium Green
+        ];
+
+        for (let i = 0; i < colors.length - 1; i++) {
+            if (actualEsi >= colors[i].stop && actualEsi <= colors[i+1].stop) {
+                const range = colors[i+1].stop - colors[i].stop;
+                const percent = (actualEsi - colors[i].stop) / range;
+                return colors[i].color.clone().lerp(colors[i+1].color, percent);
+            }
+        }
+        return colors[colors.length-1].color;
+    }
+
+    // --- 6. BUILD PLANETS & TRAILS ---
+    const planetMeshes = [];
+    
+    // Helper function for orbital math
+    function getOrbitalPosition(angle, semiMajorAxis, eccentricity, inclination) {
+        // basic ellipse math
+        const a = semiMajorAxis;
+        const b = a * Math.sqrt(1 - Math.pow(eccentricity, 2));
+        
+        // Offset focus so star is at focus, not center
+        const x = a * Math.cos(angle) - (a * eccentricity); 
+        const z = b * Math.sin(angle);
+        
+        // Apply inclination (transit planets are ~90deg/1.57rad to our sky plane. 
+        // We subtract Math.PI/2 so they lay somewhat flat relative to our grid)
+        const adjustedInc = inclination - (Math.PI / 2);
+        const y = z * Math.sin(adjustedInc);
+        const adjustedZ = z * Math.cos(adjustedInc);
+
+        return new THREE.Vector3(x, y, adjustedZ);
+    }
+
+    systemData.planets.forEach(pData => {
+        // Build Planet Mesh
+        const pColor = getPlanetColor(pData.esi);
+        const pMat = new THREE.MeshStandardMaterial({ color: pColor });
+        const pGeo = new THREE.SphereGeometry(pData.radius_tju, 16, 16);
+        const planet = new THREE.Mesh(pGeo, pMat);
+        scene.add(planet);
+
+        // Build Trail Geometry (100 segments)
+        const trailPoints = 100;
+        const trailGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array(trailPoints * 3);
+        const colors = new Float32Array(trailPoints * 3);
+        
+        // Darker version of planet color for the trail
+        const trailColor = pColor.clone().multiplyScalar(0.4); 
+        const bgColor = new THREE.Color(0x050505);
+
+        for (let i = 0; i < trailPoints; i++) {
+            // Fade colors from the head (trailColor) to tail (bgColor)
+            const percent = 1.0 - (i / trailPoints);
+            const blendedColor = bgColor.clone().lerp(trailColor, percent);
+            colors[i * 3] = blendedColor.r;
+            colors[i * 3 + 1] = blendedColor.g;
+            colors[i * 3 + 2] = blendedColor.b;
+        }
+
+        trailGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        trailGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        
+        // LineBasicMaterial using vertex colors creates the fade effect!
+        const trailMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8 });
+        const trail = new THREE.Line(trailGeo, trailMat);
+        scene.add(trail);
+
+        planetMeshes.push({
+            mesh: planet,
+            trailGeo: trailGeo,
+            data: pData,
+            angle: Math.random() * Math.PI * 2 // Start at random angle
+        });
+    });
+
+    // --- 7. POST-PROCESSING (Bloom) ---
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 1.0, 0.1));
+    composer.addPass(new OutputPass());
+
+    // --- 8. ANIMATION LOOP ---
+    let cameraAngle = 0;
+    // Set camera radius wide enough to fit Kepler-62f (14.36 TJU)
+    const cameraOrbitRadius = 30; 
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        // Animate Camera
+        cameraAngle += 0.001;
+        camera.position.x = cameraOrbitRadius * Math.cos(cameraAngle);
+        camera.position.z = cameraOrbitRadius * Math.sin(cameraAngle);
+        camera.position.y = 12; // Height of the camera
+        camera.lookAt(scene.position);
+
+        // Animate Planets and update trails
+        planetMeshes.forEach(p => {
+            // Planet speed based on Kepler's laws (faster if period is shorter)
+            // Divide by an arbitrary number to make it look good on screen
+            const speed = (2 * Math.PI) / (p.data.orbit.period_days * 5); 
+            p.angle -= speed; // Negative so they orbit counter-clockwise
+
+            // Update planet position
+            const pos = getOrbitalPosition(p.angle, p.data.orbit.semi_major_axis_tju, p.data.orbit.eccentricity, p.data.orbit.inclination_rad);
+            p.mesh.position.copy(pos);
+
+            // Update Trail vertices dynamically
+            const positions = p.trailGeo.attributes.position.array;
+            const trailLengthRadians = 0.4 * (Math.PI * 2); // 40% of orbit
+            
+            for (let i = 0; i < 100; i++) {
+                // Look backward in time
+                const offsetAngle = p.angle + (i / 100) * trailLengthRadians;
+                const trailPos = getOrbitalPosition(offsetAngle, p.data.orbit.semi_major_axis_tju, p.data.orbit.eccentricity, p.data.orbit.inclination_rad);
+                
+                positions[i * 3] = trailPos.x;
+                positions[i * 3 + 1] = trailPos.y;
+                positions[i * 3 + 2] = trailPos.z;
+            }
+            p.trailGeo.attributes.position.needsUpdate = true;
+        });
+
+        composer.render();
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        composer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
 </html>
