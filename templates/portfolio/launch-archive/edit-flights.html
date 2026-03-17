@@ -81,7 +81,7 @@
                     <td><input type="text" value="{{  flight['rocket_name']  }}" id="f-{{ flight['flight_id'] }}-rocket_name" class="edit-launch-input auto-update" style="width: 200px;"/></td>
                     <td><input type="text" value="{{  flight['motor']  }}" id="f-{{ flight['flight_id'] }}-motor" class="edit-launch-input auto-update" style="width: 60px;"/></td>
                     <td><input type="number" value="{{  flight['apogee']  }}" id="f-{{ flight['flight_id'] }}-apogee" class="edit-launch-input auto-update" style="width: 60px; text-align: center;"/></td>
-                    <td><textarea id="f-{{ flight['flight_id'] }}-notes" class="edit-launch-input auto-update" rows="2" style="min-width: 350px;">{{  flight['notes']  }}</textarea></td>
+                    <td><textarea id="f-{{ flight['flight_id'] }}-notes" class="edit-launch-input auto-update" rows="2" style="min-width: 330px;">{{  flight['notes']  }}</textarea></td>
                     <td>
                         <input type="file" name="flight_data" id="f-{{ flight['flight_id'] }}-flight_data" accept=".csv" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute;"/>
                         <label for="f-{{ flight['flight_id'] }}-flight_data" class="edit-launch-input edit-launch-hover {{ flight['has_or_needs_csv'] }}-csv-data" style="display: inline-block; width: 55px;">{{ flight['has_or_needs_csv'] }} .csv data</label>
@@ -95,7 +95,7 @@
                     </form></td>
                     <td>
                         <form action="/launches/edit/dupe-flight/{{ flight['flight_id'] }}" method="POST">
-                            <button type="submit" name="dupe-flight" id="dupe-flight" class="edit-launch-input edit-launch-hover" style="width: 60px; background-color: rgb(210, 250, 226);">Duplicate Flight</button>
+                            <button type="submit" name="dupe-flight" id="dupe-flight" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(210, 250, 226);">Duplicate Flight</button>
                         </form>
                     </td>
                     <td>
@@ -114,7 +114,7 @@
                     <td><input type="text" name="name" id="nf-{{ launch_metadata['launch_id'] }}-rocket_name" class="edit-launch-input" style="width: 200px;"/></td>
                     <td><input type="text" name="motor" id="nf-{{ launch_metadata['launch_id'] }}-motor" class="edit-launch-input" style="width: 60px;"/></td>
                     <td><input type="number" name="apogee" id="nf-{{ launch_metadata['launch_id'] }}-apogee" class="edit-launch-input" style="width: 60px; text-align: center;"/></td>
-                    <td><textarea name="notes" id="nf-{{ launch_metadata['launch_id'] }}-notes" class="edit-launch-input" rows="2" style="min-width: 350px;"></textarea></td>
+                    <td><textarea name="notes" id="nf-{{ launch_metadata['launch_id'] }}-notes" class="edit-launch-input" rows="2" style="min-width: 330px;"></textarea></td>
                     <td>
                         <input type="file" name="flight_data" id="nf-{{ launch_metadata['launch_id'] }}-flight_data" accept=".csv" class="edit-launch-input" style="visibility: hidden; position: absolute;"/>
                         <label for="nf-{{ launch_metadata['launch_id'] }}-flight_data" class="edit-launch-input edit-launch-hover" style="display: inline-block; width: 55px;">Upload .csv</label>
