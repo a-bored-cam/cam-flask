@@ -68,6 +68,7 @@
                 <th></th>
                 <th></th>
                 <th></th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -93,6 +94,11 @@
                         {% endif %}
                     </form></td>
                     <td>
+                        <form action="/launches/edit/dupe-flight/{{ flight['flight_id'] }}" method="POST">
+                            <button type="submit" name="dupe-flight" id="dupe-flight" class="edit-launch-input edit-launch-hover" style="width: 60px; background-color: rgb(210, 250, 226);">Duplicate Flight</button>
+                        </form>
+                    </td>
+                    <td>
                         <form onsubmit="return confirm('Do you really want to delete this flight?');" action="/launches/edit/delete-flight/{{ flight['flight_id'] }}" method="POST">
                             <button type="submit" name="delete-flight" id="delete-flight" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 213, 210);">Delete Flight</button>
                         </form>
@@ -114,6 +120,9 @@
                         <label for="nf-{{ launch_metadata['launch_id'] }}-flight_data" class="edit-launch-input edit-launch-hover" style="display: inline-block; width: 55px;">Upload .csv</label>
                     </td>
                     <td><button type="button" onclick="remData('nf-{{ launch_metadata.launch_id }}-flight_data')" name="new-flight" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(250, 233, 210);">Clear Data</button></td>
+                    <td>
+                       
+                    </td>
                     <td>
                         <button type="submit" name="new-flight" class="edit-launch-input edit-launch-hover" style="width: 50px; background-color: rgb(210, 230, 250);">Add Flight</button>
                     </td>

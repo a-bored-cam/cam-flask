@@ -23,7 +23,7 @@ import hmac
 from colorama import Fore
 
 # source "/Users/cam/Documents/Other Stuff/cam-flask/myenv/bin/activate"
-# cam-flask % flask run --debug --host=0.0.0.0 
+# cam-flask % flask run --debug --host=0.0.0.0
 
 login_info = {
                 'd81d9885a9e237bf0a1ffe5d67af9bd8a1a359352773edfe4f06b64408420bacea976d22132497ac27654378b0c777dd89748d187ecd0603cfa0efb9fc77922d': '95dafae2ad64548970631e6a1f1e29d0455d9ecc96ad546c78c0615d2dda60e3a6b1fc3a88896ba1b5dddaed9396a24cdb53cd3acb9bea491057092ce86ab9bb',
@@ -1012,6 +1012,46 @@ def delete_flight(flight_id):
         return redirect('/launches/edit')
     print_unauth('Delete flight')
     return redirect('/login?redirect-path=/launches/edit')
+
+@app.route('/launches/edit/dupe-flight/<flight_id>', methods=['POST'])
+def dupe_launch(flight_id):
+    if is_logged_in():
+        con = sqlite3.connect('databases/launch-archive.db')
+        cur = con.cursor()
+        try:
+            res = cur.execute('SELECT * FROM flights WHERE flight_id=?', (flight_id,))
+            data = res.fetchall()
+            raw_flight = data[0]
+        except Exception as e:
+            print_error('Failed to fetch flight data', str(e))
+            return redirect('/launches/edit')
+
+        launch_id = raw_flight[1]
+        time = raw_flight[2]
+        name = raw_flight[3]
+        motor = raw_flight[4]
+        apogee = ''
+        notes = raw_flight[6]
+
+        # print('User wants to create flight in launch: ', launch_id)
+        print_info('Creating duplicate flight', f'launch_id={launch_id}, rocket={name}')
+
+        con = sqlite3.connect('databases/launch-archive.db')
+        cur = con.cursor()
+        try:
+            res = cur.execute('INSERT INTO flights (launch_id, time, rocket_name, motor, apogee, notes) VALUES (?, ?, ?, ?, ?, ?)', (launch_id, time, name, motor, apogee, notes))
+            con.commit()
+            print_update_db('Flights', f'Flight duplicated - rocket: {name}, motor: {motor}')
+        except Exception as e:
+            # print(f'DB update error: {e}')
+            print_error('Failed to create flight in database', str(e), f'launch_id={launch_id}')
+            return redirect('/launches/edit')
+                
+
+        return redirect('/launches/edit')
+    print_unauth('Add flight')
+    return redirect('/login?redirect-path=/launches/edit')
+
 
 @app.route('/launches/edit/new', methods=['POST'])
 def add_launch():
