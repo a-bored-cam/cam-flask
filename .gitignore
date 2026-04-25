@@ -1,3 +1,5 @@
 /backups
 /myenv
 /venv
+.DS_Store
+/__pycache__

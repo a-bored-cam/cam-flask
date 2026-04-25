@@ -67,7 +67,7 @@ async function hideBlackout() {
     
     else if (
         (pathname.split('/')[1] == 'projects' && pathname.split('/')[2]) || 
-        (pathname.split('/')[1] == 'launches' && href.split('?launch-id=')[1]) ||
+        (pathname.split('/')[1] == 'launches' && pathname.split('/')[2].startsWith('launch-')) ||
         (pathname == '/launches/edit') ||
         (pathname == '/reading/edit') ||
         (pathname == '/reviews/edit') ||

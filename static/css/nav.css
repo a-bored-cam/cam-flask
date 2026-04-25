@@ -11,11 +11,11 @@
     align-items: stretch;
     z-index: 1000;
 
-    --bar-item-bg: rgba(81, 81, 81, 0.093);
-    --bar-item-hover-bg: rgba(80, 80, 80, 0.208);
+    --bar-item-bg: rgba(58, 58, 58, 0.264);
+    --bar-item-hover-bg: rgba(82, 82, 82, 0.264);
 
-    --bar-after-opac: .22;
-    --bar-after-hover-opac: .36;
+    --bar-after-opac: .32;
+    --bar-after-hover-opac: .5;
 
     --bar-stripe-opac: .14;
 }

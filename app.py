@@ -398,6 +398,11 @@ def serve_portfolio():
 
 @app.route('/projects/<project_disp_name>/demo', methods=['GET'])
 def serve_project_demo(project_disp_name):
+
+    path = os.path.join('portfolio', 'projects', 'demos', f'{project_disp_name}.html')
+    if not os.path.exists(os.path.join('templates', path)):
+        abort(404)
+
     con = sqlite3.connect('databases/project-list.db')
     cur = con.cursor()
 
@@ -405,131 +410,147 @@ def serve_project_demo(project_disp_name):
 
     title = res.fetchall()[0][0]
 
-
-    return render_template(os.path.join('portfolio', 'projects', 'demos', f'{project_disp_name}.html'), title=f'{title} Demo')
-
-
+    return render_template(path, title=f'{title} Demo')
 
 @app.route('/launches', methods=['GET'])
-def serve_launches():
+def serve_launch():
     con = sqlite3.connect('databases/launch-archive.db')
     cur = con.cursor()
 
-    launch_id = request.args.get('launch-id')
+    res = cur.execute('SELECT * FROM launches')
 
-    # print('LAUNCH ID: ', launch_id)
+    raw_launches = res.fetchall()
 
-    if not launch_id:
-        res = cur.execute('SELECT * FROM launches')
+    launches = []
+    for raw_launch in raw_launches:
+        # print('RAW LAUNCH: ', raw_launch)
+        res = cur.execute('SELECT flight_id FROM flights WHERE launch_id=?', (raw_launch[0],))
 
-        raw_launches = res.fetchall()
+        raw_flights = res.fetchall()
 
-        launches = []
-        for raw_launch in raw_launches:
-            # print('RAW LAUNCH: ', raw_launch)
-            res = cur.execute('SELECT flight_id FROM flights WHERE launch_id=?', (raw_launch[0],))
+        num_flights = len(raw_flights)
 
-            raw_flights = res.fetchall()
-
-            num_flights = len(raw_flights)
-
-            # print('NUM FLIGHTS: ', num_flights)
-
-            try:
-                date = datetime.strptime(raw_launch[2], "%Y-%m-%d")
-            except Exception:
-                date = datetime(0, 1, 1)
-
-            launch_link = f'/launches?launch-id={raw_launch[0]}'
-
-            launches.append({
-                'launch_id': raw_launch[0],
-                'launch_link': launch_link,
-                'date_obj': date,
-                'date': date.strftime('%a, %b %d, %Y'),
-                'location': raw_launch[1],
-                'num_flights': num_flights,
-                'goal': raw_launch[3]
-            })
-
-        launches.sort(key=lambda x: x['date_obj'], reverse=True)
-
-        for launch in launches:
-            del launch['date_obj']
-        print_public_page_visit('Launch Archive (Launches)', request.path)
-        return render_template(os.path.join('portfolio', 'launch-archive', 'launches.html'), title='Launch Archive', launches=launches)
-    
-
-    else:
-        is_not_unsorted = int(launch_id) != 0
-
-        # print(f'IS UNSORTED: {not is_not_unsorted}')
-        # print(f'LAUNCH ID: {launch_id}')
-
-        res = cur.execute('SELECT * FROM launches WHERE launch_id=?', (launch_id,))
-        
-        raw_launch = res.fetchall()[0]
+        # print('NUM FLIGHTS: ', num_flights)
 
         try:
             date = datetime.strptime(raw_launch[2], "%Y-%m-%d")
         except Exception:
             date = datetime(0, 1, 1)
 
-        launch = {
+        launch_link = f'/launches/launch-{raw_launch[0]}'
+
+        launches.append({
+            'launch_id': raw_launch[0],
+            'launch_link': launch_link,
+            'date_obj': date,
             'date': date.strftime('%a, %b %d, %Y'),
             'location': raw_launch[1],
+            'num_flights': num_flights,
             'goal': raw_launch[3]
-        }
+        })
 
-        img_location = get_launch_img(launch_id)
+    launches.sort(key=lambda x: x['date_obj'], reverse=True)
 
-        if is_not_unsorted:
-            res = cur.execute('SELECT * FROM flights WHERE launch_id=?', (raw_launch[0],))
-            raw_flights = res.fetchall()
-        else:
-            all_flights_res = cur.execute('SELECT * FROM flights')
-            raw_all_flights = all_flights_res.fetchall()
-            all_sorted_launch_ids_res = cur.execute('SELECT launch_id FROM launches')
-            all_launch_ids = []
-            for id in all_sorted_launch_ids_res.fetchall():
-                all_launch_ids.append(id[0])
-            # print(f'ALL LAUNCH IDs: {all_launch_ids}')
-            raw_flights = []
-            for raw_flight in raw_all_flights:
-                # print(raw_flight[1])
-                if raw_flight[1] not in all_launch_ids or raw_flight[1] == 0:
-                    raw_flights.append(raw_flight)
-            # print(raw_flights)
-        print_public_page_visit(f'Viewing Launch (id: {launch_id})', request.path)
-        if not raw_flights:
-            return render_template(os.path.join('portfolio', 'launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
-        
-        flights = []
-        for raw_flight in raw_flights:
-            time = datetime.strptime(raw_flight[2], "%H:%M")
+    for launch in launches:
+        del launch['date_obj']
+    
+    has_unsorted_flights = len(cur.execute('SELECT flight_id FROM flights WHERE launch_id=0').fetchall()) > 0
 
-            # build absolute path to the archive file so existence is checked reliably
-            filename = f'flight_{raw_flight[0]}.csv'
-            rel_dir = os.path.join('archive-data', 'flight-data')
-            full_path = os.path.join(app.root_path, rel_dir, filename)
-            download_link = f'/{rel_dir}/{filename}' if os.path.exists(full_path) else None
 
-            flights.append({
-                'download_link': download_link,
-                'time_obj': time,
-                'time': time.strftime('%I:%M %p'),
-                'rocket_name': raw_flight[3],
-                'motor': raw_flight[4],
-                'apogee': raw_flight[5],
-                'notes': raw_flight[6],
-            })
+    print_public_page_visit('Launch Archive (Launches)', request.path)
+    return render_template(os.path.join('portfolio', 'launch-archive', 'launches.html'), title='Launch Archive', launches=launches, has_unsorted_flights=has_unsorted_flights)
 
-        flights.sort(key=lambda x: x['time_obj'], reverse=False)
+@app.route('/launches/<launch_id_info>', methods=['GET'])
+def serve_launche(launch_id_info):
+    con = sqlite3.connect('databases/launch-archive.db')
+    cur = con.cursor()
 
-        for flight in flights:
-            del flight['time_obj']
+    if not launch_id_info.startswith('launch-'):
+        abort(404)
 
-        return render_template(os.path.join('portfolio', 'launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
+    launch_id_str = str(launch_id_info)
+
+    launch_id = launch_id_str.split('-')[-1]
+
+    print(f'LAUNCH ID {launch_id}')
+
+    if not launch_id.isdigit() or not launch_id_str.split('-')[0] == 'launch':
+        abort(404)
+
+    is_not_unsorted = int(launch_id) != 0
+
+    # print(f'IS UNSORTED: {not is_not_unsorted}')
+    # print(f'LAUNCH ID: {launch_id}')
+
+    res = cur.execute('SELECT * FROM launches WHERE launch_id=?', (launch_id,))
+
+    fetched_results = res.fetchall()
+
+    if len(fetched_results) < 1:
+        abort(404)
+    
+    raw_launch = fetched_results[0]
+
+    try:
+        date = datetime.strptime(raw_launch[2], "%Y-%m-%d")
+    except Exception:
+        date = datetime(0, 1, 1)
+
+    launch = {
+        'date': date.strftime('%a, %b %d, %Y'),
+        'location': raw_launch[1],
+        'goal': raw_launch[3]
+    }
+
+    img_location = get_launch_img(launch_id)
+
+    if is_not_unsorted:
+        res = cur.execute('SELECT * FROM flights WHERE launch_id=?', (raw_launch[0],))
+        raw_flights = res.fetchall()
+    else:
+        all_flights_res = cur.execute('SELECT * FROM flights')
+        raw_all_flights = all_flights_res.fetchall()
+        all_sorted_launch_ids_res = cur.execute('SELECT launch_id FROM launches')
+        all_launch_ids = []
+        for id in all_sorted_launch_ids_res.fetchall():
+            all_launch_ids.append(id[0])
+        # print(f'ALL LAUNCH IDs: {all_launch_ids}')
+        raw_flights = []
+        for raw_flight in raw_all_flights:
+            # print(raw_flight[1])
+            if raw_flight[1] not in all_launch_ids or raw_flight[1] == 0:
+                raw_flights.append(raw_flight)
+        # print(raw_flights)
+    print_public_page_visit(f'Viewing Launch (id: {launch_id})', request.path)
+    if not raw_flights:
+        return render_template(os.path.join('portfolio', 'launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, img_location=img_location, is_not_unsorted=is_not_unsorted) 
+    
+    flights = []
+    for raw_flight in raw_flights:
+        time = datetime.strptime(raw_flight[2], "%H:%M")
+
+        # build absolute path to the archive file so existence is checked reliably
+        filename = f'flight_{raw_flight[0]}.csv'
+        rel_dir = os.path.join('archive-data', 'flight-data')
+        full_path = os.path.join(app.root_path, rel_dir, filename)
+        download_link = f'/{rel_dir}/{filename}' if os.path.exists(full_path) else None
+
+        flights.append({
+            'download_link': download_link,
+            'time_obj': time,
+            'time': time.strftime('%I:%M %p'),
+            'rocket_name': raw_flight[3],
+            'motor': raw_flight[4],
+            'apogee': raw_flight[5],
+            'notes': raw_flight[6],
+        })
+
+    flights.sort(key=lambda x: x['time_obj'], reverse=False)
+
+    for flight in flights:
+        del flight['time_obj']
+
+    return render_template(os.path.join('portfolio', 'launch-archive', 'flights.html'), title=f'Viewing Launch on {launch['date']}', launch=launch, flights=flights, img_location=img_location, is_not_unsorted=is_not_unsorted)
 
 @app.route('/projects', methods=['GET'])
 def serve_projects(): 

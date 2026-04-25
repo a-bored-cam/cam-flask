@@ -14,7 +14,7 @@
 {% else %}
     <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; margin-bottom: 15px; gap: 10px;">
         <p class="launch-edit-p">LID: {{ launch_metadata['launch_id'] }}</p>
-        <a href="/launches?launch-id={{ launch_metadata.launch_id }}" class="edit-launch-input edit-launch-hover" style="text-decoration: none;">View Launch</a>
+        <a href="/launches/launch-{{ launch_metadata.launch_id }}" class="edit-launch-input edit-launch-hover" style="text-decoration: none;">View Launch</a>
     </div>
     <div class="launch-info">
         <div style="display: flex; flex-direction: row; align-items: center; gap: 15px; overflow-x: scroll; max-width: 90vw; padding: 0;">
@@ -39,7 +39,7 @@
             </label>
                 <input type="file" name="img_file" id="l-{{ launch_metadata['launch_id'] }}-img" accept=".jpg, .jpeg, .png" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute; display: none;"/>
                 <label for="l-{{ launch_metadata['launch_id'] }}-img" class="edit-launch-input edit-launch-hover {{ launch_metadata['has_or_needs_img'] }}-csv-data" style="padding: 2px 6px;">{{ launch_metadata['img_file_label'] }}</label>
-            <form action="/launches/edit/update/l-{{ launch_metadata.launch_id }}-clear_img" method="POST" style="position: relative;">
+            <form action="/launches/edit/update/l-{{ launch_metadata.launch_id }}-clear_img" method="POST" style="position: relative;" autocomplete="off">
                 {% if launch_metadata.has_or_needs_img == 'Has' %}
                     <button type="submit" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 233, 210);">Clear Image</button>
                 {% else %}
@@ -76,15 +76,15 @@
                 <tr class="cramped">
 
                     <td style="font-size: 12px;">{{  flight['flight_id']  }}</td>
-                    <td><input type="number" value="{{  flight['launch_id']  }}" id="f-{{ flight['flight_id'] }}-launch_id" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
-                    <td><input type="time" value="{{  flight['time']  }}" id="f-{{ flight['flight_id'] }}-time" class="edit-launch-input auto-update" style="width: 85px; text-align: center;"/></td>
-                    <td><input type="text" value="{{  flight['rocket_name']  }}" id="f-{{ flight['flight_id'] }}-rocket_name" class="edit-launch-input auto-update" style="width: 200px;"/></td>
-                    <td><input type="text" value="{{  flight['motor']  }}" id="f-{{ flight['flight_id'] }}-motor" class="edit-launch-input auto-update" style="width: 60px;"/></td>
-                    <td><input type="number" value="{{  flight['apogee']  }}" id="f-{{ flight['flight_id'] }}-apogee" class="edit-launch-input auto-update" style="width: 60px; text-align: center;"/></td>
-                    <td><textarea id="f-{{ flight['flight_id'] }}-notes" class="edit-launch-input auto-update" rows="2" style="min-width: 330px;">{{  flight['notes']  }}</textarea></td>
+                    <td><input type="number" value="{{  flight['launch_id']  }}" id="f-{{ flight['flight_id'] }}-launch_id" class="edit-launch-input auto-update" style="width: 45px; text-align: center;" autocomplete="off"/></td>
+                    <td><input type="time" value="{{  flight['time']  }}" id="f-{{ flight['flight_id'] }}-time" class="edit-launch-input auto-update" style="width: 85px; text-align: center;" autocomplete="off"/></td>
+                    <td><input type="text" value="{{  flight['rocket_name']  }}" id="f-{{ flight['flight_id'] }}-rocket_name" class="edit-launch-input auto-update" style="width: 200px;" autocomplete="off"/></td>
+                    <td><input type="text" value="{{  flight['motor']  }}" id="f-{{ flight['flight_id'] }}-motor" class="edit-launch-input auto-update" style="width: 60px;" autocomplete="off"/></td>
+                    <td><input type="number" value="{{  flight['apogee']  }}" id="f-{{ flight['flight_id'] }}-apogee" class="edit-launch-input auto-update" style="width: 60px; text-align: center;" autocomplete="off"/></td>
+                    <td><textarea id="f-{{ flight['flight_id'] }}-notes" class="edit-launch-input auto-update" rows="2" style="min-width: 330px;" autocomplete="off">{{  flight['notes']  }}</textarea></td>
                     <td>
-                        <input type="file" name="flight_data" id="f-{{ flight['flight_id'] }}-flight_data" accept=".csv" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute;"/>
-                        <label for="f-{{ flight['flight_id'] }}-flight_data" class="edit-launch-input edit-launch-hover {{ flight['has_or_needs_csv'] }}-csv-data" style="display: inline-block; width: 55px;">{{ flight['has_or_needs_csv'] }} .csv data</label>
+                        <input type="file" name="flight_data" id="f-{{ flight['flight_id'] }}-flight_data" accept=".csv" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute;" autocomplete="off"/>
+                        <label for="f-{{ flight['flight_id'] }}-flight_data" class="edit-launch-input edit-launch-hover {{ flight['has_or_needs_csv'] }}-csv-data" style="display: inline-block; width: 55px;" autocomplete="off">{{ flight['has_or_needs_csv'] }} .csv data</label>
                     </td>
                     <td><form action="/launches/edit/update/f-{{ flight['flight_id'] }}-clear_data" method="POST">
                         {% if flight.has_or_needs_csv == 'Has' %}
@@ -106,7 +106,7 @@
 
                 </tr>
             {%  endfor %}
-            <form action="/launches/edit/new-flight" method="POST" enctype="multipart/form-data">
+            <form action="/launches/edit/new-flight" method="POST" enctype="multipart/form-data" autocomplete="off">
             <tr class="cramped">
                     <td style="font-size: 12px;">New Flight</td>
                     <td><input type="number" name="launch_id" value="{{ launch_metadata['launch_id'] }}" id="nf-{{ launch_metadata['launch_id'] }}-launch_id" class="edit-launch-input" style="width: 45px; text-align: center;"/></td>

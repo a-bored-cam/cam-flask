@@ -41,7 +41,9 @@
     </tbody>
 </table>
 </div>
-    <a class="unsorted-flights-link" href="/launches?launch-id=0" style="margin-top: 40px;">
+{% if has_unsorted_flights %}
+    <a class="unsorted-flights-link" href="/launches/launch-0" style="margin-top: 40px;">
         <div class="unsorted-flights-container">View Unsorted Flights</div>
     </a>
+{% endif %}
 {% endblock %}
