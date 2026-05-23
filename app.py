@@ -2747,6 +2747,7 @@ def get_all_book_data():
                 status = summary.get('status', 'new')
                 modified_date = summary.get('modified')
                 rating = summary.get('rating', 0)
+                if rating == ',': rating = 0
 
                 progress_percent = data.get('percent_finished', 0) * 100
                 page_count = data.get('doc_pages') or data.get('stats', {}).get('pages', 0)
@@ -2820,7 +2821,7 @@ def get_all_book_data():
                     'date_started': date_started,
                     'date_finished': date_finished
                 }
-                
+                # print(rating)
             else:
                 # print(book_filename, 'has no rich metatada file, parsing epub metadata now')
                 # --- CASE 2/3: No KOReader metadata, try ebookmeta ---
@@ -2857,7 +2858,6 @@ def get_all_book_data():
     # Optional: Add any "orphaned" metadata (books in metadata but not in BOOKS_DIR)
     # for book_filename, metadata_entry in metadata_map.items():
     #     # print(f"Found orphaned metadata for {book_filename}")
-
     return final_book_list
 
 def create_books_db_entry(con, cur, id):

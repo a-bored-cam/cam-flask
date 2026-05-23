@@ -19,15 +19,23 @@
         }
     })
 </script>
-<h3 clas="reading-now-label" style="margin-top: 0px;">Reading Now</h3>
+<p class="no-reading-now-fallback">It looks like I'm not reading anything on my Kindle at the moment, but am probably deep into a physical book! Take a look at the table below for my past reads.</p>
+<h3 class="reading-now-label" style="margin-top: 0px; display: none;">Reading Now</h3>
 <div class="now-reading-container">
     {% for book in ebooks %}
     
-        {% if book['status'] == 'Reading' and book.progress_percent >= 2 %} <!-- TODO: Only display if progress percent is over one. -->
+        {% if book['status'] == 'Reading' and book.progress_percent >= 2 %}
         <style>
             .reading-now-label {
-                display: inline;
+                display: unset !important;
             }
+            .reading-now-note {
+                display: unset !important;
+            }
+            .no-reading-now-fallback {
+                display: none;
+            }
+            
         </style>    
             <div class="now-reading">
                 {% if book.has_cover %}
@@ -68,7 +76,7 @@
         {% endif %}
     {% endfor %}
 </div>
-<p style="margin-top: 15px; max-width: 500px; width: 80%; text-align: center;"><i>Live updating book info from my Kindle. Note that the page counts may differ from the print version, as they are based on Kindle pages.</i></p>
+<p style="margin-top: 15px; max-width: 500px; width: 80%; text-align: center; display: none;" class="reading-now-note"><i>Live updating book info from my Kindle. Note that the page counts may differ from the print version, as they are based on Kindle pages.</i></p>
 
 <h3 style="margin-top: 80px;">Finished Books</h3>
 <div class="table-responsive">
@@ -99,16 +107,21 @@
                             <td>No Rating</td>
                         {% else %}
                             <td><div class="rating-wrapper" style="width: 100%; height: 100%; display: flex; align-items: stretch; justify-content: center; gap: 22px;">
-                                {% for i in range(book['rating']) %}
-                                    <span class="material-symbols-outlined star-filled rating-star" style="padding: 0; margin: 0;">
-                                    star
-                                    </span>
+                                {% set half_stars = book['rating'] + 5 %}
+                                {% set full_stars = (half_stars // 2)|int %}
+                                {% set has_half = (half_stars % 2)|int %}
+                                {% set empty_stars = 5 - full_stars - has_half %}
+
+                                {% for i in range(full_stars) %}
+                                    <span class="material-symbols-outlined star-filled rating-star" style="padding: 0; margin: 0;">star</span>
                                 {% endfor %}
 
-                                {% for i in range(5 - book['rating']) %}
-                                    <span class="material-symbols-outlined star-outlined rating-star" style="padding: 0; margin: 0;">
-                                    star
-                                    </span>
+                                {% if has_half %}
+                                    <span class="material-symbols-outlined star-half rating-star" style="padding: 0; margin: 0;">star_half</span>
+                                {% endif %}
+
+                                {% for i in range(empty_stars) %}
+                                    <span class="material-symbols-outlined star-outlined rating-star" style="padding: 0; margin: 0;">star</span>
                                 {% endfor %}
                             </div></td>
                         {% endif %}
@@ -120,6 +133,11 @@
 
                             }
                             .star-outlined.material-symbols-outlined {
+                                font-variation-settings:
+                                'FILL' 0,
+                                'wght' 200
+                            }
+                            .star-half.material-symbols-outlined {
                                 font-variation-settings:
                                 'FILL' 0,
                                 'wght' 200

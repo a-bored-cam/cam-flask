@@ -11,13 +11,13 @@
     align-items: stretch;
     z-index: 1000;
 
-    --bar-item-bg: rgba(58, 58, 58, 0.264);
-    --bar-item-hover-bg: rgba(82, 82, 82, 0.264);
+    --bar-item-bg: rgba(25, 25, 25, 0.367);
+    --bar-item-hover-bg: rgba(24, 24, 24, 0.223);
 
-    --bar-after-opac: .32;
-    --bar-after-hover-opac: .5;
+    --bar-after-opac: .27;
+    --bar-after-hover-opac: .44;
 
-    --bar-stripe-opac: .14;
+    --bar-stripe-opac: .1;
 }
 
 .nav-bar {
@@ -98,8 +98,8 @@
     border: 1px dashed rgb(110, 110, 110);
     border-radius: 12.8px;
     background-color: var(--bar-item-bg);
-    -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
     background-image: linear-gradient(135deg, rgba(255, 255, 255, var(--bar-stripe-opac)) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 50%, rgba(255, 255, 255, var(--bar-stripe-opac)) 75%, transparent 75%, transparent);
     background-size: 6px 6px; /* Adjust the size of the stripes */
     transition: background-color .1s;
@@ -107,6 +107,7 @@
     text-decoration: none;
     user-select: none;
     z-index: 12;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.205);
 }
 
 .nav-link::after {
