@@ -1,12 +1,33 @@
 .photography-collections-container {
     width: 90%;
+    
+    /* Caps the total width so it never exceeds 3 columns of 500px */
+    max-width: 1550px; 
+    margin: 20px auto 30px auto; 
+    
     display: grid;
-    /* The Magic Line: Creates as many columns as will fit, 
-        but never makes them smaller than 300px */
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 1.5rem; /* Consistent white space is key for 'modern' looks */
-    margin-top: 20px;
-    margin-bottom: 30px;
+    gap: 1.5rem;
+    justify-content: center;
+
+    /* 1. MOBILE DEFAULT (Screens under 700px) */
+    /* 1 column that takes up 100% of the screen, but caps at 500px */
+    grid-template-columns: min(100%, 450px);
+}
+
+/* 2. TABLET SIZES (Screens wider than 700px) */
+/* Forces exactly 2 columns, sizing them between 300px and 500px */
+@media (min-width: 700px) {
+    .photography-collections-container {
+        grid-template-columns: repeat(2, minmax(300px, 400px));
+    }
+}
+
+/* 3. DESKTOP SIZES (Screens wider than 1050px) */
+/* Forces exactly 3 columns, sizing them between 300px and 500px */
+@media (min-width: 1050px) {
+    .photography-collections-container {
+        grid-template-columns: repeat(3, minmax(300px, 400px));
+    }
 }
 
 .collection-container {
