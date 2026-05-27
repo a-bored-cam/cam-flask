@@ -3597,7 +3597,7 @@ def serve_grad_page():
 
 @app.route('/page')
 def serve_page_page():
-    return render_template('page.html')
+    return render_template('page.html', title='The Page Page')
 
 
 #endregion
