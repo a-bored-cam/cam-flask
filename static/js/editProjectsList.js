@@ -274,35 +274,45 @@ async function onDefaultCheckPrimary() {
 
     let primary_checkbox = document.getElementById('primary_checkbox')
 
+    // Store outside the if/else so they persist, or just rely on the element's current state
     if (primary_checkbox.checked) {
-        var past_primary_link_val = primary_link.innerHTML
-        var past_primary_link_label_val = primary_link_label.innerHTML
+        // Use .value instead of .innerHTML for inputs
+        window.past_primary_link_val = primary_link.value
+        window.past_primary_link_label_val = primary_link_label.value
 
-        console.log(past_primary_link_val, past_primary_link_label_val)
+        console.log(window.past_primary_link_val, window.past_primary_link_label_val)
 
-        primary_link.disabled = true
-        primary_link_label.disabled = true
+        // Use readOnly instead of disabled
+        primary_link.readOnly = true
+        primary_link_label.readOnly = true
+
+        // Optional: add a styling change so it looks disabled
+        primary_link.style.opacity = "0.6";
+        primary_link_label.style.opacity = "0.6";
 
         primary_link.value = dir_name.value
         primary_link_label.value = 'View Project Blog'
     } else {
-        if (past_primary_link_val == undefined) {
+        if (window.past_primary_link_val === undefined) {
             primary_link.value = ""
         } else {
-            primary_link.value = past_primary_link_val
+            primary_link.value = window.past_primary_link_val
         }
-        if (past_primary_link_label_val == undefined) {
+        if (window.past_primary_link_label_val === undefined) {
             primary_link_label.value = ""
         } else {
-            primary_link_label.value = past_primary_link_label_val
+            primary_link_label.value = window.past_primary_link_label_val
         }
 
-        primary_link.disabled = false
-        primary_link_label.disabled = false
+        // Re-enable editing
+        primary_link.readOnly = false
+        primary_link_label.readOnly = false
+        
+        // Remove disabled styling
+        primary_link.style.opacity = "1";
+        primary_link_label.style.opacity = "1";
     }
 }
-
-
 
 async function onDefaultCheckSecondary() {
     console.log('chedek 2ndry')
@@ -315,29 +325,37 @@ async function onDefaultCheckSecondary() {
     let secondary_checkbox = document.getElementById('secondary_checkbox')
 
     if (secondary_checkbox.checked) {
-        var past_secondary_link_val = secondary_link.innerHTML
-        var past_secondary_link_label_val = secondary_link_label.innerHTML
+        // Use .value instead of .innerHTML
+        window.past_secondary_link_val = secondary_link.value
+        window.past_secondary_link_label_val = secondary_link_label.value
 
-        console.log(past_secondary_link_val, past_secondary_link_label_val)
+        console.log(window.past_secondary_link_val, window.past_secondary_link_label_val)
 
-        secondary_link.disabled = true
-        secondary_link_label.disabled = true
+        // Use readOnly instead of disabled
+        secondary_link.readOnly = true
+        secondary_link_label.readOnly = true
+
+        secondary_link.style.opacity = "0.6";
+        secondary_link_label.style.opacity = "0.6";
 
         secondary_link.value = dir_name.value + '/demo'
         secondary_link_label.value = 'View Project Demo'
     } else {
-        if (past_secondary_link_val == undefined) {
+        if (window.past_secondary_link_val === undefined) {
             secondary_link.value = ""
         } else {
-            secondary_link.value = past_secondary_link_val
+            secondary_link.value = window.past_secondary_link_val
         }
-        if (past_secondary_link_label_val == undefined) {
+        if (window.past_secondary_link_label_val === undefined) {
             secondary_link_label.value = ""
         } else {
-            secondary_link_label.value = past_secondary_link_label_val
+            secondary_link_label.value = window.past_secondary_link_label_val
         }
 
-        secondary_link.disabled = false
-        secondary_link_label.disabled = false
+        secondary_link.readOnly = false
+        secondary_link_label.readOnly = false
+
+        secondary_link.style.opacity = "1";
+        secondary_link_label.style.opacity = "1";
     }
 }

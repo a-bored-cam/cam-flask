@@ -1485,6 +1485,9 @@ def add_project():
             date = form.get('date')
             primary_link = form.get('primary_link')
             secondary_link = form.get('secondary_link')
+            primary_link_label = form.get('primary_link_label')
+            secondary_link_label = form.get('secondary_link_label')
+            print(secondary_link_label)
 
             if project_name == '' or project_name == None:
                 project_name = f'Untitled Project {datetime.now().strftime('%d-%m-%Y, %H:%M:%D')}'
@@ -1502,7 +1505,7 @@ def add_project():
         con = sqlite3.connect('databases/project-list.db')
         cur = con.cursor()
         try:
-            res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date, primary_link, secondary_link) VALUES (?, ?, ?, ?, ?, ?, ?)', (display_order, dir_name, project_name, project_desc, date, primary_link, secondary_link))
+            res = cur.execute('INSERT INTO projects (display_order, dir_name, project_name, project_desc, date, primary_link, secondary_link, primary_link_label, secondary_link_label) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', (display_order, dir_name, project_name, project_desc, date, primary_link, secondary_link, primary_link_label, secondary_link_label))
             con.commit()
             print_update_db('Projects', f'Project created - {project_name_url}')
         except Exception as e:
