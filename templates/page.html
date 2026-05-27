@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<p style="margin-bottom: 50px;">You've reached the page page. Welcome.</p>
+<img src="static/nico/1.webp">
+<img src="static/nico/2.webp">
+<img src="static/nico/3.webp">
+<img src="static/nico/4.webp">
+<img src="static/nico/5.webp">
+<img src="static/nico/6.webp">
+<img src="static/nico/7.webp">
+<img src="static/nico/8.webp">
+<img src="static/nico/9.webp">
+<p style="margin-top: 0;">Why are you even here?</p>
+<style>
+    img {
+        max-width:  clamp(200px, 80vw, 800px);
+        max-height: clamp(200px, 50vh, 800px);
+        object-fit: contain;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}

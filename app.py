@@ -3590,6 +3590,14 @@ def serve_font(filename):
     else:
         return abort(404)
 
+@app.route('/gradient')
+def serve_grad_page():
+    return render_template('gradient.html')
+
+
+@app.route('/page')
+def serve_page_page():
+    return render_template('page.html')
 
 
 #endregion

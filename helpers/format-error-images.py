@@ -2,7 +2,7 @@ import os
 import io
 from PIL import Image, ImageOps
 
-def optimize_and_save_image(image_input, target_path, max_size=(1600, 1600), quality=90):
+def optimize_and_save_image(image_input, target_path, max_size=(3000, 3000), quality=90):
     """
     Optimizes an image (fixes orientation, resizes, converts to WebP).
     
@@ -53,7 +53,6 @@ def optimize_and_save_image(image_input, target_path, max_size=(1600, 1600), qua
     return os.path.basename(final_save_path)
 
 
-for image in os.listdir('error-images'):
+for image in os.listdir('/Users/cam/Downloads/Nico'):
     print(image)
-    optimize_and_save_image(os.path.join('error-images', image), os.path.join('error-images', f'{image}'))
-    os.remove(os.path.join('error-images', image))
+    optimize_and_save_image(os.path.join('/Users/cam/Downloads/Nico', image), os.path.join('/Users/cam/Downloads/Nico-webp', f'{image}'))

@@ -8,6 +8,7 @@
     flex-direction: row;
     gap: 30px;
     padding: 0;
+    margin-bottom: 80px;
 }
 
 .tab-link {
