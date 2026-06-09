@@ -135,8 +135,6 @@
     text-shadow: 0 0 6px black;
 }
 
-
-
 @media (max-width: 850px) {
     .now-reading img {
         display: none;
@@ -154,4 +152,27 @@
     .now-reading h4 {
         margin-left: 5px;
     }
+}
+
+
+.reading-stats-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.reading-stats-chunk {
+    position: relative;
+    display: inline;
+    flex-direction: column;
+    bottom: 0;
+    right: 0;
+
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 75%, transparent);
+    background-size: 6px 6px; /* Adjust the size of the stripes */
+    border-radius: 10px;
+    border-bottom-right-radius: 15px;
+    border: 1px dashed rgb(110, 110, 110);
+    overflow: hidden;
 }

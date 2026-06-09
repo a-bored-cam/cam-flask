@@ -50,6 +50,8 @@ host_name = gethostname().split('.')[0]
 if host_name != 'raspberry-pi':
     host_name = 'camerons-air'
 
+
+
 BOOK_DIR = BOOK_DIRS[host_name]
 TEMP_BOOK_DIR = TEMP_BOOK_DIRS[host_name]
 METADATA_DIR = METADATA_DIRS[host_name]
@@ -3601,6 +3603,17 @@ def serve_grad_page():
 @app.route('/page')
 def serve_page_page():
     return render_template('page.html', title='The Page Page')
+#endregion
+
+#region BRC
+
+@app.route('/', subdomain='brc')
+def serve_brc_main():
+    return render_template(os.path.join('brc', 'index.html'), title='Brookline Rocketry Club')
+
+@app.route('/brc')
+def serve_brc_main__():
+    return render_template(os.path.join('brc', 'index.html'), title='Brookline Rocketry Club')
 
 
 #endregion
@@ -3689,7 +3702,7 @@ def discord_connect():
 
 @app.route('/resume')
 def serve_resume_pdf():
-    return send_file('static/Resume.pdf')
+    return send_file('static/Resume.pdf') 
 
 @app.errorhandler(HTTPException)
 def handle_exception(e):
