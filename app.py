@@ -33,6 +33,7 @@ login_info = {
 app = Flask(__name__)
 
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 * 2 # 200 MB files
+app.config['SERVER_NAME'] = 'camellinor.com'
 
 # --- File Type and Directory Configuration ---
 ALLOWED_IMG_EXTENSIONS = {'.webp', '.png', '.jpg', '.jpeg'}
