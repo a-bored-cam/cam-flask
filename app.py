@@ -35,10 +35,11 @@ app = Flask(__name__)
 
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 * 2 # 200 MB files
 
-# Only enforce the domain and proxy if running in production
-if os.environ.get('FLASK_ENV') != 'development':
-    app.config['SERVER_NAME'] = 'camellinor.com'
-    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+# Keep this so your visitor logs show real IPs instead of 127.0.0.1
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+
+
+
 
 # --- File Type and Directory Configuration ---
 ALLOWED_IMG_EXTENSIONS = {'.webp', '.png', '.jpg', '.jpeg'}
@@ -383,13 +384,15 @@ def allowed_file(filename):
 #region public
 @app.route('/', methods=['GET'])
 def serve_index():
+    # 1. Foolproof Subdomain Intercept
+    if request.host.startswith('brc.'):
+        print_public_page_visit('BRC Home', request.path)
+        return render_template(os.path.join('brc', 'index.html'), title='Brookline Rocketry Club')
+
+    # 2. Otherwise, serve the normal main site
     print_public_page_visit('Home', request.path)
     return render_template('index.html', title='Home', show_gradient=True, is_logged_in=is_logged_in())
 
-@app.route('/stars', methods=['GET'])
-def serve_stars():
-    print_public_page_visit('Home', request.path)
-    return render_template('portfolio/projects/demos/stars.html', is_logged_in=is_logged_in())
 
 @app.route('/rocketry', methods=['GET'])
 def serve_rocketry():
@@ -3612,11 +3615,6 @@ def serve_page_page():
 #endregion
 
 #region BRC
-
-@app.route('/', subdomain='brc')
-def serve_brc_main():
-    return render_template(os.path.join('brc', 'index.html'), title='Brookline Rocketry Club')
-
 @app.route('/brc')
 def serve_brc_main__():
     return render_template(os.path.join('brc', 'index.html'), title='Brookline Rocketry Club')
