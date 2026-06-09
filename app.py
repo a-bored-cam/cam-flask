@@ -3,6 +3,7 @@ from typing import Any
 import sqlite3
 from werkzeug.exceptions import HTTPException
 from werkzeug.utils import secure_filename
+from werkzeug.middleware.proxy_fix import ProxyFix
 from datetime import datetime, timedelta
 import time
 import os
@@ -33,7 +34,11 @@ login_info = {
 app = Flask(__name__)
 
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 * 2 # 200 MB files
-app.config['SERVER_NAME'] = 'camellinor.com'
+
+# Only enforce the domain and proxy if running in production
+if os.environ.get('FLASK_ENV') != 'development':
+    app.config['SERVER_NAME'] = 'camellinor.com'
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 # --- File Type and Directory Configuration ---
 ALLOWED_IMG_EXTENSIONS = {'.webp', '.png', '.jpg', '.jpeg'}
