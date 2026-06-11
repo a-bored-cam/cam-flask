@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+    <head>
+        {% block head %}
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>Muddy River Rocketry</title>
+        <meta name="description" content="The official website for the Muddy River Rocketry Club">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Lexend:wght@100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Red+Hat+Text:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/mrr/styles.css') }}">
+
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+        {% endblock %}
+        {% block extrahead %}{% endblock %}
+
+    </head>
+    
+    <body style="background-color: #100a09">
+        <div class="wrapper">
+            <div class="left-nav">
+                <p class="site-overall-title-small" style="visibility: hidden; display: none;">Muddy River Rocketry</p>
+                <div class="nav-chunk full-width">
+                    <div class="nav-section nav-header">
+                        <a class="nav-link" id="scrollTo::top">
+                            <p class="site-overall-title">Muddy River Rocketry</p>
+                        </a>
+                    </div>
+                    
+                    <div class="nav-section nav-item">
+                        <a class="nav-link" id="scrollTo::about">
+                            <p class="nav-item-main-p">About Us</p>
+                        </a>
+                    </div>
+                    
+                    <div class="nav-section nav-item">
+                        <a class="nav-link" id="scrollTo::mission">
+                            <p class="nav-item-main-p">Our Mission</p>
+                        </a>
+                    </div>
+                    
+                    <div class="nav-section nav-item">
+                        <a class="nav-link" id="scrollTo::sponsors">
+                            <p class="nav-item-main-p">Sponsorship</p>
+                        </a>
+                    </div>
+
+                </div>
+
+                <div class="nav-chunk full-width">
+                    <div class="nav-section nav-header">
+                        <p>Leadership</p>
+                    </div>
+                    
+                    <div class="nav-section nav-item">
+                        <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                            <p class="nav-item-main-p nav-name">Cam Ellinor</p>
+                        </a>
+                        <p class="nav-item-desc-p">President, Build Lead</p>
+                    </div>
+
+                    <div class="nav-section nav-item">
+                        <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                            <p class="nav-item-main-p nav-name">Pietro Mola</p>
+                        </a>
+                        <p class="nav-item-desc-p">Strategy Lead</p>
+                    </div>
+
+                    <div class="nav-section nav-item">
+                        <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                            <p class="nav-item-main-p nav-name">Win Ross</p>
+                        </a>
+                        <p class="nav-item-desc-p">Software Lead</p>
+                    </div>
+
+                    <div class="nav-section nav-item">
+                        <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                            <p class="nav-item-main-p nav-name">Adam DiMicco</p>
+                        </a>
+                        <p class="nav-item-desc-p">Treasurer</p>
+                    </div>
+
+                </div>
+                <div class="nav-chunk full-width copy-chunk">
+                    <p class="nav-copyright">&copy; 2026 Muddy River Rocketry</p>
+                </div>
+                
+            </div>
+            <div class="content">
+                <div class="mission-statement" id="top">    
+                    <h1>Inspiring <span class="mission-gradient">student makers</span>,<br>one launch at a time.</h1>
+                </div>
+                <div class="collage-container">
+                    <div class="collage">
+                        <div class="collage-img-container" style="width: 17%;   top: 15%;    left: 83%;">
+                            <img src="/static/mrr-assets/cf.webp">
+                        </div>
+                        <div class="collage-img-container" style="width: 26%;   top: 3%;    left: 60%;">
+                            <img src="/static/mrr-assets/sprocket.webp">
+                        </div>
+                        <div class="collage-img-container" style="width: 23%;   top: 14%;    left: 0%;">
+                            <img src="/static/mrr-assets/loading-rocket.webp">
+                        </div>
+                        <div class="collage-img-container" style="width: 17%;   top: 10%;    left: 18%;">
+                            <img src="/static/mrr-assets/t2-in-air-takeoff.webp">
+                        </div>
+                        <div class="collage-img-container" style="width: 31%;   top: 28%;   left: 32%;">
+                            <img src="/static/mrr-assets/goup.webp">
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="info-container" id="about">
+                    <div class="side-title">
+                        <h3>ABOUT US</h3>
+                    </div>
+                    <div class="info-text">
+                        <p>
+                            Hey! We're Muddy River Rocketry, a team of high school makers based in Brookline, MA. Originally founded as a school club in 2023, we proudly competed in the American Rocketry Challenge (ARC) representing Brookline High School for two years. As our projects have grown in complexity, we are taking the exciting step of competing as an independent team, expanding our options and capabilities.
+                        </p>
+                        <p>
+                            All of our rockets are custom-engineered from the ground up. Our iterative process involves flight simulations in OpenRocket, designing and 3D-printing components, and creating custom electronics packages to gather important data from each flight. 
+                        </p>
+                        <p>
+                            For the 2026-27 ARC season, our primary goal is to create a 'smarter' rocket. By developing an active drag system featuring custom air brakes, we aim to dynamically control our flight path in real-time to hit exact apogee targets.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="info-container" id="mission">
+                    <div class="side-title">
+                        <h3>MISSION</h3>
+                    </div>
+                    <div class="info-text">
+                        <p>
+                            Our mission is to use high-power rocketry to master the engineering design process, teamwork, and persistence. Building a custom rocket isn't a straight line; it involves a lot of prototyping, testing, breaking things, and starting over. To navigate that, our team learns to rely on real, concrete technical skills—translating math and physics into flight simulations, designing airframe parts in CAD, 3D printing hardware, and wiring custom electronics. That cycle of trial and error is exactly what we are here for. At the end of the day, a successful season isn't just defined by our apogee, but by how much we grow as problem-solvers and collaborators along the way.
+                        </p>
+                    </div>
+                </div>
+                
+
+                <div class="leadership-fallback" style="display: none;">
+                    <div class="nav-chunk full-width">
+                        <div class="nav-section nav-header">
+                            <p>Leadership</p>
+                        </div>
+                        
+                        <div class="fallback-flex-row">
+                            <div>
+                                <div class="nav-section nav-item">
+                                    <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                                        <p class="nav-item-main-p nav-name">Cam Ellinor</p>
+                                    </a>
+                                    <p class="nav-item-desc-p">President, Build Lead</p>
+                                </div>
+                                
+                                <div class="nav-section nav-item">
+                                    <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                                        <p class="nav-item-main-p nav-name">Win Ross</p>
+                                    </a>
+                                    <p class="nav-item-desc-p">Software Lead</p>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="nav-section nav-item">
+                                    <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                                        <p class="nav-item-main-p nav-name">Pietro Mola</p>
+                                    </a>
+                                    <p class="nav-item-desc-p">Strategy Lead</p>
+                                </div>
+                                
+                                <div class="nav-section nav-item">
+                                    <a class="nav-link" href="mailto:cameron.ellinor7@gmail.com">
+                                        <p class="nav-item-main-p nav-name">Adam DiMicco</p>
+                                    </a>
+                                    <p class="nav-item-desc-p">Treasurer</p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+
+
+                <div class="info-container" id="sponsors">
+                    <div class="side-title">
+                        <h3>SPONSORSHIP</h3>
+                    </div>
+                    <div class="info-text">
+                        <p>
+                            To achieve our ambitious goals as a newly independent team, we rely entirely on the generous support of our community and donors. Operating independently gives us the freedom to manage our own funding, which is essential when designing, testing, and flying high-performance rockets.
+                        </p>
+                        <p>
+                            Your sponsorship directly fuels our process. Funds go toward essential materials like solid rocket motors (which are consumed every flight!), electronic components, and necessary safety equiptment. Your support also helps us cover competition registration fees and travel expenses.
+                        </p>
+                        <p>
+                            By sponsoring Muddy River Rocketry, you're investing in hands-on STEM education and the next generation of creators and engineers. To show our gratitude to our sponsors, we offer logo placement on our rockets and shirts, website recognition, and regular updates from the launch pad. If you're interested in supporting our mission, send us <a href="mailto:cameron.ellinor7@gmail.com">an email</a>!
+                        </p>
+                    </div>
+                </div>
+
+
+
+                <!-- PUT THIS FALLBACK BIT **AFTER** THE ABOUT US SECTION -->
+                
+            </div>
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const elements = document.getElementsByClassName('nav-link')
+                for (let i = 0; i < elements.length; i++) {
+                    const link = elements[i]
+                    const targetId = link.id.split('::')[1]
+                    const scrollTarget = document.getElementById(targetId)
+                    if (scrollTarget) {
+                        link.addEventListener('click', (event) => {
+                            event.preventDefault()
+                            // console.log("scrolling to ", scrollTarget)
+                            scrollTarget.scrollIntoView({behavior: 'smooth'})
+                        })
+                    }
+                }
+            })
+        </script>
+    </body>
+</html>
+

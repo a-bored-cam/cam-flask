@@ -385,9 +385,9 @@ def allowed_file(filename):
 @app.route('/', methods=['GET'])
 def serve_index():
     # 1. Foolproof Subdomain Intercept
-    if request.host.startswith('brc.'):
+    if request.host.startswith('mrr.'):
         print_public_page_visit('BRC Home', request.path)
-        return render_template(os.path.join('brc', 'index.html'), title='Brookline Rocketry Club')
+        return render_template(os.path.join('mrr', 'index.html'), title='Brookline Rocketry Club')
 
     # 2. Otherwise, serve the normal main site
     print_public_page_visit('Home', request.path)
@@ -3615,9 +3615,9 @@ def serve_page_page():
 #endregion
 
 #region BRC
-@app.route('/brc')
-def serve_brc_main__():
-    return render_template(os.path.join('brc', 'index.html'), title='Brookline Rocketry Club')
+@app.route('/mrr')
+def serve_mrr_main__():
+    return render_template(os.path.join('mrr', 'index.html'))
 
 
 #endregion
