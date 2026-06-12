@@ -59,11 +59,15 @@ p a {
     padding: 20px 18px 0 18px;
 
     z-index: 2000;
+
+    overflow: hidden;
 }
+
 
 .left-nav .nav-chunk { 
     /* OVERALL CHUNK OF NAV (like actual navigation or leadership) */
     margin-bottom: 35px;
+    position: relative;
 }
 
 .nav-chunk .nav-section {
@@ -75,8 +79,56 @@ p a {
     margin: 0;
 }
 .nav-chunk .nav-section.nav-item {
-    margin: 0 0 3px 0;
-    padding-left: 5px;
+    padding: 4px;
+    padding-left: 10px;
+    margin-left: 2px;  
+    position: relative;
+}
+.nav-chunk .non-header-nav-chunk-part {
+    position: relative;
+}
+.nav-chunk .non-header-nav-chunk-part::after {
+    content: '';
+    position: absolute;
+
+    left: 2px;
+    top: 5px;
+    height: calc(100% - 10px);
+    width: 0;
+
+    border: 1px solid #a9443f63;
+    
+
+    border-radius: 1px;
+}
+
+.site-link-from-leadership-container {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.site-link-from-leadership-container .site-link-in-nav:hover .material-symbols-outlined {
+    color: rgb(150, 140, 140);
+}
+
+.site-link-from-leadership-container .site-link-in-nav {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+
+    padding: 4px;
+
+    color: transparent;
+    text-decoration: none;
+
+    transform: translateY(0.8px);
+}
+
+.site-link-from-leadership-container .material-symbols-outlined {
+    font-size: 14px;
+    color: rgb(126, 116, 116);
+    transition: color .1s;
 }
 
 @media screen and (max-width: 1000px) {
@@ -88,6 +140,10 @@ p a {
         align-items: center;
         justify-content: center;
         padding: 0;
+    }
+
+    .left-nav::after {
+        display: none;
     }
 
     .left-nav .nav-chunk.full-width {
@@ -119,6 +175,8 @@ p a {
     
     padding: 0;
     margin: 0;
+
+    width: fit-content;
 }
 
 /* PARAGRAPH STUFF */
@@ -134,11 +192,13 @@ p a {
 }
 
 .nav-chunk .nav-section.nav-header .nav-link p.site-overall-title {
-    color: #dd762c;
+    /* color: #dd4a2c; */
+    color: #e9982e;
 }
 .nav-chunk .nav-section.nav-header .nav-link:hover p.site-overall-title {
-    color: #ff7614;
+    color: #ff9d1c;
 }
+
 
 .nav-chunk .nav-section.nav-item .nav-link .nav-item-main-p.nav-name {
     color: #a9443f;
@@ -166,7 +226,18 @@ p a {
 .nav-chunk .nav-copyright {
     color: rgb(126, 116, 116);
     font-size: 14px;
+    margin: 6px 0;
+    transition: color .1s;
 }
+.nav-chunk .nav-copyright-link {
+    color: transparent;
+    text-decoration: none;
+    cursor: pointer;
+}
+.nav-chunk .nav-copyright-link:hover .nav-copyright {
+    color: rgb(150, 140, 140);
+}
+
 .nav-chunk.copy-chunk {
     position: absolute;
     bottom: 2px;
@@ -198,6 +269,92 @@ hr {
         padding: 0;
     }
 }
+
+#about-popup-backer {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background-color: #100a0992;
+
+    backdrop-filter: blur(24px);
+
+    z-index: 200000;
+
+    align-items: center;
+    justify-content: center;
+}
+
+.popup-exit-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+    
+    /* background-color: #fff; */
+}
+
+.about-popup-visible {
+    display: flex;
+}
+.about-popup-hidden {
+    display: none;
+}
+
+.about-popup {
+    width: clamp(280px, 80%, 500px);
+    background-color: black;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.22);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    border-radius: 8px;
+
+    position: relative;
+}
+
+.about-popup h3 {
+    font-weight: 300;
+    color: rgb(248, 248, 248);
+    margin: 20px 0 4px 0;
+}
+.about-popup p {
+    color: rgb(220, 220, 220);
+    padding: 25px;
+    padding-top: 8px;
+    margin: 0;
+}
+
+.close-btn {
+    position: absolute;
+    right: -30px;
+    top: -30px;
+
+    cursor: pointer;
+    padding: 5px;
+
+    color: rgb(212, 198, 198);
+
+    transition: color .1s;
+}
+@media screen and (max-width: 1000px) {
+    .close-btn {
+        right: 0;
+    }
+}
+
+.close-btn:hover {
+    color: rgb(247, 232, 232);
+}
+
 /* #endregion */
 
 /* #region MISSION STATEMENT */
@@ -216,18 +373,38 @@ hr {
 
     margin: 170px 0 150px 0;
 
-    font-size: clamp(32px, 7vw, 70px);
+    font-size: clamp(24px, 5.2vw, 70px);
     font-weight: 100;
     letter-spacing: .8px;
 }
 
 .mission-statement .mission-gradient {
+    position: relative;
     background: #ec5625;
     background: linear-gradient(90deg,rgb(219, 15, 15) 0%, rgb(220, 53, 2) 28%, rgba(232, 93, 4, 1) 57%, rgba(244, 140, 6, 1) 80%, rgba(250, 163, 7, 1) 100%);
     background-clip: text;
     color: rgba(192, 192, 192, 0.2);
 
     font-weight: 500;
+
+    white-space: nowrap;
+}
+
+.mission-statement .mission-gradient::after {
+    content: 'student makers';
+
+    position: absolute;
+    top: 0;
+    left: 0;
+
+
+    background: #ec5625;
+    background: linear-gradient(90deg,rgb(219, 15, 15) 0%, rgb(220, 53, 2) 28%, rgba(232, 93, 4, 1) 57%, rgba(244, 140, 6, 1) 80%, rgba(250, 163, 7, 1) 100%);
+
+    background-clip: text;
+
+    filter: blur(6px);
+    opacity: .6;
 }
 
 @media screen and (max-width: 1000px) {
@@ -243,6 +420,8 @@ hr {
 
 /* #region COLLAGE */
 .collage-container {
+    --collage-border-col: #eba243;
+
     width: clamp(0px, 80%, 1000px);
     aspect-ratio: 3/1;
     position: relative;
@@ -284,7 +463,7 @@ hr {
     --pad: clamp(6px, .8vw, 15px);
 
     content: '';
-    background-color: #ed764f;
+    background-color: var(--collage-border-col);
     width: calc(100% + 2 * var(--pad));
     height: calc(100% + 2 * var(--pad));
     
@@ -295,6 +474,26 @@ hr {
     z-index: -1;
 
     border-radius: calc(8px);
+}
+
+.collage .collage-img-container::before {
+    --pad: clamp(6px, .8vw, 15px);
+
+    content: '';
+    background-color: var(--collage-border-col);
+    width: calc(100% + 2 * var(--pad));
+    height: calc(100% + 2 * var(--pad));
+    
+    position: absolute;
+    top: calc(-1 * var(--pad));
+    left: calc(-1 * var(--pad));
+
+    z-index: -1;
+
+    border-radius: calc(8px);
+
+    filter: blur(8px);
+    opacity: .5;
 }
 /* #endregion */
 
@@ -345,7 +544,7 @@ hr {
 
 .info-container .info-text p {
     margin: 12px 0;
-    color: rgb(228, 228, 228);
+    color: rgb(220, 220, 220);
 }
 .info-container .info-text p:first-child {
     margin-top: 2px;
