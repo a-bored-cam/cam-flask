@@ -15,7 +15,12 @@
 
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
 
-        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+        <link rel="icon" type="image/png" href="/static/mrr-assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/static/mrr-assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="/static/mrr-assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/static/mrr-assets/favicon/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-title" content="MRR" />
+        <link rel="manifest" href="/static/mrr-assets/favicon/site.webmanifest" />
         {% endblock %}
         {% block extrahead %}{% endblock %}
 
@@ -45,14 +50,22 @@
                                 <p class="nav-item-main-p">Our Mission</p>
                             </a>
                         </div>
+                    </div>
+                    
+                    <div class="non-header-nav-chunk-part">
+                    
+                        <div class="nav-section nav-item">
+                            <a class="nav-link" id="scrollTo::finances">
+                                <p class="nav-item-main-p">Finances</p>
+                            </a>
+                        </div>
                         
                         <div class="nav-section nav-item">
-                            <a class="nav-link" id="scrollTo::sponsors">
-                                <p class="nav-item-main-p">Sponsorship</p>
+                            <a class="nav-link" id="scrollTo::donate">
+                                <p class="nav-item-main-p">Donate</p>
                             </a>
                         </div>
                     </div>
-
                 </div>
 
                 <div class="nav-chunk full-width">
@@ -251,7 +264,41 @@
 
 
 
-                <div class="info-container" id="sponsors">
+                <div class="info-container" id="finances">
+                    <div class="side-title">
+                        <h3>FINANCES</h3>
+                    </div>
+                    <div class="info-text">
+                        <p>
+                            Muddy River Rocketry operates as a <b>fiscally sponsored project of The Hack Foundation (d.b.a. Hack Club), a registered 501(c)(3) nonprofit organization</b> (EIN: 81-2908499).
+                            This legal and financial umbrella grants us the credibility and tax-exempt status of an established nonprofit, while ensuring strict, professional oversight of our funds.
+                        </p>
+                        <p>
+                            All of our finances are managed and audited through HCB, which displays everything publicly.
+                            You can view our HCB page <a href="https://hcb.hackclub.com/muddy-river-rocketry" target="_blank">here</a>.
+                        </p>
+                        <p>
+                            To achieve our ambitious goals as a newly independent team, we rely entirely on the generous support of our community and donors.
+                            To show our gratitude to our sponsors, we offer logo placement on our rockets and shirts, website recognition, and regular updates from the launch pad.
+                            If you're interested in supporting our mission, send us <a href="mailto:cameron.ellinor7@gmail.com">an email</a>!
+                        </p>
+                    </div>
+                </div>
+                <div class="info-container" id="donate">
+                    <div class="side-title">
+                        <h3>DONATE</h3>
+                    </div>
+                    <div class="info-text">
+                        <p style="margin-bottom: 18px;">
+                            Feel free to make a tax-deductible contribution below using HCB.
+                            Every cent goes directly toward funding our hands-on STEM education and getting our rockets off the ground!
+                            You can see exactly where your money is spent through our <a href="https://hcb.hackclub.com/muddy-river-rocketry" target="_blank">online ledger</a>.
+                        </p>
+                        <iframe src="https://hcb.hackclub.com/donations/start/muddy-river-rocketry" style="border: 2px solid #eba243; border-radius: 8px; box-sizing: border-box; margin: 0; padding: 0; box-shadow: 0 0 12px #eba24361;" name="donateFrame" scrolling="yes" frameborder="0" marginheight="0px" marginwidth="0px" height="512px" width="100%" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <!-- <div class="info-container" id="sponsors">
                     <div class="side-title">
                         <h3>SPONSORSHIP</h3>
                     </div>
@@ -266,7 +313,7 @@
                             By sponsoring Muddy River Rocketry, you're investing in hands-on STEM education and the next generation of creators and engineers. To show our gratitude to our sponsors, we offer logo placement on our rockets and shirts, website recognition, and regular updates from the launch pad. If you're interested in supporting our mission, send us <a href="mailto:cameron.ellinor7@gmail.com">an email</a>!
                         </p>
                     </div>
-                </div>
+                </div> -->
 
 
 

@@ -86,6 +86,7 @@ p a {
 }
 .nav-chunk .non-header-nav-chunk-part {
     position: relative;
+    margin-bottom: 8px;
 }
 .nav-chunk .non-header-nav-chunk-part::after {
     content: '';
@@ -516,9 +517,12 @@ hr {
     width: 30px;
 }
 .info-container .side-title h3 {
-    writing-mode: sideways-lr;
-    text-orientation: sideways;
+    /* 1. Sets the text vertically (reads top-to-bottom by default) */
+    -webkit-writing-mode: vertical-rl;
+    writing-mode: vertical-rl;
 
+    /* 2. Flips it 180 degrees so it reads bottom-to-top */
+    transform: rotate(180deg);
     font-size: 28px;
     font-weight: 300;
 
@@ -530,6 +534,10 @@ hr {
     flex: 1;
     height: 100%;
     position: relative;
+}
+.info-container .info-text b {
+    font-weight: 620;
+
 }
 .info-container .info-text::after {
     content: '';
@@ -561,6 +569,8 @@ hr {
         font-size: 14px;
     }
 }
+
+
 
 
 /* #endregion */
