@@ -706,12 +706,17 @@ def serve_reading():
             stats['Pages Read'] += int(book['progress_page'].replace(',', ''))
 
 
+    stats_disp = {}
+    stats_disp['Books Read'] = f'{stats['Books Read']:,}'
+    stats_disp['Pages Read'] = f'{stats['Pages Read']:,}'
+
+
     # print(books_sorted_by_date)
 
     ## print(books_sorted_final)
     print_public_page_visit('Reading', request.path)
     current_app.logger.info(f'Reading page loaded with {len(books_sorted_by_date)} books')
-    return render_template(os.path.join('other', 'reading', 'reading.html'), title='Library', ebooks=books_sorted_by_date, stats=stats)
+    return render_template(os.path.join('other', 'reading', 'reading.html'), title='Library', ebooks=books_sorted_by_date, stats=stats_disp)
 #endregion
 
 #region launches
