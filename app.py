@@ -663,6 +663,13 @@ def serve_reading():
     all_books = get_all_book_data()
 
     time.sleep(0.1)
+
+
+    stats = {
+        'Books Read': 0,
+        'Pages Read': 0,
+
+    }
     
     books_sorted_by_date = sorted(
         all_books, 
@@ -691,13 +698,20 @@ def serve_reading():
             elif book['modified_date'] == (datetime.now() - timedelta(days=1)).strftime('%b %d, %Y'):
                 book['modified_date'] = 'Yesterday'
 
+        if book['status'] == 'Complete':
+            stats['Books Read'] += 1
+            # print(f'BOOKS READ {book['book_title']}')
+            stats['Pages Read'] += int(book['page_count'].replace(',', ''))
+        elif book['status'] == 'Reading':
+            stats['Pages Read'] += int(book['progress_page'].replace(',', ''))
+
 
     # print(books_sorted_by_date)
 
     ## print(books_sorted_final)
     print_public_page_visit('Reading', request.path)
     current_app.logger.info(f'Reading page loaded with {len(books_sorted_by_date)} books')
-    return render_template(os.path.join('other', 'reading', 'reading.html'), title='Library', ebooks=books_sorted_by_date)
+    return render_template(os.path.join('other', 'reading', 'reading.html'), title='Library', ebooks=books_sorted_by_date, stats=stats)
 #endregion
 
 #region launches

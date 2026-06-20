@@ -51,11 +51,12 @@
                 <div class="now-reading-info">
                     <h4>{{ book.title }}</h4>
                     <div class="info-row" style="margin-top: 3px; overflow-y: scroll;">
-                        <span class="material-symbols-outlined">
-                        person_edit
-                        </span><p class="authors">{{ book.authors }}</p>
+                        <span class="material-symbols-outlined authors-icon">person_edit</span><p class="authors">{{ book.authors }}</p>
                     </div>
-                    <div class="info-row" style="margin-top: 4px;"><p><b>Started:</b> {{ book.date_started }}</p></div>
+                    <!-- <div class="info-row" style="margin-top: 4px;"><p>Started: <b>{{ book.date_started }}</b></p></div> -->
+                    <div class="info-row" style="margin-top: 1px;">
+                        <span class="material-symbols-outlined">book_5</span><p>{{ book.date_started }}</p>
+                    </div>
                     <div style="flex: 1;"></div>
                     <div class="info-row page-progress">
                         <div class="page-progress-container">
@@ -80,9 +81,12 @@
 
 <h3 style="margin-top: 80px;">All-Time Stats</h3>
 <div class="reading-stats-container">
-    <div class="reading-stats-chunk">
-        
-    </div>
+    {% for stat_name in stats %}
+        <div class="reading-stats-chunk">
+            <h4 class="stat-main">{{ stats[stat_name] }}</h4>
+            <p class="stat-desc">{{ stat_name }}</p>
+        </div>
+    {% endfor %}
 </div>
 
 

@@ -155,7 +155,7 @@ p a {
         visibility: visible !important;
         display: unset !important;
         margin: 0;
-        color: #dd762c;
+        color: #e9982e;
     }
 
 }
@@ -265,11 +265,14 @@ hr {
     border-radius: 1px;
 }
 
+
 @media screen and (max-width: 1000px) {
     .content {
         padding: 0;
     }
+    
 }
+
 
 #about-popup-backer {
     position: fixed;
