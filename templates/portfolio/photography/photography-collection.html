@@ -30,12 +30,11 @@
     </div>
     <div class="lightbox-content-wrapper">
         <img class="lightbox-image" src="" alt="Full quality preview" currimgid="">
-        <div class="loading-indicator"><p>Loading full quality...</p></div>
+        <div class="loading-indicator"><p>Loading full quality image... (<span class="load-percent">0</span>%)</p></div>
     </div>
 </div>
 
 <script>
-    // Simple Vanilla JS for Lightbox
     document.addEventListener('DOMContentLoaded', () => {
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = lightbox.querySelector('.lightbox-image');
@@ -43,38 +42,59 @@
         const images = document.querySelectorAll('.gallery-img');
         const closeBtn = document.querySelector('.close-btn');
 
-        // Open Lightbox
+        // get full qual image in lighbox on click
         images.forEach(img => {
             img.addEventListener('click', () => {
-                const currentSrc = img.getAttribute('src'); // The 2000px cached version
-                const fullSrc = img.getAttribute('data-full-src'); // The 6k version
+                const currentSrc = img.getAttribute('src');
+                const fullSrc = img.getAttribute('data-full-src'); // The good version
                 const oldId = img.getAttribute('imgid')
 
                 // console.log(oldId)
 
-                // 1. Show Lightbox
+                // show bg
                 lightbox.classList.add('active');
                 loader.style.display = 'block';
 
-                // 2. Immediately show the lower res version (Instant feel)
+                // show old img
                 lightboxImg.src = currentSrc;
                 lightboxImg.setAttribute('currimgid', oldId);
 
 
 
-                // 3. Create a new image object to fetch the 6k version in background
-                const fullResLoader = new Image();
-                fullResLoader.src = fullSrc;
-                
-                fullResLoader.onload = () => {
-                    if (!lightboxImg.src.endsWith('full-qual') && (lightboxImg.getAttribute('currimgid') == oldId)) {
-                        // 4. Once 6k is ready, swap it in and hide loader
-                        lightboxImg.src = fullSrc;
-                        loader.style.display = 'none';
-                    } else {
-                        console.log('eyy would have broken')
+                // get full img with progress using XHR so we can update .load-percent
+                const percentEl = loader.querySelector('.load-percent');
+                percentEl.textContent = '0';
+
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', fullSrc, true);
+                xhr.responseType = 'blob';
+
+                xhr.onprogress = (event) => {
+                    if (event.lengthComputable) {
+                        const percent = Math.round((event.loaded / event.total) * 100);
+                        percentEl.textContent = String(percent);
                     }
                 };
+
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        // only set if the same image is still expected
+                        if (lightboxImg.getAttribute('currimgid') == oldId) {
+                            const blobUrl = URL.createObjectURL(xhr.response);
+                            lightboxImg.src = blobUrl;
+                            loader.style.display = 'none';
+                            // revoke after image has loaded into element to free memory
+                            lightboxImg.onload = () => {
+                                URL.revokeObjectURL(blobUrl);
+                            };
+                        }
+                    } else {
+                        console.log('failed to load full image', xhr.status);
+                    }
+                };
+
+                xhr.onerror = () => console.log('error loading full image');
+                xhr.send();
             });
         });
 
