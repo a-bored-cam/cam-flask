@@ -64,12 +64,12 @@
 .lightbox-content-wrapper {
     position: relative;
     max-width: 90%;
-    max-height: 90%;
+    max-height: 85%;
 }
 
 .lightbox-image {
     max-width: 100%; /* Ensures it fits on screen */
-    max-height: 90vh;
+    max-height: 80vh;
     border-radius: 8px;
     box-shadow: 0 0 20px rgba(0,0,0,0.5);
     display: block;
@@ -117,12 +117,20 @@
 
 .loading-indicator {
     position: absolute;
-    bottom: -30px;
+    top: 100%;
     left: 50%;
     transform: translateX(-50%);
-    color: rgba(255,255,255,0.7);
-    font-size: 0.9rem;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.8rem;
+
+    width: 80%;
+
+    margin-top: 12px;
+
+    text-align: center;
 }
 .loading-indicator p {
     margin: 0;
+
+    text-align: center;
 }
