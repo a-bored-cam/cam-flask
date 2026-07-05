@@ -29,7 +29,8 @@ body {
 }
 
 .wrapper {
-    padding: 0;
+    padding: 0 0 64px 0;
+    box-sizing: border-box;
     margin: 0;
     display: flex;
     align-items: center;
