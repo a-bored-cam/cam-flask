@@ -59,6 +59,13 @@ async function hideBlackout() {
     }
 
     else if (
+        pathname.startsWith('/photography/edit/custom-collection')
+    ) {
+        document.querySelector('.back-button').style.setProperty('display', 'flex')
+        document.querySelector('.back-button').href = '/photography/edit'
+    }
+
+    else if (
         pathname.startsWith('/photography/')
     ) {
         document.querySelector('.back-button').style.setProperty('display', 'flex')

@@ -1,3 +1,4 @@
+/* #region basic layout */
 /* --- Masonry Layout --- */
 .photography-image-container {
     width: 90%;
@@ -22,13 +23,13 @@
     margin-bottom: 1.5rem;
     
     /* Styling */
-    border-radius: 6px;
     overflow: hidden;
     background: #f0f0f0; /* Placeholder color while loading */
     
     /* Hover effect to indicate clickability */
     cursor: pointer;
     transition: box-shadow 0.2s ease;
+    border-radius: 6px;
 }
 
 .image-container:hover {
@@ -39,9 +40,12 @@
     display: block; /* Removes bottom white space */
     width: 100%;
     height: auto;   /* Maintains Aspect Ratio */
+    background-color: black;
+    
 }
+/* #endregion */
 
-/* --- Lightbox Styles --- */
+/* #region lightbox */
 .lightbox {
     display: none; /* Hidden by default */
     position: fixed;
@@ -134,3 +138,30 @@
 
     text-align: center;
 }
+/* #endregion */
+
+/* #region custom layout */
+
+.rows-container {
+    width: 1000px !important;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+
+    flex-direction: column;
+
+    outline: 1px solid red;
+}
+
+.row {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    flex-direction: row;
+
+    gap: 20px;
+
+    outline: 1px solid green;
+}
+
+/* #endregion */

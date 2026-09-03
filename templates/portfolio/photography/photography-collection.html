@@ -7,22 +7,28 @@
 {% block display_title %}<h1>{{ title }}</h1>{% endblock %}
 
 {% block content %}
-<p style="margin: 0 0 1rem 0;"><i>Click to view a specific photo</i></p>
 
+{% if collection.type == 'basic' %}
+<p style="margin: 0 0 1rem 0;"><i>Click to view a specific photo</i></p>
 <div class="photography-image-container">
-    {% for image in images %}
-        <div class="image-container">
-            <img 
-                src="/photography/raw-image/{{ image[0] }}" 
-                data-full-src="/photography/raw-image/{{ image[0] }}/full-qual"
-                alt="Photography collection item"
-                loading="lazy"
-                class="gallery-img"
-                imgid="{{ image[0] }}"
-            >
-        </div>
-    {% endfor %}
-</div>
+        {% for image_id in images %}
+            <div class="image-container">
+                <img 
+                    src="/photography/raw-image/{{ image_id }}" 
+                    data-full-src="/photography/raw-image/{{ image_id }}/full-qual"
+                    alt="Photography collection item"
+                    loading="lazy"
+                    class="gallery-img"
+                    imgid="{{ image_id }}"
+                >
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="rows-container">
+
+    </div>
+{% endif %}
 
 <div id="lightbox" class="lightbox">
     <div class="close-btn">

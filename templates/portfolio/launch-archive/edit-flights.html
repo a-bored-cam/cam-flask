@@ -37,8 +37,8 @@
                     {% endif %}
                 </select> 
             </label>
-                <input type="file" name="img_file" id="l-{{ launch_metadata['launch_id'] }}-img" accept=".jpg, .jpeg, .png" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute; display: none;"/>
-                <label for="l-{{ launch_metadata['launch_id'] }}-img" class="edit-launch-input edit-launch-hover {{ launch_metadata['has_or_needs_img'] }}-csv-data" style="padding: 2px 6px;">{{ launch_metadata['img_file_label'] }}</label>
+            <input type="file" name="img_file" id="l-{{ launch_metadata['launch_id'] }}-img" accept=".jpg, .jpeg, .png" class="edit-launch-input auto-update" style="visibility: hidden; position: absolute; display: none;"/>
+            <label for="l-{{ launch_metadata['launch_id'] }}-img" class="edit-launch-input edit-launch-hover {{ launch_metadata['has_or_needs_img'] }}-csv-data" style="padding: 2px 6px;">{{ launch_metadata['img_file_label'] }}</label>
             <form action="/launches/edit/update/l-{{ launch_metadata.launch_id }}-clear_img" method="POST" style="position: relative;" autocomplete="off">
                 {% if launch_metadata.has_or_needs_img == 'Has' %}
                     <button type="submit" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 233, 210);">Clear Image</button>

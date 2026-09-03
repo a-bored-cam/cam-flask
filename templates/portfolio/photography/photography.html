@@ -11,9 +11,9 @@
 <div class="photography-collections-container">
     {% for collection in collections %}
         <div class="collection-container">
-            <a href="/photography/{{ collection[2] }}">
-                <h3>{{ collection[3] }}</h3>
-                <img src="/photography/raw-image/{{ collection[4] }}">
+            <a href="/photography/{{ collection.url_title }}">
+                <h3>{{ collection.title }}</h3>
+                <img src="/photography/raw-image/{{ collection.thumbnail_id }}">
             </a>
         </div>
     {% endfor %}

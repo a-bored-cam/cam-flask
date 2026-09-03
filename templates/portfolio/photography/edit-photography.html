@@ -139,20 +139,33 @@
             <th>Title</th>
             <th style="min-width: 80px;">Thumbnail</th>
             <th>Photo Count</th>
+            <th>Type</th>
+            <th style="min-width: 50px;"></th>
             <th></th>
         </tr>
     </thead>
     <tbody>
         {% for collection in collections %}
             <tr>
-                <td>{{  collection[0]  }}</td>
-                <td><input type="number" value="{{  collection[1]  }}" id="c-{{ collection[0] }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
-                <td><input type="text" value="{{  collection[2]  }}" id="c-{{ collection[0] }}-url_title" class="edit-launch-input auto-update" style="width: 200px;" pattern="[A-Za-z0-9\-_]*"/></td>
-                <td><input type="text" value="{{  collection[3]  }}" id="c-{{ collection[0] }}-collection_title" class="edit-launch-input auto-update" style="width: 200px;"/></td>
-                <td><input type="number" value="{{  collection[4]  }}" id="c-{{ collection[0] }}-thumbnail_image_id" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
-                <td id="photo-count_{{ collection[0] }}">{{ collection[5] }}</td>
+                <td>{{  collection.id  }}</td>
+                <td><input type="number" value="{{  collection.display_order  }}" id="c-{{ collection.id }}-display_order" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
+                <td><input type="text" value="{{  collection.url_title  }}" id="c-{{ collection.id }}-url_title" class="edit-launch-input auto-update" style="width: 200px;" pattern="[A-Za-z0-9\-_]*"/></td>
+                <td><input type="text" value="{{  collection.title  }}" id="c-{{ collection.id }}-collection_title" class="edit-launch-input auto-update" style="width: 200px;"/></td>
+                <td><input type="number" value="{{  collection.thumbnail_id  }}" id="c-{{ collection.id }}-thumbnail_image_id" class="edit-launch-input auto-update" style="width: 45px; text-align: center;"/></td>
+                <td id="photo-count_{{ collection.id }}">{{ collection.image_count }}</td>
+                <td><select id="c-{{ collection.id }}-type" class="auto-update" name="type-select">
+                    <option value="basic" {{ 'selected' if collection.type == 'basic' }}>Basic</option>
+                    <option value="custom" {{ 'selected' if collection.type == 'custom' }}>Custom</option>
+                </select></td>
                 <td>
-                    <form onsubmit="return confirm('Do you really want to delete this collection?');" action="/photography/edit/delete/collections/{{  collection[0]  }}" method="POST">
+                    {% if collection.type == 'custom' %}
+                        <a href="/photography/edit/custom-collection/{{ collection.id }}" id="c-{{ collection.id }}-edit_custom_link" class="edit-launch-input edit-launch-hover" style="height: 100%; width: 100%; display: block; text-decoration: none;">Edit</a>
+                    {% else %}
+                        <a href="/photography/edit/custom-collection/{{ collection.id }}" id="c-{{ collection.id }}-edit_custom_link" class="edit-launch-input edit-launch-hover" style="height: 100%; width: 100%; display: none; text-decoration: none;">Edit</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <form onsubmit="return confirm('Do you really want to delete this collection?');" action="/photography/edit/delete/collections/{{  collection.id  }}" method="POST">
                         <button type="submit" name="delete-collection" id="delete-collection" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(250, 213, 210);">Delete Collection</button>
                     </form>
                 </td>
@@ -165,6 +178,11 @@
                 <td></td>
                 <td><input name="collection_title" type="text" placeholder="Collection Title" class="edit-launch-input" style="width: 200px;"/></td>
                 <td><input name="thumbnail_image_id" type="number" value="0" class="edit-launch-input" style="width: 45px; text-align: center;"/></td>
+                <td></td>
+                <td><select name="type">
+                    <option value="basic" selected>Basic</option>
+                    <option value="custom">Custom</option>
+                </select></td>
                 <td></td>
                 <td>
                     <button type="submit" name="new-collection" id="new-collection" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(210, 230, 250);">New Collection</button>
@@ -211,10 +229,26 @@
             <td style="width: 400px;">
                 <div class="collection-selector">
                     {% for collection in collections %}
-                        {% if collection[0] in image.current_collections %}
-                            <span class="collection-selection-container"><input type="checkbox" class="edit-launch-input auto-update" id="ic-{{ image.id }}-{{ collection[0] }}" checked><label for="ic-{{ image.id }}-{{ collection[0] }}" > &nbsp;{{ collection[3] }}&nbsp;&nbsp;     <span class="id-darker">({{ collection[0] }})</span></label></span>
+                        {% if collection.id in image.current_collections %}
+                            <span class="collection-selection-container">
+                                <input type="checkbox" class="edit-launch-input auto-update c-{{ collection.id }}-img_collection_input" id="ic-{{ image.id }}-{{ collection.id }}" checked {{ 'disabled' if collection.type == 'custom' }}>
+                                &nbsp;
+                                <label for="ic-{{ image.id }}-{{ collection.id }}"{% if collection.type == 'custom' %} style="opacity: 0.5;"{% endif %}>
+                                    <span>{{ collection.title }}</span>
+                                    &nbsp;
+                                    <span class="id-darker other-photo-count_{{ collection.id }}">({{ collection.image_count }})</span>
+                                </label>
+                            </span>
                         {% else %}
-                            <span class="collection-selection-container"><input type="checkbox" class="edit-launch-input auto-update" id="ic-{{ image.id }}-{{ collection[0] }}"><label for="ic-{{ image.id }}-{{ collection[0] }}" >         &nbsp;{{ collection[3] }}&nbsp;&nbsp;     <span class="id-darker">({{ collection[0] }})</span></label></span>
+                            <span class="collection-selection-container">
+                                <input type="checkbox" class="edit-launch-input auto-update c-{{ collection.id }}-img_collection_input" id="ic-{{ image.id }}-{{ collection.id }}" {{ 'disabled' if collection.type == 'custom' }}>
+                                &nbsp;
+                                <label for="ic-{{ image.id }}-{{ collection.id }}"{% if collection.type == 'custom' %} style="opacity: 0.5;"{% endif %}>
+                                    <span>{{ collection.title }}</span>
+                                    &nbsp;
+                                    <span class="id-darker other-photo-count_{{ collection.id }}">({{ collection.image_count }})</span>
+                                </label>
+                            </span>
                         {% endif %}
                     {% endfor %}
                 </div>

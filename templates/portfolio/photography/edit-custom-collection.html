@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nav-page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/edit-photography.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/edit-custom-collection.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="rows-container">
+
+    {% for row in rows %}
+        <div class="row">
+            {% if row.type == 'images' %}
+                <input type="number" placeholder="Img 1 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id">
+                <input type="number" placeholder="Img 2 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image2_id">
+                <input type="number" placeholder="Img 3 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image3_id">
+            {% endif %}
+
+            <form onsubmit="return confirm('Do you really want to delete this row?');" action="/photography/edit/delete/custom-collection-row/{{  collection.id  }}" method="POST">
+                <button type="submit" name="delete-row" id="delete-row" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(250, 213, 210);">Delete Row</button>
+            </form>
+
+        </div>
+        <hr>
+    {% endfor %}
+
+    <div class="row new-row">
+        <form action="/photography/edit/new/custom-collection-row/{{ collection.id }}" method="POST">
+            <select name="row_type">
+                <option value="images">Images</option>
+                <option value="padding">Padding</option>
+                <option value="Text">Text</option>
+            </select>
+            <button>Create Row</button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
