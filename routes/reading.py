@@ -231,6 +231,14 @@ def get_all_book_data():
 
                     progress_percent = data.get('percent_finished', 0) * 100
                     page_count = data.get('doc_pages') or data.get('stats', {}).get('pages', 0)
+
+                    try:
+                        p_res = cur.execute('SELECT page_count FROM books WHERE identifier=?', (identifier,)).fetchone()
+                        if p_res and p_res[0]:
+                            page_count = int(p_res[0])
+                    except sqlite3.OperationalError:
+                        pass # Fails safely if the database column hasn't been added yet
+
                     progress_page = progress_percent * 0.01 * page_count
                     
                     sdr_path = os.path.join(METADATA_DIR, metadata_entry['sdr_folder_name'])
@@ -273,6 +281,7 @@ def get_all_book_data():
                         'progress_percent': round(progress_percent),
                         'progress_page': '{:,}'.format(round(progress_page)),
                         'page_count': '{:,}'.format(page_count),
+                        'page_count_raw': page_count,
                         'rating': rating,
                         'has_cover': cover_cache_filename,
                         'has_metadata': True,
@@ -402,25 +411,37 @@ def update_books_list(book_identifier):
             
     new_value = value.get('value', None)
 
-    # --- NATIVE FILE METADATA UPDATE ---
-    if mode == 't-':
+    if mode in ('t-', 'a-'):
         path = os.path.join(BOOK_DIR, filename)
         if not os.path.exists(path):
             return jsonify({"error": f"eBook file not found. Path: '{path}'!"}), 404
             
         try:
             meta = ebookmeta.get_metadata(path)
-            if new_value:
-                meta.title = new_value
-                ebookmeta.set_metadata(path, meta)
-                return jsonify({"message": f"Book title changed to '{new_value}'!", "column_name": 'Title'}), 200
-            else:
+            if mode == 't-':
+                if new_value:
+                    meta.title = new_value
+                    ebookmeta.set_metadata(path, meta)
+                    return jsonify({"message": f"Book title changed to '{new_value}'!", "column_name": 'Title'}), 200
                 return jsonify({"error": "No new book title in request!"}), 400
+            elif mode == 'a-':
+                if new_value:
+                    # author_list expects a list of strings
+                    meta.author_list = [author.strip() for author in new_value.split(',')]
+                    ebookmeta.set_metadata(path, meta)
+                    return jsonify({"message": f"Book authors changed to '{new_value}'!", "column_name": 'Authors'}), 200
+                return jsonify({"error": "No new book authors in request!"}), 400
         except Exception as e:
             return jsonify({"error": f"Failed to modify EPUB metadata: {e}"}), 500
 
-    # --- DATABASE UPDATE ---
-    column_map = {'s-': 'date_started', 'f-': 'date_finished', 'o-': 'finished_override'}
+    # --- DATABASE UPDATE (Dates & Pages) ---
+    column_map = {
+        's-': 'date_started', 
+        'f-': 'date_finished', 
+        'o-': 'finished_override',
+        'p-': 'page_count' # NEW: Map the 'p-' prefix to the DB column
+    }
+    
     if mode not in column_map:
         return jsonify({"error": "Bad Request: Mode not accepted"}), 400
         

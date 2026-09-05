@@ -129,6 +129,7 @@
                 <th>Title</th>
                 <th>Author(s)</th>
                 <th>Added</th>
+                <th>Page Count</th>
                 <th>Progress</th>
                 <th>Started</th>
                 <th>Finished</th>
@@ -160,10 +161,24 @@
                                         style="height: 40px; width: 150px; text-align: center;"
                                         placeholder="Book Title">{{ book.title }}</textarea>
                         </td>
-                        <td>{{  book['authors']  }}</td>
+                        <td>
+                            <textarea   class="edit-launch-input auto-update"
+                                        id="a-{{ book['filename'] }}"
+                                        style="height: 40px; width: 120px; text-align: center;"
+                                        placeholder="Authors">{{ book['authors'] }}</textarea>
+                        </td>
 
                         {% if book['metadata_source'] == 'koreader' %}
                             <td>{{  book['modified_date']  }}</td>
+
+                            <td>
+                                <input type="number" 
+                                    class="edit-launch-input auto-update" 
+                                    id="p-{{ book['filename'] }}" 
+                                    style="width: 70px; text-align: center;" 
+                                    value="{{ book['page_count_raw'] }}" 
+                                    placeholder="Pages">
+                            </td>
 
                             {% if book['status'] != 'Complete' %}
                                 <td>{{  book['progress_percent']  }}%</td>
@@ -216,9 +231,9 @@
 
 
                         {% elif book['metadata_source'] == 'file' %}
-                        <td colspan="5">eBook has not been opened yet.</td>
+                        <td colspan="6">eBook has not been opened yet.</td>
                         {% else %}
-                        <td colspan="5">eBook has no metadata.</td>
+                        <td colspan="6">eBook has no metadata.</td>
                         {% endif %}
                         <td>
                             <a href="/reading/edit/download/{{ book.filename_formatted_slash }}" style="text-decoration: none;" download><div style="background-color: rgb(210, 211, 250); width: 60px;" class="edit-launch-input edit-launch-hover">Download Book</div></a>
