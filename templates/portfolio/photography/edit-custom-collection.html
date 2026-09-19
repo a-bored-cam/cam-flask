@@ -13,13 +13,40 @@
     {% for row in rows %}
         <div class="row">
             {% if row.type == 'images' %}
-                <input type="number" placeholder="Img 1 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id">
-                <input type="number" placeholder="Img 2 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image2_id">
-                <input type="number" placeholder="Img 3 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image3_id">
+                Images
+                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img 1 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id" min="0">
+                <input type="number" value="{{ row.image2_id if row.image2_id is not none }}" placeholder="Img 2 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image2_id" min="0">
+                <input type="number" value="{{ row.image3_id if row.image3_id is not none }}" placeholder="Img 3 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image3_id" min="0">
+                
+                <input type="number" value="{{ row.forced_height if row.forced_height is not none }}" placeholder="Forced Height" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-forced_height">
+                
+            {% elif row.type == 'padding' %}
+                Padding
+                <input type="number" value="{{ row.forced_height if row.forced_height is not none }}" placeholder="Height" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-forced_height">
+            
+            {% elif row.type == 'text' %}
+                Text 
+                <input type="text" placeholder="Title" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_title" value="{{ row.text_title if row.text_title is not none }}">
+                <textarea class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_body">{{ row.text_body if row.text_body is not none }}</textarea>
+            
+            {% elif row.type == 'image_text' %}
+                Image and Text
+                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id" min="0">
+
+                <input type="text" placeholder="Title" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_title" value="{{ row.text_title if row.text_title is not none }}">
+                <textarea class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_body">{{ row.text_body if row.text_body is not none }}</textarea>
+            
+            {% elif row.type == 'text_image' %}
+                Text and Image
+                <input type="text" placeholder="Title" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_title" value="{{ row.text_title if row.text_title is not none }}">
+                <textarea class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_body">{{ row.text_body if row.text_body is not none }}</textarea>
+            
+                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id" min="0">
+            
             {% endif %}
 
             <form onsubmit="return confirm('Do you really want to delete this row?');" action="/photography/edit/delete/custom-collection-row/{{  collection.id  }}" method="POST">
-                <button type="submit" name="delete-row" id="delete-row" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(250, 213, 210);">Delete Row</button>
+                <button type="submit" name="delete-row" id="delete-row" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 213, 210);">Delete Row</button>
             </form>
 
         </div>
@@ -29,13 +56,18 @@
     <div class="row new-row">
         <form action="/photography/edit/new/custom-collection-row/{{ collection.id }}" method="POST">
             <select name="row_type">
-                <option value="images">Images</option>
+                <option value="images">Basic Images</option>
                 <option value="padding">Padding</option>
-                <option value="Text">Text</option>
+                <option value="text">Full Width Text</option>
+                <option value="text_image">Text and Image</option>
+                <option value="image_text">Image and Text</option>
             </select>
             <button>Create Row</button>
         </form>
     </div>
 
 </div>
+
+<script src="{{ url_for('static', filename='js/editPhotography.js') }}" async defer></script>
+
 {% endblock %}

@@ -52,11 +52,14 @@
             console.log(window.location.pathname.split('/')[1])
             footerEditLink.href = window.location.origin + '/' + window.location.pathname.split('/')[1] + '/edit';
             footerLoginLink.style.visibility = 'visible';
-            if (window.location.pathname == '/launches' || 
+            if (
+                window.location.pathname == '/launches' || 
                 window.location.pathname == '/projects' || 
                 window.location.pathname == '/reviews'  || 
                 window.location.pathname == '/reading' || 
-                window.location.pathname.startsWith('/photography')) {
+                window.location.pathname.startsWith('/photography')
+            ) 
+            {
                 footerEditLink.style.visibility = 'visible';
             }
         } else {

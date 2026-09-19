@@ -9,8 +9,8 @@
 {% block content %}
 
 {% if collection.type == 'basic' %}
-<p style="margin: 0 0 1rem 0;"><i>Click to view a specific photo</i></p>
-<div class="photography-image-container">
+    <p style="margin: 0 0 1rem 0;"><i>Click to view a specific photo</i></p>
+    <div class="photography-image-container">
         {% for image_id in images %}
             <div class="image-container">
                 <img 
@@ -25,8 +25,63 @@
         {% endfor %}
     </div>
 {% else %}
-    <div class="rows-container">
+    <div class="rows-container-container">
+        <div class="rows-container">
+            {% for row in rows %}
+                <div class="row" id="row-{{ row.row_id }}">
+                    {% if row.row_type == 'images' and (row.image1_id or row.image2_id or row.image3_id) %}
+                        {% if row.image1_id %}
+                            <img 
+                                src="/photography/raw-image/{{ row.image1_id }}" 
+                                data-full-src="/photography/raw-image/{{ row.image1_id }}/full-qual"
+                                alt="Photography collection item"
+                                loading="lazy"
+                                class="gallery-img"
+                                imgid="{{ row.image1_id }}"
+                            >
+                        {% endif %}
+                        
+                        {% if row.image2_id %}
+                            <img 
+                                src="/photography/raw-image/{{ row.image2_id }}" 
+                                data-full-src="/photography/raw-image/{{ row.image2_id }}/full-qual"
+                                alt="Photography collection item"
+                                loading="lazy"
+                                class="gallery-img"
+                                imgid="{{ row.image2_id }}"
+                            >
+                        {% endif %}
+                        
+                        {% if row.image3_id %}
+                            <img 
+                                src="/photography/raw-image/{{ row.image3_id }}" 
+                                data-full-src="/photography/raw-image/{{ row.image3_id }}/full-qual"
+                                alt="Photography collection item"
+                                loading="lazy"
+                                class="gallery-img"
+                                imgid="{{ row.image3_id }}"
+                            >
+                        {% endif %}
 
+                        {% if row.forced_height %}
+                            <style>
+                                #row-{{ row.row_id }} {
+                                    height: {{ row.forced_height }}px;
+                                }
+                                #row-{{ row.row_id }} img {
+                                    height: 100%;
+                                    width: unset;
+                                    object-fit: contain;
+                                }
+                            </style>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if row.row_type == '' %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
     </div>
 {% endif %}
 

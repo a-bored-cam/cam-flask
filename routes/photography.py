@@ -113,10 +113,12 @@ def serve_photography_collection(url_title):
                     'image1_id': raw_row[4],
                     'image2_id': raw_row[5],
                     'image3_id': raw_row[6],
-                    'margin_px': raw_row[7],
-                    'text_title': raw_row[8],
-                    'text_body': raw_row[9],
+                    'forced_height': raw_row[7],
+                    'margin_px': raw_row[8],
+                    'text_title': raw_row[9],
+                    'text_body': raw_row[10],
                 })
+            print(rows)
         else:
             rows, images = [], []
 
@@ -280,14 +282,17 @@ def serve_edit_custom_collection(collection_id):
         rows.append({
             'id': raw_row[0],
             'collection_id': raw_row[1],
-            'type': raw_row[2],
-            'image1_id': raw_row[3],
-            'image2_id': raw_row[4],
-            'image3_id': raw_row[5],
-            'margin_px': raw_row[6],
-            'text_title': raw_row[7],
-            'text_body': raw_row[8],
+            'display_order': raw_row[2],
+            'type': raw_row[3],
+            'image1_id': raw_row[4],
+            'image2_id': raw_row[5],
+            'image3_id': raw_row[6],
+            'forced_height': raw_row[7],
+            'margin_px': raw_row[8],
+            'text_title': raw_row[9],
+            'text_body': raw_row[10],
         })
+    print(rows)
 
     return render_template(os.path.join('portfolio', 'photography', 'edit-custom-collection.html'), collection=collection, rows=rows, title='Edit Custom Collection')
 
@@ -393,6 +398,29 @@ def update_collections(collection_info):
                 
             else:
                 return jsonify({"error": f"Not a valid checkbox value ({new_value})"}), 400
+
+
+        elif mode == 'ccr': # custom collection row update
+            row_id = record_id
+            allowed_cols = {'display_order', 'row_type', 'image1_id', 'image2_id', 'image3_id', 'forced_height', 'margin_px', 'text_title', 'text_body'}
+            if column_name not in allowed_cols:
+                return jsonify({"error": "Invalid column"}), 400
+
+            if new_value == '':
+                new_value = None
+
+            res = cur.execute(f'UPDATE custom_collection_rows SET {column_name} = ? WHERE row_id = ?', (new_value, row_id))
+            con.commit()
+            
+            if res.rowcount == 0:
+                return jsonify({"error": "Row ID not found"}), 404
+                
+            print_update_db('Photography (Custom Collection Rows)', column_name)
+            return jsonify({
+                "message": f"Column '{column_name}' updated successfully!",
+                "column_name": column_name.replace('_', ' ').capitalize()
+            }), 200
+            
 
         else:
             return jsonify({"error": f"Not a valid mode ({mode})"}), 400
