@@ -237,7 +237,8 @@ def serve_edit_photography():
             'shutter_speed': format_shutter_speed(image[8]),
             'ISO': image[9],
             'lens': image[10],
-            'current_collections': current_collections
+            'current_collections': current_collections,
+            'full_qual_url': f'/photography/raw-image/{image_id}/full-qual'
         })
 
     return render_template(os.path.join('portfolio', 'photography', 'edit-photography.html'), images=images, collections=collections, title='Edit Photography')

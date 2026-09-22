@@ -254,8 +254,11 @@
                 </div>
             </td>
             <td>
+                <a href="{{ image.full_qual_url }}" download class="edit-launch-input edit-launch-hover">Download</a>
+            </td>
+            <td>
                 <form onsubmit="return confirm('Do you really want to delete this image?');" action="/photography/edit/delete/images/{{  image.id  }}" method="POST">
-                    <button type="submit" name="delete-collection" id="delete-collection" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(250, 213, 210);">Delete Image</button>
+                    <button type="submit" name="delete-image" id="delete-image" class="edit-launch-input edit-launch-hover" style="width: 70px; background-color: rgb(250, 213, 210);">Delete Image</button>
                 </form>
             </td>
         </tr>
