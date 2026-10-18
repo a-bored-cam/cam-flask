@@ -87,6 +87,7 @@ async function changeDebug(input) {
             const data = await res.json().catch(() => null);
             console.log("Response JSON:", data);
             console.log(data['column_name'])
+            if (data['column_name'] == 'Row type') window.location.reload()
             updateStatusChip(data['column_name'])
         } catch (err) {
             console.error("Fetch error:", err);

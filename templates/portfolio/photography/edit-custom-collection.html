@@ -8,21 +8,30 @@
 {% endblock %}
 
 {% block content %}
-<div class="rows-container">
+<h2>{{ collection.title }}</h2>
 
+<div class="rows-container">
     {% for row in rows %}
         <div class="row">
+            ID: {{ row.id }} - 
+            <select name="row_type" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-row_type">
+                <option value="images">Basic Images</option>
+                <option value="padding">Padding</option>
+                <option value="text">Full Width Text</option>
+                <option value="text_image">Text and Image</option>
+                <option value="image_text">Image and Text</option>
+            </select>
             {% if row.type == 'images' %}
-                Images
-                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img 1 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id" min="0">
-                <input type="number" value="{{ row.image2_id if row.image2_id is not none }}" placeholder="Img 2 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image2_id" min="0">
-                <input type="number" value="{{ row.image3_id if row.image3_id is not none }}" placeholder="Img 3 ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image3_id" min="0">
+                <!-- Images -->
+                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img 1 ID" class="edit-launch-input auto-update num-thin" id="ccr-{{ row.id }}-image1_id" min="0">
+                <input type="number" value="{{ row.image2_id if row.image2_id is not none }}" placeholder="Img 2 ID" class="edit-launch-input auto-update num-thin" id="ccr-{{ row.id }}-image2_id" min="0">
+                <input type="number" value="{{ row.image3_id if row.image3_id is not none }}" placeholder="Img 3 ID" class="edit-launch-input auto-update num-thin" id="ccr-{{ row.id }}-image3_id" min="0">
                 
-                <input type="number" value="{{ row.forced_height if row.forced_height is not none }}" placeholder="Forced Height" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-forced_height">
+                <input type="number" value="{{ row.forced_height if row.forced_height is not none }}" placeholder="Forced Height" class="edit-launch-input auto-update num-thin" id="ccr-{{ row.id }}-forced_height">
                 
             {% elif row.type == 'padding' %}
                 Padding
-                <input type="number" value="{{ row.forced_height if row.forced_height is not none }}" placeholder="Height" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-forced_height">
+                <input type="number" value="{{ row.forced_height if row.forced_height is not none }}" placeholder="Height" class="edit-launch-input auto-update num-thin" id="ccr-{{ row.id }}-forced_height">
             
             {% elif row.type == 'text' %}
                 Text 
@@ -31,7 +40,7 @@
             
             {% elif row.type == 'image_text' %}
                 Image and Text
-                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id" min="0">
+                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img ID" class="edit-launch-input auto-update num-thin" id="ccr-{{ row.id }}-image1_id" min="0">
 
                 <input type="text" placeholder="Title" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_title" value="{{ row.text_title if row.text_title is not none }}">
                 <textarea class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_body">{{ row.text_body if row.text_body is not none }}</textarea>
@@ -41,11 +50,16 @@
                 <input type="text" placeholder="Title" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_title" value="{{ row.text_title if row.text_title is not none }}">
                 <textarea class="edit-launch-input auto-update" id="ccr-{{ row.id }}-text_body">{{ row.text_body if row.text_body is not none }}</textarea>
             
-                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img ID" class="edit-launch-input auto-update" id="ccr-{{ row.id }}-image1_id" min="0">
+                <input type="number" value="{{ row.image1_id if row.image1_id is not none }}" placeholder="Img ID" class="edit-launch-input auto-update num-thin" id="ccr-{{ row.id }}-image1_id" min="0">
             
             {% endif %}
+            
+            <div class="reorder-buttons">
+                <a href="/photography/edit/reorder-custom-collection/{{ row.id }}/up" class="edit-launch-input edit-launch-hover">Move Up</a>
+                <a href="/photography/edit/reorder-custom-collection/{{ row.id }}/down" class="edit-launch-input edit-launch-hover">Move Down</a>
+            </div>
 
-            <form onsubmit="return confirm('Do you really want to delete this row?');" action="/photography/edit/delete/custom-collection-row/{{  collection.id  }}" method="POST">
+            <form onsubmit="return confirm('Do you really want to delete this row?');" action="/photography/edit/delete/custom-collection-row/{{  row.id  }}" method="POST">
                 <button type="submit" name="delete-row" id="delete-row" class="edit-launch-input edit-launch-hover" style="background-color: rgb(250, 213, 210);">Delete Row</button>
             </form>
 

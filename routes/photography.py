@@ -258,7 +258,7 @@ def serve_edit_custom_collection(collection_id):
 
     try:
         raw_collection = cur.execute('SELECT * FROM collections WHERE collection_id = ?', (collection_id,)).fetchone()
-        raw_rows = cur.execute('SELECT * FROM custom_collection_rows WHERE collection_id = ?', (collection_id,)).fetchall()
+        raw_rows = cur.execute('SELECT * FROM custom_collection_rows WHERE collection_id = ? ORDER BY display_order ASC', (collection_id,)).fetchall()
     except Exception as e:
         print_error('Failed to fetch DB data for photography editor', str(e))
         return abort(500)
@@ -312,12 +312,30 @@ def add_custom_collection_row(collection_id):
     except Exception as e:
         print_error('Failed to parse collection form', str(e))
         return redirect(f'/photography/edit/custom-collection/{collection_id}')
+
         
     con = sqlite3.connect('databases/photography.db')
     cur = con.cursor()
+
     try:
-        cur.execute('INSERT INTO custom_collection_rows (collection_id, row_type) VALUES (?, ?)', 
-                    (collection_id, type))
+        cur.execute('SELECT display_order FROM custom_collection_rows WHERE collection_id=?', (collection_id,))
+        res = cur.fetchall()
+    except Exception as e:
+        print_error('Failed to insert new collection (getting other display orders)', str(e))
+        return redirect(f'/photography/edit/custom-collection/{collection_id}') # yeah didn't work but whatever
+
+    m = 0
+    for d in res:
+        disp = d[0]
+        if disp is None: continue
+
+        m = max(disp, m)
+
+    display_order = m + 1
+
+    try:
+        cur.execute('INSERT INTO custom_collection_rows (collection_id, row_type, display_order) VALUES (?, ?, ?)', 
+                    (collection_id, type, display_order))
         con.commit()
         print_update_db('Photography', 'Created collection row')
     except Exception as e:
@@ -328,9 +346,66 @@ def add_custom_collection_row(collection_id):
     return redirect(f'/photography/edit/custom-collection/{collection_id}')
 
 
-    
+@photography_bp.route('/photography/edit/reorder-custom-collection/<row_id>/<direction>')
+def reorder_custom_collection(row_id, direction):
+    if not is_logged_in():
+        print_unauth('Reorder custom collection row')
+        return redirect('/login?redirect-path=/photography/edit')
 
-    
+    if direction not in ['up', 'down']:
+        return abort(404)
+
+    # Using the 'with' context manager automatically handles closing the connection
+    with sqlite3.connect('databases/photography.db') as con:
+        cur = con.cursor()
+
+        try:
+            # 1. Get the current row's collection_id AND display_order simultaneously
+            cur.execute('SELECT collection_id, display_order FROM custom_collection_rows WHERE row_id=?', (row_id,))
+            res = cur.fetchone()
+            
+            if not res:
+                return abort(404)
+            
+            collection_id, current_disp_order = res
+
+            # 2. Find the row to swap with based on display_order
+            # Note: This assumes a smaller display_order means "higher up" visually (e.g., 1 is top, 2 is below it).
+            # If your UI is the opposite, simply swap the '<' and '>' operators.
+            if direction == 'up':
+                cur.execute('''
+                    SELECT row_id, display_order FROM custom_collection_rows 
+                    WHERE collection_id=? AND display_order < ? 
+                    ORDER BY display_order DESC LIMIT 1
+                ''', (collection_id, current_disp_order))
+            else: # down
+                cur.execute('''
+                    SELECT row_id, display_order FROM custom_collection_rows 
+                    WHERE collection_id=? AND display_order > ? 
+                    ORDER BY display_order ASC LIMIT 1
+                ''', (collection_id, current_disp_order))
+
+            other_row_res = cur.fetchone()
+
+            # If no result, it means it's already at the absolute top or bottom
+            if not other_row_res:
+                return redirect(f'/photography/edit/custom-collection/{collection_id}')
+            
+            other_row_id, other_disp_order = other_row_res
+
+            # 3. Perform the swap
+            cur.execute('UPDATE custom_collection_rows SET display_order = ? WHERE row_id = ?', (other_disp_order, row_id))
+            cur.execute('UPDATE custom_collection_rows SET display_order = ? WHERE row_id = ?', (current_disp_order, other_row_id))
+
+            # 4. Save the transaction to the database
+            con.commit()
+
+        except Exception as e:
+            print_error('Failed to reorder cc rows', str(e))
+            # con.rollback() happens automatically if an exception is thrown inside the 'with' block
+            return redirect('/photography/edit')
+
+    return redirect(f'/photography/edit/custom-collection/{collection_id}')
 
 
 @photography_bp.route('/photography/edit/update/<collection_info>', methods=['POST'])
@@ -481,15 +556,43 @@ def delete_collection(collection_id):
         print_error('Failed to delete collection from DB', str(e), f'id={collection_id}')
     finally:
         con.close()
-        
-    # Safely clean up potential legacy thumbnail artifacts just in case
-    try:
-        os.remove(os.path.join(IMAGE_DIR, f'{collection_id}.webp'))
-        os.remove(os.path.join(IMAGE_DIR, f'{collection_id}_full-qual.webp'))
-    except OSError:
-        pass
 
     return redirect('/photography/edit')
+
+
+@photography_bp.route('/photography/edit/delete/custom-collection-row/<row_id>', methods=['POST'])
+def delete_custom_collection_row(row_id):
+    if not is_logged_in():
+        print_unauth('Delete custom collection row')
+        return redirect('/login?redirect-path=/photography/edit')
+        
+    con = sqlite3.connect('databases/photography.db')
+    cur = con.cursor()
+
+    try:
+        cur.execute('SELECT collection_id FROM custom_collection_rows WHERE row_id=?', (row_id,))
+        res = cur.fetchone()
+        # print(res)
+        collection_id = res[0]
+
+    except Exception as e:
+        print_error('Failed to insert new collection (getting collection id)', str(e))
+        collection_id = None
+
+
+    try:
+        cur.execute('DELETE FROM custom_collection_rows WHERE row_id=?', (row_id,))
+        con.commit()
+        print_update_db('Photography (Custom Collection Rows)', f'Custom collection row {row_id} deleted')
+    except Exception as e:
+        print_error('Failed to delete custom collection row from DB', str(e), f'id={row_id}')
+    finally:
+        con.close()
+
+    if collection_id is not None:
+        return redirect(f'/photography/edit/custom-collection/{collection_id}')
+    else:
+        return redirect('/photography/edit')
 
 
 @photography_bp.route('/photography/edit/delete/images/<image_id>', methods=['POST'])

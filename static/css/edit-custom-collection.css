@@ -16,10 +16,27 @@
     padding: 5px;
     gap: 8px;
 }
-.row:first-child:first-child {
+/* .row:first-child:first-child {
     padding-right: 120px;
-}
+} */
 .rows-container hr {
     width: 90%;
     border: 1px solid rgb(35, 35, 35);
+}
+
+.reorder-buttons {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+
+    flex-direction: column;
+
+    gap: 4px;
+}
+.reorder-buttons a {
+    text-wrap: nowrap;
+    text-decoration: none;
+}
+.num-thin {
+    width: 110px;
 }
