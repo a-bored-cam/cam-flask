@@ -30,9 +30,16 @@
             {% for row in rows %}
                 <div class="row" id="row-{{ row.row_id }}">
                     {% if row.row_type == 'images' and (row.image1_id or row.image2_id or row.image3_id) %}
+                        
+                        {# Count how many images actually exist in this row #}
+                        {% set img_count = (1 if row.image1_id else 0) + (1 if row.image2_id else 0) + (1 if row.image3_id else 0) %}
+                        
+                        {# Set the suffix to append if there is only 1 image #}
+                        {% set src_suffix = '/full-qual' if img_count == 1 else '' %}
+
                         {% if row.image1_id %}
                             <img 
-                                src="/photography/raw-image/{{ row.image1_id }}" 
+                                src="/photography/raw-image/{{ row.image1_id }}{{ src_suffix }}" 
                                 data-full-src="/photography/raw-image/{{ row.image1_id }}/full-qual"
                                 alt="Photography collection item"
                                 loading="lazy"
@@ -43,7 +50,7 @@
                         
                         {% if row.image2_id %}
                             <img 
-                                src="/photography/raw-image/{{ row.image2_id }}" 
+                                src="/photography/raw-image/{{ row.image2_id }}{{ src_suffix }}" 
                                 data-full-src="/photography/raw-image/{{ row.image2_id }}/full-qual"
                                 alt="Photography collection item"
                                 loading="lazy"
@@ -54,7 +61,7 @@
                         
                         {% if row.image3_id %}
                             <img 
-                                src="/photography/raw-image/{{ row.image3_id }}" 
+                                src="/photography/raw-image/{{ row.image3_id }}{{ src_suffix }}" 
                                 data-full-src="/photography/raw-image/{{ row.image3_id }}/full-qual"
                                 alt="Photography collection item"
                                 loading="lazy"
@@ -75,10 +82,6 @@
                                 }
                             </style>
                         {% endif %}
-                    {% endif %}
-
-                    {% if row.row_type == 'text_image' %}
-                        
                     {% endif %}
                 </div>
             {% endfor %}

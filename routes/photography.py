@@ -50,7 +50,7 @@ def serve_photography():
     con = sqlite3.connect('databases/photography.db')
     cur = con.cursor()
     try:
-        res = cur.execute('SELECT * FROM collections')
+        res = cur.execute('SELECT * FROM collections ORDER BY display_order')
         raw_collections = res.fetchall()
     except Exception as e:
         print_error('Failed to fetch photography collections', str(e))
