@@ -55,8 +55,7 @@ def serve_photography():
     except Exception as e:
         print_error('Failed to fetch photography collections', str(e))
         raw_collections = []
-    finally:
-        con.close()
+
 
     collections = []
     for collection in raw_collections:
@@ -67,8 +66,13 @@ def serve_photography():
                 'display_order': collection[1],
                 'url_title': collection[2],
                 'title': collection[3],
-                'thumbnail_id': collection[4]
+                'thumbnail_id': collection[4],
             })
+
+
+
+
+    con.close()
 
     print_public_page_visit('Photography', request.path)
     return render_template(os.path.join('portfolio', 'photography', 'photography.html'), collections=collections, title='Photography')
@@ -96,8 +100,10 @@ def serve_photography_collection(url_title):
 
         if collection['type'] == 'basic':
             res_images = cur.execute('SELECT image_id FROM collection_images WHERE collection_id=?', (collection['id'],))
+            image_data = res_images.fetchall()
             # Flatten the list of tuples [(1,), (2,)] into a clean list of IDs [1, 2]
-            images = [row[0] for row in res_images.fetchall()]
+            images = [row[0] for row in image_data]
+
             rows = []
 
         elif collection['type'] == 'custom':
@@ -176,6 +182,22 @@ def serve_photography_image_full_qual(image_id):
         return send_from_directory(IMAGE_DIR, found_filename)
     else:
         return serve_error_image()
+
+@photography_bp.route('/photography/raw-image//thumb', defaults={'image_id': ''})
+@photography_bp.route('/photography/raw-image/<image_id>/thumb')
+def serve_photography_image_thumb(image_id):
+    if not image_id or not os.path.isdir(IMAGE_DIR):
+        return serve_error_image()
+
+    safe_id = secure_filename(str(image_id))
+    found_filename = f'{safe_id}_thumb.webp'
+    file_path = os.path.join(IMAGE_DIR, found_filename)
+
+    if os.path.exists(file_path):
+        return send_from_directory(IMAGE_DIR, found_filename)
+    else:
+        return serve_error_image()
+
 
 
 # ==========================================
