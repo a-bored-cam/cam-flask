@@ -651,7 +651,7 @@ def upload_img():
                     errors.append(f"Skipped {file.filename}: Invalid extension")
                     continue
 
-                # Initialize DB Defaults (ensures insertion even if EXIF fails)
+                # Initialize DB Defaults
                 db_datetime, camera, lens, focal_length, aperture, shutter_speed, iso = None, None, None, None, None, None, None
                 res_w, res_h, file_size = 0, 0, 0
 
@@ -703,19 +703,28 @@ def upload_img():
                     cur.execute(query, (db_datetime, res_h, res_w, file_size, camera, focal_length, aperture, shutter_speed, iso, lens))
                     image_id = cur.lastrowid
                     
-                    # 2. File Optimization and Saving
+                    # 2. File Optimization and Saving (3 Tiers)
+                    
+                    # Tier 1: Standard Web (2K - Max 2048px)
                     target_filename = str(image_id)
                     target_path = os.path.join(IMAGE_DIR, target_filename)
-                    
-                    # Standard web format
-                    optimize_and_save_image(file, target_path, max_size=(1200, 1200))
+                    file.stream.seek(0) # Ensure stream is fresh for the helper
+                    optimize_and_save_image(file, target_path, max_size=(2048, 2048), quality=85)
 
-                    # High Res format (Quality 100, no dimension limit)
+                    # Tier 2: High Res / Full Screen (4K - Max 3840px)
                     target_filename_hr = f'{str(image_id)}_high-res'
                     target_path_hr = os.path.join(IMAGE_DIR, target_filename_hr)
-                    optimize_and_save_image(file, target_path_hr, max_size=False, quality=100)
+                    file.stream.seek(0)
+                    # Quality 85-90 is indistinguishable from 100 for WebP on screen, but saves 60%+ file size
+                    optimize_and_save_image(file, target_path_hr, max_size=(3840, 3840), quality=90) 
                     
-                    # Commit this specific record so partial failures don't ruin the whole batch
+                    # Tier 3: Mobile / Thumbnails (1K - Max 1024px)
+                    target_filename_thumb = f'{str(image_id)}_thumb'
+                    target_path_thumb = os.path.join(IMAGE_DIR, target_filename_thumb)
+                    file.stream.seek(0)
+                    optimize_and_save_image(file, target_path_thumb, max_size=(1024, 1024), quality=80)
+
+                    # Commit this specific record
                     con.commit()
                     saved_images.append({'id': image_id, 'original_name': file.filename})
 
