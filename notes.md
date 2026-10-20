@@ -1,6 +1,6 @@
 [ ] update cv
 [ ] polish website
-    - photo collections
+    - MAKE photo collections
     - homepage engineer photo
     - maybe font?
     - rocketry page to rocket list

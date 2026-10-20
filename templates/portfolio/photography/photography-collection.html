@@ -4,7 +4,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/photography-collection.css') }}">
 {% endblock %}
 
-{% block display_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block display_title %}<h1 class="collection-title">{{ title }}</h1>{% endblock %}
 
 {% block content %}
 
@@ -20,6 +20,7 @@
                     loading="lazy"
                     class="gallery-img"
                     imgid="{{ image_id }}"
+                    title="Click to view photo in fullscreen"
                 >
             </div>
         {% endfor %}
@@ -45,6 +46,7 @@
                                 loading="lazy"
                                 class="gallery-img"
                                 imgid="{{ row.image1_id }}"
+                                title="Click to view photo in fullscreen"
                             >
                         {% endif %}
                         
@@ -56,6 +58,7 @@
                                 loading="lazy"
                                 class="gallery-img"
                                 imgid="{{ row.image2_id }}"
+                                title="Click to view photo in fullscreen"
                             >
                         {% endif %}
                         
@@ -67,6 +70,7 @@
                                 loading="lazy"
                                 class="gallery-img"
                                 imgid="{{ row.image3_id }}"
+                                title="Click to view photo in fullscreen"
                             >
                         {% endif %}
 
@@ -81,6 +85,16 @@
                                     object-fit: contain;
                                 }
                             </style>
+                        {% else %}
+                            <style>
+                                /* #row-{{ row.row_id }} {
+                                    height: {{ row.forced_height }}px;
+                                } */
+                                #row-{{ row.row_id }} img {
+                                    width: 90%;
+                                }
+                            </style>
+
                         {% endif %}
                     {% endif %}
                 </div>
@@ -113,17 +127,23 @@
                 const currentSrc = img.getAttribute('src');
                 const fullSrc = img.getAttribute('data-full-src'); // The good version
                 const oldId = img.getAttribute('imgid')
+                const isFullQual = currentSrc.endsWith('full-qual')
 
                 // console.log(oldId)
 
                 // show bg
                 lightbox.classList.add('active');
-                loader.style.display = 'block';
+                if (!isFullQual) {
+                    loader.style.display = 'block';
+                } else {
+                    loader.style.display = 'none';
+                }
 
                 // show old img
                 lightboxImg.src = currentSrc;
                 lightboxImg.setAttribute('currimgid', oldId);
 
+                if (isFullQual) return
 
 
                 // get full img with progress using XHR so we can update .load-percent

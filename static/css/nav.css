@@ -18,6 +18,8 @@
     --bar-after-hover-opac: .44;
 
     --bar-stripe-opac: .1;
+
+    pointer-events: none !important;
 }
 
 .nav-bar {
@@ -108,6 +110,7 @@
     user-select: none;
     z-index: 12;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.205);
+    pointer-events: all !important;
 }
 
 .nav-link::after {
@@ -236,6 +239,8 @@
     background-size: 6px 6px; /* Adjust the size of the stripes */
     transition: background-color .1s;
     border-radius: 12.8px;
+
+    pointer-events: all;
 }
 .hamburger-menu::after, .back-button::after {
     content: '';
@@ -262,6 +267,8 @@
 .back-button {
     top: 0;
     left: 0;
+
+    pointer-events: all;
 }
 
 .hamburger-menu:hover, .back-button:hover {
@@ -296,6 +303,7 @@
     transform: translateX(100%) !important;
     background-position: 0 0;
 
+    pointer-events: all;
 }
 
 
