@@ -155,9 +155,11 @@ img {
 
     display: flex;
     align-items: center;
-    justify-content: center;
+    /* justify-content: center; */
 
     scroll-padding-left: 20px;
+
+
 }
 .rows-container {
     max-width: 1000px;
@@ -168,13 +170,14 @@ img {
     justify-content: center;
 
     flex-direction: column;
-
-    margin-bottom: 64px;
+    margin: 0 auto 64px;
+    /* margin-bottom: 64px; */
 
     gap: 32px;
 
     /* outline: 1px solid red; */
 
+    float: left;
 }
 
 .row {
