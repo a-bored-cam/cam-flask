@@ -50,6 +50,12 @@ async function hideBlackout() {
         document.querySelector('.back-button').style.setProperty('display', 'flex')
         document.querySelector('.back-button').href = '/other'
     } 
+    else if (
+        (pathname == '/launches')
+    ) {
+        document.querySelector('.back-button').style.setProperty('display', 'flex')
+        document.querySelector('.back-button').href = '/rocketry'
+    } 
     
     else if (
         (pathname.startsWith('/projects/')) && (pathname.endsWith('/demo'))

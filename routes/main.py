@@ -40,9 +40,15 @@ def serve_index():
 def serve_mrr_main__():
     return render_template(os.path.join('mrr', 'index.html'))
 
+
 @main_bp.route('/rocketry', methods=['GET'])
 def serve_rocketry():
     return render_template(os.path.join('portfolio', 'rocketry', 'rocketry.html'), title='Rocketry')
+
+@main_bp.route('/rocketry-test', methods=['GET'])
+def serve_rocketry_test():
+    return render_template(os.path.join('portfolio', 'rocketry', 'rocketry-rocket-list.html'), title='Rocketry')
+
 
 @main_bp.route('/other', methods=['GET'])
 def serve_other():
